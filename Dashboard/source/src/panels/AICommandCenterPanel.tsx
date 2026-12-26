@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Badge, Icon } from '../Shared';
+import { KpiCard } from '../components/ui';
 import { useApp } from '../AppContext';
 
 type AgentStatus = 'Running' | 'Reasoning' | 'Handoff' | 'Idle' | 'Offline';
@@ -85,35 +86,35 @@ const tabs = [
 ];
 
 const statusColor: Record<string, { bg: string; text: string; border: string }> = {
-  Running: { bg: 'rgba(22, 163, 74, 0.1)', text: '#16a34a', border: 'rgba(22, 163, 74, 0.25)' },
-  Reasoning: { bg: 'rgba(18, 86, 150, 0.1)', text: '#125696', border: 'rgba(18, 86, 150, 0.25)' },
-  Handoff: { bg: 'rgba(201, 146, 26, 0.12)', text: '#b45309', border: 'rgba(201, 146, 26, 0.3)' },
-  Idle: { bg: 'rgba(100, 116, 139, 0.1)', text: '#64748b', border: 'rgba(100, 116, 139, 0.25)' },
-  Offline: { bg: 'rgba(220, 38, 38, 0.1)', text: '#dc2626', border: 'rgba(220, 38, 38, 0.25)' },
-  Healthy: { bg: 'rgba(22, 163, 74, 0.1)', text: '#16a34a', border: 'rgba(22, 163, 74, 0.25)' },
-  Watch: { bg: 'rgba(201, 146, 26, 0.12)', text: '#b45309', border: 'rgba(201, 146, 26, 0.3)' },
-  Critical: { bg: 'rgba(220, 38, 38, 0.1)', text: '#dc2626', border: 'rgba(220, 38, 38, 0.25)' },
-  Active: { bg: 'rgba(22, 163, 74, 0.1)', text: '#16a34a', border: 'rgba(22, 163, 74, 0.25)' },
-  Triggered: { bg: 'rgba(220, 38, 38, 0.1)', text: '#dc2626', border: 'rgba(220, 38, 38, 0.25)' },
-  Disabled: { bg: 'rgba(100, 116, 139, 0.1)', text: '#64748b', border: 'rgba(100, 116, 139, 0.25)' },
-  Production: { bg: 'rgba(22, 163, 74, 0.1)', text: '#16a34a', border: 'rgba(22, 163, 74, 0.25)' },
-  Review: { bg: 'rgba(201, 146, 26, 0.12)', text: '#b45309', border: 'rgba(201, 146, 26, 0.3)' },
-  Draft: { bg: 'rgba(100, 116, 139, 0.1)', text: '#64748b', border: 'rgba(100, 116, 139, 0.25)' },
-  Completed: { bg: 'rgba(22, 163, 74, 0.1)', text: '#16a34a', border: 'rgba(22, 163, 74, 0.25)' },
-  Scheduled: { bg: 'rgba(18, 86, 150, 0.1)', text: '#125696', border: 'rgba(18, 86, 150, 0.25)' },
-  Paused: { bg: 'rgba(201, 146, 26, 0.12)', text: '#b45309', border: 'rgba(201, 146, 26, 0.3)' },
-  Error: { bg: 'rgba(220, 38, 38, 0.1)', text: '#dc2626', border: 'rgba(220, 38, 38, 0.25)' },
-  'Needs Approval': { bg: 'rgba(201, 146, 26, 0.12)', text: '#b45309', border: 'rgba(201, 146, 26, 0.3)' },
-  Rejected: { bg: 'rgba(220, 38, 38, 0.1)', text: '#dc2626', border: 'rgba(220, 38, 38, 0.25)' },
-  Escalated: { bg: 'rgba(220, 38, 38, 0.1)', text: '#dc2626', border: 'rgba(220, 38, 38, 0.25)' },
-  Retry: { bg: 'rgba(18, 86, 150, 0.1)', text: '#125696', border: 'rgba(18, 86, 150, 0.25)' },
-  Resolved: { bg: 'rgba(22, 163, 74, 0.1)', text: '#16a34a', border: 'rgba(22, 163, 74, 0.25)' },
+  Running: { bg: 'var(--emerald-dim)', text: 'var(--emerald)', border: 'var(--emerald-border)' },
+  Reasoning: { bg: 'var(--blue-dim)', text: 'var(--blue)', border: 'var(--blue-border)' },
+  Handoff: { bg: 'var(--amber-dim)', text: 'var(--amber)', border: 'var(--amber-border)' },
+  Idle: { bg: 'var(--bg-3)', text: 'var(--text-3)', border: 'var(--border-1)' },
+  Offline: { bg: 'var(--rose-dim)', text: 'var(--rose)', border: 'var(--rose-dim)' },
+  Healthy: { bg: 'var(--emerald-dim)', text: 'var(--emerald)', border: 'var(--emerald-border)' },
+  Watch: { bg: 'var(--amber-dim)', text: 'var(--amber)', border: 'var(--amber-border)' },
+  Critical: { bg: 'var(--rose-dim)', text: 'var(--rose)', border: 'var(--rose-dim)' },
+  Active: { bg: 'var(--emerald-dim)', text: 'var(--emerald)', border: 'var(--emerald-border)' },
+  Triggered: { bg: 'var(--rose-dim)', text: 'var(--rose)', border: 'var(--rose-dim)' },
+  Disabled: { bg: 'var(--bg-3)', text: 'var(--text-3)', border: 'var(--border-1)' },
+  Production: { bg: 'var(--emerald-dim)', text: 'var(--emerald)', border: 'var(--emerald-border)' },
+  Review: { bg: 'var(--amber-dim)', text: 'var(--amber)', border: 'var(--amber-border)' },
+  Draft: { bg: 'var(--bg-3)', text: 'var(--text-3)', border: 'var(--border-1)' },
+  Completed: { bg: 'var(--emerald-dim)', text: 'var(--emerald)', border: 'var(--emerald-border)' },
+  Scheduled: { bg: 'var(--blue-dim)', text: 'var(--blue)', border: 'var(--blue-border)' },
+  Paused: { bg: 'var(--amber-dim)', text: 'var(--amber)', border: 'var(--amber-border)' },
+  Error: { bg: 'var(--rose-dim)', text: 'var(--rose)', border: 'var(--rose-dim)' },
+  'Needs Approval': { bg: 'var(--amber-dim)', text: 'var(--amber)', border: 'var(--amber-border)' },
+  Rejected: { bg: 'var(--rose-dim)', text: 'var(--rose)', border: 'var(--rose-dim)' },
+  Escalated: { bg: 'var(--rose-dim)', text: 'var(--rose)', border: 'var(--rose-dim)' },
+  Retry: { bg: 'var(--blue-dim)', text: 'var(--blue)', border: 'var(--blue-border)' },
+  Resolved: { bg: 'var(--emerald-dim)', text: 'var(--emerald)', border: 'var(--emerald-border)' },
 };
 
 const formatPercent = (value: number) => `${Math.round(value * 100)}%`;
 
 const StatusPill = ({ value }: { value: string }) => {
-  const c = statusColor[value] || { bg: 'rgba(100, 116, 139, 0.1)', text: '#64748b', border: 'rgba(100, 116, 139, 0.25)' };
+  const c = statusColor[value] || { bg: 'var(--bg-3)', text: 'var(--text-3)', border: 'var(--border-1)' };
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 5,
@@ -487,12 +488,13 @@ Confidence Score: 99.8%`
       </div>
 
       {/* ─── Modern Tab Navigation Strip ──────────────────────────────────── */}
-      <div style={{
-        display: 'flex', gap: 6, overflowX: 'auto', padding: '8px 10px',
-        background: '#ffffff', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)',
-        flexShrink: 0, minHeight: 52, boxSizing: 'border-box', alignItems: 'center'
-      }}>
+      <div
+        className="card"
+        style={{
+          display: 'flex', flexWrap: 'wrap', gap: 6, padding: '8px 10px',
+          flexShrink: 0, alignItems: 'center'
+        }}
+      >
         {tabs.map(tab => {
           const active = activeTab === tab.id;
           return (
@@ -501,9 +503,9 @@ Confidence Score: 99.8%`
               type="button"
               onClick={() => setActiveTab(tab.id)}
               style={{
-                display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px',
-                borderRadius: 10, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap',
-                fontSize: 12.5, fontWeight: active ? 700 : 600,
+                display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px',
+                borderRadius: 9, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap',
+                fontSize: 12, fontWeight: active ? 700 : 600,
                 background: active ? 'var(--blue)' : 'transparent',
                 color: active ? '#ffffff' : 'var(--text-2)',
                 boxShadow: active ? '0 2px 8px rgba(18, 86, 150, 0.25)' : 'none',
@@ -516,8 +518,8 @@ Confidence Score: 99.8%`
               {tab.badge && (
                 <span style={{
                   fontSize: 10.5, fontWeight: 800, padding: '1px 6px', borderRadius: 999,
-                  background: active ? '#ffffff' : 'rgba(220, 38, 38, 0.12)',
-                  color: active ? 'var(--blue)' : '#dc2626'
+                  background: active ? 'rgba(255,255,255,0.2)' : 'var(--rose-dim)',
+                  color: active ? '#ffffff' : 'var(--rose)'
                 }}>
                   {tab.badge}
                 </span>
@@ -528,50 +530,11 @@ Confidence Score: 99.8%`
       </div>
 
       {/* ─── Metric Strip (Always visible for fast pulse) ────────────────── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, flexShrink: 0 }}>
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--violet)', textTransform: 'uppercase' }}>Automation Rate</span>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(124, 58, 237, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="cpu" size={15} style={{ color: 'var(--violet)' }} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-1)', marginTop: 4 }}>{metrics.automationRate}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>Human manual touch reduced</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--blue)', textTransform: 'uppercase' }}>Token Usage</span>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(18, 86, 150, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="database-zap" size={15} style={{ color: 'var(--blue)' }} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-1)', marginTop: 4 }}>{metrics.tokenUsage}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>Agent inference tokens today</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: '#b45309', textTransform: 'uppercase' }}>Daily AI Cost</span>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(201, 146, 26, 0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="wallet" size={15} style={{ color: '#b45309' }} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-1)', marginTop: 4 }}>{metrics.costToday}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>Budget: Rs. 2,000 / day</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 11.5, fontWeight: 700, color: '#dc2626', textTransform: 'uppercase' }}>Human Review</span>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(220, 38, 38, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="inbox" size={15} style={{ color: '#dc2626' }} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#dc2626', marginTop: 4 }}>{metrics.reviewQueue} Pending</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>Needs manual officer approval</div>
-        </div>
+      <div className="kpi-grid" style={{ flexShrink: 0 }}>
+        <KpiCard label="Automation Rate" value={metrics.automationRate} meta="Human manual touch reduced" icon="cpu" tone="info" />
+        <KpiCard label="Token Usage" value={metrics.tokenUsage} meta="Agent inference tokens today" icon="database-zap" tone="brand" />
+        <KpiCard label="Daily AI Cost" value={metrics.costToday} meta="Budget: Rs. 2,000 / day" icon="wallet" tone="warning" />
+        <KpiCard label="Human Review" value={`${metrics.reviewQueue} Pending`} meta="Needs manual officer approval" icon="inbox" tone="danger" />
       </div>
 
       {/* ─── TAB 1: OVERVIEW DESK ────────────────────────────────────────── */}
@@ -579,7 +542,7 @@ Confidence Score: 99.8%`
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
           
           {/* Left Column: Live AI Employees Table */}
-          <div style={{ background: '#ffffff', padding: 20, borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-1)' }}>Executive AI Workforce</div>
@@ -597,14 +560,14 @@ Confidence Score: 99.8%`
                     onClick={() => setSelectedAgentId(agent.id)}
                     style={{
                       display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px',
-                      borderRadius: 12, border: `1.5px solid ${isSelected ? 'var(--blue)' : 'rgba(8, 47, 97, 0.08)'}`,
-                      background: isSelected ? 'rgba(18, 86, 150, 0.035)' : '#ffffff',
+                      borderRadius: 12, border: `1.5px solid ${isSelected ? 'var(--blue)' : 'var(--border-1)'}`,
+                      background: isSelected ? 'var(--blue-dim)' : 'var(--bg-2)',
                       cursor: 'pointer', transition: 'all 160ms ease'
                     }}
                   >
                     <div style={{
                       width: 38, height: 38, borderRadius: 10, flexShrink: 0,
-                      background: isSelected ? 'var(--blue)' : 'rgba(8, 47, 97, 0.08)',
+                      background: isSelected ? 'var(--blue)' : 'var(--blue-dim)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontWeight: 800, color: isSelected ? '#ffffff' : 'var(--blue)', fontSize: 14
                     }}>
@@ -628,7 +591,7 @@ Confidence Score: 99.8%`
 
                     <div style={{ textAlign: 'right', flexShrink: 0, minWidth: 60 }}>
                       <div style={{ fontSize: 11, color: 'var(--text-4)' }}>Confidence</div>
-                      <div style={{ fontSize: 13, fontWeight: 800, color: '#16a34a' }}>{formatPercent(agent.confidence)}</div>
+                      <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--emerald)' }}>{formatPercent(agent.confidence)}</div>
                     </div>
                   </div>
                 );
@@ -640,7 +603,7 @@ Confidence Score: 99.8%`
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             
             {/* Reasoning Snapshot Card */}
-            <div style={{ background: '#ffffff', padding: 18, borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
+            <div className="card" style={{ padding: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Icon name="brain-circuit" size={16} style={{ color: 'var(--blue)' }} />
@@ -664,7 +627,7 @@ Confidence Score: 99.8%`
             </div>
 
             {/* Model Operations Matrix */}
-            <div style={{ background: '#ffffff', padding: 18, borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
+            <div className="card" style={{ padding: 18 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <Icon name="activity" size={16} style={{ color: 'var(--emerald)' }} />
@@ -699,9 +662,9 @@ Confidence Score: 99.8%`
           {agents.map(agent => (
             <div
               key={agent.id}
+              className="card"
               style={{
-                background: '#ffffff', borderRadius: 16, padding: 20,
-                border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                padding: 20,
                 display: 'flex', flexDirection: 'column', gap: 14
               }}
             >
@@ -733,15 +696,15 @@ Confidence Score: 99.8%`
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, fontSize: 12 }}>
-                <div style={{ background: '#f8fafc', padding: 8, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                <div style={{ background: 'var(--bg-3)', padding: 8, borderRadius: 8, border: '1px solid var(--border-1)' }}>
                   <div style={{ fontSize: 10.5, color: 'var(--text-4)' }}>Latency</div>
                   <div style={{ fontWeight: 700, color: 'var(--text-1)', marginTop: 2 }}>{agent.latencyMs} ms</div>
                 </div>
-                <div style={{ background: '#f8fafc', padding: 8, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                <div style={{ background: 'var(--bg-3)', padding: 8, borderRadius: 8, border: '1px solid var(--border-1)' }}>
                   <div style={{ fontSize: 10.5, color: 'var(--text-4)' }}>Cost Today</div>
                   <div style={{ fontWeight: 700, color: 'var(--text-1)', marginTop: 2 }}>{agent.costToday}</div>
                 </div>
-                <div style={{ background: '#f8fafc', padding: 8, borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                <div style={{ background: 'var(--bg-3)', padding: 8, borderRadius: 8, border: '1px solid var(--border-1)' }}>
                   <div style={{ fontSize: 10.5, color: 'var(--text-4)' }}>Memory</div>
                   <div style={{ fontWeight: 700, color: 'var(--text-1)', marginTop: 2 }}>{agent.memory}</div>
                 </div>
@@ -750,7 +713,7 @@ Confidence Score: 99.8%`
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid var(--border-1)' }}>
                 <div>
                   <span style={{ fontSize: 11, color: 'var(--text-4)' }}>Confidence: </span>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#16a34a' }}>{formatPercent(agent.confidence)}</span>
+                  <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--emerald)' }}>{formatPercent(agent.confidence)}</span>
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <button
@@ -769,14 +732,14 @@ Confidence Score: 99.8%`
       {/* ─── TAB 3: REASONING TRACE ──────────────────────────────────────── */}
       {activeTab === 'reasoning' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
-          <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-1)' }}>Step-by-Step Chain of Thought</div>
                 <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Inspect logical trace, intermediate thoughts, and final verification decisions</div>
               </div>
               <select
-                className="input"
+                className="form-input"
                 style={{ width: 'auto', fontSize: 12, fontWeight: 600 }}
                 value={selectedAgentId}
                 onChange={e => setSelectedAgentId(e.target.value)}
@@ -790,7 +753,7 @@ Confidence Score: 99.8%`
                 <div key={idx} style={{ display: 'flex', gap: 14, padding: 14, borderRadius: 12, background: 'var(--bg-2)', border: '1px solid var(--border-1)' }}>
                   <div style={{
                     width: 28, height: 28, borderRadius: '50%', flexShrink: 0,
-                    background: idx === selectedAgent.reasoningSteps.length - 1 ? '#16a34a' : 'var(--blue)',
+                    background: idx === selectedAgent.reasoningSteps.length - 1 ? 'var(--emerald)' : 'var(--blue)',
                     color: '#fff', fontWeight: 800, fontSize: 12,
                     display: 'flex', alignItems: 'center', justifyContent: 'center'
                   }}>
@@ -809,14 +772,14 @@ Confidence Score: 99.8%`
 
           {/* Decision Telemetry & Context */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)' }}>
+            <div className="card" style={{ padding: 20 }}>
               <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Recent Prompt Context</div>
               <div style={{ background: '#090d16', color: '#38bdf8', padding: 14, borderRadius: 10, fontSize: 12, fontFamily: 'monospace', lineHeight: 1.4 }}>
                 {selectedAgent.recentPrompt}
               </div>
             </div>
 
-            <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)' }}>
+            <div className="card" style={{ padding: 20 }}>
               <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Agent Performance Specs</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: 6, borderBottom: '1px solid var(--border-1)' }}>
@@ -843,13 +806,13 @@ Confidence Score: 99.8%`
 
       {/* ─── TAB 4: HUMAN REVIEW QUEUE ───────────────────────────────────── */}
       {activeTab === 'review' && (
-        <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-1)' }}>Human-in-the-Loop Review Queue</div>
               <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Decisions requiring officer sign-off or verification override</div>
             </div>
-            <span style={{ background: 'rgba(201, 146, 26, 0.12)', color: '#b45309', padding: '4px 10px', borderRadius: 999, fontWeight: 700, fontSize: 12 }}>
+            <span style={{ background: 'var(--amber-dim)', color: 'var(--amber)', padding: '4px 10px', borderRadius: 999, fontWeight: 700, fontSize: 12 }}>
               {metrics.reviewQueue} Open Actions
             </span>
           </div>
@@ -859,7 +822,7 @@ Confidence Score: 99.8%`
               <div
                 key={item.id}
                 style={{
-                  background: 'var(--bg-1)', borderRadius: 14, padding: 18,
+                  background: 'var(--bg-2)', borderRadius: 14, padding: 18,
                   border: '1px solid var(--border-1)', display: 'flex', flexDirection: 'column', gap: 12
                 }}
               >
@@ -871,20 +834,20 @@ Confidence Score: 99.8%`
                   <StatusPill value={item.status} />
                 </div>
 
-                <div style={{ fontSize: 12, color: 'var(--text-3)', background: 'var(--bg-2)', padding: 10, borderRadius: 8, border: '1px solid var(--border-1)' }}>
+                <div style={{ fontSize: 12, color: 'var(--text-3)', background: 'var(--bg-3)', padding: 10, borderRadius: 8, border: '1px solid var(--border-1)' }}>
                   <strong>Trigger Reason: </strong>{item.reason}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11.5, color: 'var(--text-4)' }}>
                   <span>Agent: <strong>{item.agent}</strong></span>
-                  <span>Confidence: <strong style={{ color: item.confidence < 0.8 ? '#dc2626' : '#16a34a' }}>{formatPercent(item.confidence)}</strong></span>
+                  <span>Confidence: <strong style={{ color: item.confidence < 0.8 ? 'var(--rose)' : 'var(--emerald)' }}>{formatPercent(item.confidence)}</strong></span>
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
                   <button
                     className="btn btn-sm"
                     onClick={() => handleReviewAction(item.id, 'Resolved')}
-                    style={{ flex: 1, background: '#16a34a', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 600 }}
+                    style={{ flex: 1, background: 'var(--emerald)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 600 }}
                   >
                     <Icon name="check" size={13} /> Approve
                   </button>
@@ -898,7 +861,7 @@ Confidence Score: 99.8%`
                   <button
                     className="btn btn-sm"
                     onClick={() => handleReviewAction(item.id, 'Rejected')}
-                    style={{ background: '#dc2626', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 600 }}
+                    style={{ background: 'var(--rose)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 600 }}
                   >
                     <Icon name="x" size={13} /> Reject
                   </button>
@@ -912,12 +875,12 @@ Confidence Score: 99.8%`
       {/* ─── TAB 5: PROMPT SANDBOX ───────────────────────────────────────── */}
       {activeTab === 'prompts' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
-          <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-1)' }}>Interactive Prompt Sandbox</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Test and simulate AI extraction prompts without affecting live customer orders</div>
 
             <textarea
-              className="input"
+              className="form-input"
               rows={8}
               value={promptTemplate}
               onChange={e => setPromptTemplate(e.target.value)}
@@ -925,7 +888,7 @@ Confidence Score: 99.8%`
             />
 
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <select className="input" defaultValue="Gemini 3.7 Flash (Hybrid Realtime)" style={{ width: 'auto', fontSize: 12 }}>
+              <select className="form-input" defaultValue="Gemini 3.7 Flash (Hybrid Realtime)" style={{ width: 'auto', fontSize: 12 }}>
                 <option>Gemini 3.7 Flash (Hybrid Realtime)</option>
                 <option>Gemini 2.5 Pro (Multimodal Core)</option>
                 <option>Claude 3.7 Sonnet (Hybrid Thinking)</option>
@@ -936,14 +899,13 @@ Confidence Score: 99.8%`
               <button
                 className="btn btn-primary"
                 onClick={handleRunSandbox}
-                style={{ background: 'var(--blue)', borderColor: 'var(--blue)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <Icon name="play" size={14} /> Run Live Test Execution
               </button>
             </div>
           </div>
 
-          <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>Execution Output & Recommendation</div>
             {showSandboxResult ? (
               <pre style={{
@@ -966,37 +928,37 @@ Confidence Score: 99.8%`
 
       {/* ─── TAB 6: MULTI-MODEL ENGINE ───────────────────────────────────── */}
       {activeTab === 'models' && (
-        <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-1)' }}>Multi-Model Performance & Fallback Routing</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Provider health, latency benchmarks, cost per token, and auto-failover rules</div>
           </div>
 
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5, textAlign: 'left' }}>
+          <div className="table-wrap">
+            <table className="data-table">
               <thead>
-                <tr style={{ borderBottom: '1.5px solid var(--border-1)', color: 'var(--text-3)' }}>
-                  <th style={{ padding: '10px 12px' }}>Model & Provider</th>
-                  <th style={{ padding: '10px 12px' }}>Uptime Health</th>
-                  <th style={{ padding: '10px 12px' }}>Avg Latency</th>
-                  <th style={{ padding: '10px 12px' }}>Cost / 1k Tokens</th>
-                  <th style={{ padding: '10px 12px' }}>Cluster Share</th>
-                  <th style={{ padding: '10px 12px' }}>Quality Score</th>
-                  <th style={{ padding: '10px 12px' }}>Fallback Target</th>
+                <tr>
+                  <th>Model & Provider</th>
+                  <th>Uptime Health</th>
+                  <th>Avg Latency</th>
+                  <th>Cost / 1k Tokens</th>
+                  <th>Cluster Share</th>
+                  <th>Quality Score</th>
+                  <th>Fallback Target</th>
                 </tr>
               </thead>
               <tbody>
                 {providerHealth.map(p => (
-                  <tr key={p.model} style={{ borderBottom: '1px solid var(--border-1)' }}>
-                    <td style={{ padding: '12px', fontWeight: 700, color: 'var(--text-1)' }}>
+                  <tr key={p.model}>
+                    <td style={{ fontWeight: 700, color: 'var(--text-1)' }}>
                       {p.model} <span style={{ fontSize: 11, color: 'var(--text-4)', fontWeight: 400 }}>({p.provider})</span>
                     </td>
-                    <td style={{ padding: '12px' }}><span style={{ color: '#16a34a', fontWeight: 700 }}>{p.health}</span></td>
-                    <td style={{ padding: '12px', fontWeight: 600, color: 'var(--blue)' }}>{p.latency}</td>
-                    <td style={{ padding: '12px', color: 'var(--text-2)' }}>{p.cost}</td>
-                    <td style={{ padding: '12px', fontWeight: 600 }}>{p.usage}</td>
-                    <td style={{ padding: '12px', fontWeight: 700, color: '#16a34a' }}>{p.quality}</td>
-                    <td style={{ padding: '12px' }}><Badge type="info">{p.fallback}</Badge></td>
+                    <td><span style={{ color: 'var(--emerald)', fontWeight: 700 }}>{p.health}</span></td>
+                    <td style={{ fontWeight: 600, color: 'var(--blue)' }}>{p.latency}</td>
+                    <td style={{ color: 'var(--text-2)' }}>{p.cost}</td>
+                    <td style={{ fontWeight: 600 }}>{p.usage}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--emerald)' }}>{p.quality}</td>
+                    <td><Badge type="info">{p.fallback}</Badge></td>
                   </tr>
                 ))}
               </tbody>
@@ -1007,7 +969,7 @@ Confidence Score: 99.8%`
 
       {/* ─── TAB 7: AUTOMATION CENTER ────────────────────────────────────── */}
       {activeTab === 'automation' && (
-        <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div>
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-1)' }}>Automated Background Pipelines</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Cron jobs, document OCR pipelines, ledger reconciliation schedules & error catchers</div>
@@ -1015,7 +977,7 @@ Confidence Score: 99.8%`
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
             {workflowRuns.map(w => (
-              <div key={w.name} style={{ background: 'var(--bg-1)', borderRadius: 12, padding: 16, border: '1px solid var(--border-1)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div key={w.name} style={{ background: 'var(--bg-2)', borderRadius: 12, padding: 16, border: '1px solid var(--border-1)', display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <StatusPill value={w.status} />
                   <span style={{ fontSize: 11, color: 'var(--text-4)' }}>Assigned: <strong>{w.owner}</strong></span>
@@ -1034,7 +996,7 @@ Confidence Score: 99.8%`
       {/* ─── TAB 8: GOVERNANCE & AUDITS ──────────────────────────────────── */}
       {activeTab === 'governance' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 16 }}>
-          <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--text-1)' }}>Security & Data Protection Standards</div>
             <div style={{ fontSize: 12, color: 'var(--text-3)' }}>Compliance with UIDAI, CSC e-Governance, and IT Act data privacy standards</div>
 
@@ -1046,7 +1008,7 @@ Confidence Score: 99.8%`
                 { title: 'Strict Role-Based Prompt Execution', desc: 'Only Level-2 Admin can alter production prompt schemas.', active: true }
               ].map(item => (
                 <div key={item.title} style={{ display: 'flex', gap: 12, padding: 12, borderRadius: 10, background: 'var(--bg-2)', border: '1px solid var(--border-1)', alignItems: 'center' }}>
-                  <div style={{ width: 26, height: 26, borderRadius: '50%', background: '#16a34a', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', flexShrink: 0 }}>
+                  <div style={{ width: 26, height: 26, borderRadius: '50%', background: 'var(--emerald)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', flexShrink: 0 }}>
                     <Icon name="check" size={14} />
                   </div>
                   <div>
@@ -1058,7 +1020,7 @@ Confidence Score: 99.8%`
             </div>
           </div>
 
-          <div style={{ background: '#ffffff', borderRadius: 16, padding: 20, border: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-1)' }}>Live AI Audit Trail</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {[

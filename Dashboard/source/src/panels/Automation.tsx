@@ -1,8 +1,9 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragOverlay, useDraggable, useDroppable} from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable} from '@dnd-kit/sortable';
-import { CSS} from '@dnd-kit/utilities';
-import { PanelHeader, Card, Icon} from '../Shared';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragOverlay, useDraggable, useDroppable } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { Card, Icon } from '../Shared';
+import { PageHeader, EmptyState } from '../components/ui';
 
 const getToken = () => localStorage.getItem('opds_admin_token') || '';
 const ADMIN_HEADERS = () => ({ 'X-Admin-Token': getToken(), 'Content-Type': 'application/json' });
@@ -222,35 +223,6 @@ export const AutomationPanel = () => {
 
   return (
     <div className="panel active">
-      <PanelHeader
-        title="Visual Rule Builder"
-        sub="Create automation workflows with drag and drop"
-        actions={
-          <>
-            <button className="btn btn-ghost btn-sm" onClick={() => loadTemplate('payment-whatsapp')} style={{ color: 'var(--emerald)', border: '1px solid var(--emerald-border)' }}>
-              <Icon name="zap" size={14} /> Auto-Invoice WA Template
-            </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => {
-              if (!window.confirm('Kya aap sab workflow nodes clear karna chahte hain? Yeh action undo nahi hoga.')) return;
-              setNodes([]);
-            }}>Clear All</button>
-            <button className="btn btn-ghost btn-sm" style={{ color: 'var(--blue)', border: '1px solid var(--blue-border)' }} onClick={() => {
-              const triggerBlock = nodes.find(n => n.type === 'trigger');
-              const actionBlocks = nodes.filter(n => n.type !== 'trigger');
-              if (nodes.length === 0) { alert('Add at least one block to test.'); return; }
-              const triggerLabel = triggerBlock?.label || 'None';
-              const actionLabel = actionBlocks.map(a => a.label).join(', ') || 'None';
-              alert(`Rule Test:\nTrigger: '${triggerLabel}'\nAction: '${actionLabel}'\n\nSimulation only — no actual action taken.`);
-            }}>
-              <Icon name="play" size={14} /> Test Rule
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving} style={{ opacity: saving ? 0.6 : 1 }}>
-              {saving ? <Icon name="loader-2" size={14} className="spin" /> : <Icon name="save" size={14} />} Save Workflow
-            </button>
-          </>
-        }
-      />
-
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
@@ -258,10 +230,39 @@ export const AutomationPanel = () => {
         onDragEnd={handleDragEnd}
       >
         <div className="panels">
-        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 14, flexShrink: 0 }}>
+          <PageHeader
+            eyebrow="Workflow Engine"
+            title="Visual Rule Builder"
+            subtitle="Create event-driven notification and fulfillment automation workflows"
+            actions={
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <button className="btn btn-ghost btn-sm" onClick={() => loadTemplate('payment-whatsapp')} style={{ color: 'var(--emerald)', borderColor: 'var(--emerald-border)' }}>
+                  <Icon name="zap" size={14} /> Auto-Invoice WA Template
+                </button>
+                <button className="btn btn-ghost btn-sm" onClick={() => {
+                  if (!window.confirm('Kya aap sab workflow nodes clear karna chahte hain? Yeh action undo nahi hoga.')) return;
+                  setNodes([]);
+                }}>Clear All</button>
+                <button className="btn btn-ghost btn-sm" style={{ color: 'var(--blue)', borderColor: 'var(--blue-border)' }} onClick={() => {
+                  const triggerBlock = nodes.find(n => n.type === 'trigger');
+                  const actionBlocks = nodes.filter(n => n.type !== 'trigger');
+                  if (nodes.length === 0) { alert('Add at least one block to test.'); return; }
+                  const triggerLabel = triggerBlock?.label || 'None';
+                  const actionLabel = actionBlocks.map(a => a.label).join(', ') || 'None';
+                  alert(`Rule Test:\nTrigger: '${triggerLabel}'\nAction: '${actionLabel}'\n\nSimulation only — no actual action taken.`);
+                }}>
+                  <Icon name="play" size={14} /> Test Rule
+                </button>
+                <button className="btn btn-primary btn-sm" onClick={handleSave} disabled={saving} style={{ opacity: saving ? 0.6 : 1 }}>
+                  {saving ? <Icon name="loader-2" size={14} className="spin" /> : <Icon name="save" size={14} />} Save Workflow
+                </button>
+              </div>
+            }
+          />
+          <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 14, flexShrink: 0 }}>
           {/* Left Palette */}
-          <div style={{ width: 280, display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <Card title="Available Blocks" sub="Drag or click to add" bodyClass="card-body-flush" style={{ padding: 12 }}>
+          <div style={{ width: 280, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Card title="Available Blocks" sub="Drag or click to add" bodyClass="card-body-flush">
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 12 }}>
                 {AVAILABLE_BLOCKS.map(b => (
                   <DraggablePaletteBlock key={b.id} block={b} onAdd={addBlock} />
@@ -271,16 +272,17 @@ export const AutomationPanel = () => {
           </div>
 
           {/* Right Canvas */}
-          <div style={{ flex: 1 }}>
+          <div style={{ flex: 1, minWidth: 320 }}>
             <Card title="Workflow Canvas" sub="Drag blocks to reorder or drop new blocks">
               <div className="workflow-canvas">
                 <WorkflowCanvasDroppable>
                   <SortableContext items={nodes} strategy={verticalListSortingStrategy}>
                     {nodes.length === 0 && (
-                      <div className="empty-state">
-                        <Icon name="git-branch" size={32} />
-                        <p>No blocks in this workflow. Drag blocks from the left to add them.</p>
-                      </div>
+                      <EmptyState
+                        icon="git-branch"
+                        title="Empty Workflow Canvas"
+                        description="Drag or click blocks from the left palette to assemble a trigger and actions."
+                      />
                     )}
                     {nodes.map((node, index) => (
                       <React.Fragment key={node.id}>
@@ -333,11 +335,11 @@ export const AutomationPanel = () => {
                           ? r.actions.map((a: any) => {
                               const t = (a.type || '').toLowerCase();
                               if (t.includes('whatsapp') || t.includes('wa') || t.includes('notify') || t.includes('message'))
-                                return `📱 WhatsApp: ${a.label || a.config?.[0]?.v || 'Send message'}`;
+                                return `WhatsApp: ${a.label || a.config?.[0]?.v || 'Send message'}`;
                               if (t.includes('status'))
-                                return `🔄 Status → ${a.config?.find((c: any) => c.l === 'Status')?.v || a.label}`;
+                                return `Status -> ${a.config?.find((c: any) => c.l === 'Status')?.v || a.label}`;
                               if (t.includes('assign'))
-                                return `👤 Assign to ${a.config?.find((c: any) => c.l === 'Staff')?.v || 'agent'}`;
+                                return `Assign to ${a.config?.find((c: any) => c.l === 'Staff')?.v || 'agent'}`;
                               return a.label || a.type;
                             }).join(' → ')
                           : <pre style={{ margin: 0, fontSize: 'var(--fs-xs)', whiteSpace: 'pre-wrap' }}>{JSON.stringify(r.actions, null, 2)}</pre>

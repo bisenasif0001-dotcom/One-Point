@@ -26,6 +26,7 @@ export type Customer = {
   preferredLanguage?: string;
   preferredChannel?: string;
   consentStatus?: string;
+  identityStatus?: string;
   serviceDna?: any[];
   customerTimeline?: any[];
   genome?: any;
@@ -138,9 +139,13 @@ interface AppContextType {
   setAnimation: (animation: 'on' | 'reduced' | 'off') => void;
   setDirection: (dir: 'ltr' | 'rtl') => void;
 
-  // Right insights panel collapse
+  // Right insights panel & sidebar navigation state
   rightPanelCollapsed: boolean;
   toggleRightPanel: () => void;
+  sidebarCollapsed: boolean;
+  toggleSidebar: () => void;
+  mobileNavOpen: boolean;
+  setMobileNavOpen: (open: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -201,7 +206,8 @@ function getInitialPanel(savedPanel?: string) {
   const panel = params.get('panel');
   const portal = params.get('portal');
   if (portal === 'employee' && !panel) return 'employee-portal';
-  return panel || savedPanel || 'home';
+  const resolved = panel || savedPanel || 'home';
+  return resolved === 'onemart' ? 'home' : resolved;
 }
 
 function getInitialRole(savedRole?: AppRole): AppRole {
@@ -286,7 +292,7 @@ function formatDate(value: any) {
 function itemNames(order: any) {
   const items = Array.isArray(order.items) ? order.items : [];
   const names = items.map((item: any) => item.name || item.slug).filter(Boolean);
-  return names.length ? names.join(', ') : order.orderType === 'service' ? 'Service Booking' : 'Store Order';
+  return names.length ? names.join(', ') : order.orderType === 'service' ? 'Service Booking' : 'Service Order';
 }
 
 function mapApiOrder(order: any, index = 0): Order {
@@ -295,7 +301,7 @@ function mapApiOrder(order: any, index = 0): Order {
   return {
     id: String(order.orderId || order.id || `WEB-${index + 1}`),
     service: itemNames(order),
-    category: order.orderType === 'service' ? 'E-Services' : 'OneMart Store',
+    category: order.orderType === 'service' ? 'E-Services' : 'CSC Services',
     amount: Number(order.total ?? order.amount ?? 0),
     status: String(workflow?.statusLabel || titleCaseStatus(order.status)),
     payStatus: paymentStatus(payment.status || order.paymentStatus),
@@ -541,7 +547,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [livePayments, setLivePayments] = useState<LivePayment[]>(
     saved?.livePayments ?? INIT_PAYMENTS
   );
-  const [activePanel, setActivePanel] = useState<string>(getInitialPanel(saved?.activePanel));
+  const [activePanel, setActivePanelState] = useState<string>(getInitialPanel(saved?.activePanel));
   const [role, setRole] = useState<AppRole>(getInitialRole(saved?.role));
   const [backendSync, setBackendSync] = useState<BackendSync>({
     status: 'demo',
@@ -551,10 +557,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const [theme, setThemeState] = useState<'light' | 'dark' | 'high-contrast' | 'auto' | 'print'>(
     () => {
-      // 'print' is no longer a selectable screen theme — it hides the sidebar/right panel
-      // (and the theme switcher itself), trapping the user. Self-heal any stuck session.
       const stored = localStorage.getItem('opds_theme');
-      return (stored && stored !== 'print' ? stored : 'auto') as any;
+      return (stored && stored !== 'print' ? stored : 'light') as any;
     }
   );
   const [fontScale, setFontScaleState] = useState<'100%' | '110%' | '120%' | '130%' | '140%' | '150%'>(
@@ -572,6 +576,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [rightPanelCollapsed, setRightPanelCollapsed] = useState<boolean>(
     () => localStorage.getItem('opds_right_collapsed') !== '0'
   );
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(
+    () => localStorage.getItem('opds_sidebar_collapsed') === '1'
+  );
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
+
+  const setActivePanel = useCallback((panel: string) => {
+    setActivePanelState(panel);
+    setMobileNavOpen(false);
+  }, []);
 
   useEffect(() => {
     const applyTheme = (t: typeof theme) => {
@@ -622,7 +635,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     localStorage.setItem('opds_right_collapsed', rightPanelCollapsed ? '1' : '0');
   }, [rightPanelCollapsed]);
 
+  useEffect(() => {
+    document.documentElement.setAttribute('data-sidebar', sidebarCollapsed ? 'collapsed' : 'expanded');
+    localStorage.setItem('opds_sidebar_collapsed', sidebarCollapsed ? '1' : '0');
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-mobile-nav', mobileNavOpen ? 'open' : 'closed');
+  }, [mobileNavOpen]);
+
   const toggleRightPanel = useCallback(() => setRightPanelCollapsed(v => !v), []);
+  const toggleSidebar = useCallback(() => setSidebarCollapsed(v => !v), []);
 
   const setTheme = useCallback((t: typeof theme) => setThemeState(t), []);
   const setFontScale = useCallback((s: typeof fontScale) => setFontScaleState(s), []);
@@ -904,6 +927,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     theme, fontScale, density, animation, direction,
     setTheme, setFontScale, setDensity, setAnimation, setDirection,
     rightPanelCollapsed, toggleRightPanel,
+    sidebarCollapsed, toggleSidebar,
+    mobileNavOpen, setMobileNavOpen,
   };
 
 

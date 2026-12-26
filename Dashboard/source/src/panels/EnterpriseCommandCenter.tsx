@@ -1,6 +1,7 @@
 import React from 'react';
-import { Card, Badge, Icon, PanelHeader} from '../Shared';
-import { useApp} from '../AppContext';
+import { Card, Badge, Icon } from '../Shared';
+import { PageHeader } from '../components/ui';
+import { useApp } from '../AppContext';
 import {
   BOOKMARK_FIELDS, canAccessWorkspace, CROSS_WORKSPACE_NAVIGATION_FIELDS, DASHBOARD_EVENT_CATALOG, DASHBOARD_LAYOUT_PROFILES, DASHBOARD_PERFORMANCE_FIELDS, DASHBOARD_PERSONALIZATION_FIELDS, DASHBOARD_PLUGIN_FIELDS, DASHBOARD_POLICY_REGISTRY, DASHBOARD_STATE_DOMAINS, DASHBOARD_TELEMETRY_DOMAINS, DESIGN_SYSTEM_GOVERNANCE_FIELDS, ENTERPRISE_DASHBOARD_REGISTRY, EXPORT_FIELDS, getRegistryCounts, getVisibleWorkspaces, getWidgetByKey, getWorkspaceByPanel, getWorkspaceByKey, LOCALIZATION_FIELDS, WORKSPACE_CAPABILITY_MATRIX, WORKSPACE_DEPENDENCY_GRAPH, WORKSPACE_VERSION_COMPATIBILITY, type EnterpriseWorkspaceDefinition, } from '../features/dashboard/enterprise-dashboard-registry';
 
@@ -126,22 +127,22 @@ function WorkspaceDetail({ workspace, setActivePanel }: { workspace: EnterpriseW
 
   return (
     <div className="panel active">
-      <PanelHeader
-        title={workspace.name}
-        sub={workspace.description}
-        actions={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-ghost btn-sm" onClick={() => setActivePanel('command-center')}>
-              <Icon name="arrow-left" size={14} /> Back to Command Center
-            </button>
-            <button className="btn btn-primary btn-sm" onClick={() => setActivePanel('home')}>
-              <Icon name="layout-dashboard" size={14} /> Open Operations Home
-            </button>
-          </div>
-        }
-      />
-
       <div className="panels">
+        <PageHeader
+          eyebrow="Enterprise Workspace"
+          title={workspace.name}
+          subtitle={workspace.description}
+          actions={
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-ghost btn-sm" onClick={() => setActivePanel('command-center')}>
+                <Icon name="arrow-left" size={14} /> Back to Command Center
+              </button>
+              <button className="btn btn-primary btn-sm" onClick={() => setActivePanel('home')}>
+                <Icon name="layout-dashboard" size={14} /> Open Operations Home
+              </button>
+            </div>
+          }
+        />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
           <FoundationCountCard label="Workspace Version" value={`v${workspace.workspaceVersion}`} sub={workspace.workspaceStatus} icon="layers-3" color="var(--blue)" />
           <FoundationCountCard label="Capabilities" value={String(capabilityRows.length)} sub="Referenced only" icon="shield-check" color="var(--emerald)" />
@@ -277,24 +278,24 @@ export const EnterpriseCommandCenterPanel = ({ setActivePanel }: { setActivePane
 
   return (
     <div className="panel active">
-      <PanelHeader
-        title="Enterprise Dashboard Command Center"
-        sub="Governed workspace registry, widget registry, layout planning, and enterprise command architecture built on frozen business and intelligence foundations."
-        actions={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-ghost btn-sm" onClick={() => setActivePanel('home')}>
-              <Icon name="layout-dashboard" size={14} /> Operations Home
-            </button>
-            {executiveWorkspace && canAccessWorkspace(role, executiveWorkspace) ? (
-              <button className="btn btn-primary btn-sm" onClick={() => setActivePanel('executive-workspace')}>
-                <Icon name="line-chart" size={14} /> Executive Workspace
-              </button>
-            ) : null}
-          </div>
-        }
-      />
-
       <div className="panels">
+        <PageHeader
+          eyebrow="Governance Architecture"
+          title="Enterprise Dashboard Command Center"
+          subtitle="Governed workspace registry, widget registry, layout planning, and enterprise command architecture."
+          actions={
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-ghost btn-sm" onClick={() => setActivePanel('home')}>
+                <Icon name="layout-dashboard" size={14} /> Operations Home
+              </button>
+              {executiveWorkspace && canAccessWorkspace(role, executiveWorkspace) ? (
+                <button className="btn btn-primary btn-sm" onClick={() => setActivePanel('executive-workspace')}>
+                  <Icon name="line-chart" size={14} /> Executive Workspace
+                </button>
+              ) : null}
+            </div>
+          }
+        />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
           <FoundationCountCard label="Registered Workspaces" value={String(counts.workspaces)} sub="Lifecycle-governed" icon="layout-panel-top" color="var(--blue)" />
           <FoundationCountCard label="Registered Widgets" value={String(counts.widgets)} sub="Contract-governed" icon="layout-grid" color="var(--emerald)" />

@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ResponsiveContainer, XAxis, YAxis, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, AreaChart, Area} from 'recharts';
-import { PanelHeader, Card, Badge, Icon} from '../Shared';
-import { useApp} from '../AppContext';
-import { usePersistentState} from '../hooks/usePersistentState';
-import { adminTokenHeader} from '../security/adminSession';
+import { ResponsiveContainer, XAxis, YAxis, Tooltip, BarChart, Bar, PieChart, Pie, Cell, Legend, AreaChart, Area } from 'recharts';
+import { Card, Badge, Icon } from '../Shared';
+import { PageHeader, KpiCard, SegmentedControl, EmptyState } from '../components/ui';
+import { useApp } from '../AppContext';
+import { usePersistentState } from '../hooks/usePersistentState';
+import { adminTokenHeader } from '../security/adminSession';
 
 const CHART_COLORS = ['#125696', '#16a34a', '#C9921A', '#f59e0b', '#dc2626', '#0284c7'];
 
@@ -111,50 +112,54 @@ export const AnalyticsPanel: React.FC = () => {
 
   return (
     <div className="panel active">
-      <PanelHeader
-        title="Data Analytics & Reports"
-        sub="Business performance · Revenue trends · SLA metrics"
-        actions={
-          <div style={{ display: 'flex', gap: 4, background: 'var(--bg-3)', border: '1px solid var(--border-1)', borderRadius: 8, padding: 3 }}>
-            {(['7d', '30d', 'all'] as const).map(p => (
-              <button
-                key={p}
-                onClick={() => setPeriodAndSave(p)}
-                style={{
-                  padding: '4px 12px', borderRadius: 6, border: 'none', fontSize: 'var(--fs-xs)', cursor: 'pointer',
-                  background: period === p ? 'var(--blue)' : 'var(--bg-2)',
-                  color: period === p ? '#fff' : 'var(--text-2)',
-                  fontWeight: period === p ? 'var(--fw-semibold)' : undefined,
-                  transition: 'all 0.15s',
-                }}
-              >
-                {p === '7d' ? '7 Days' : p === '30d' ? '30 Days' : 'All Time'}
-              </button>
-            ))}
-          </div>
-        }
-      />
-
       <div className="panels">
+        <PageHeader
+          eyebrow="Business Intelligence & Governance"
+          title="Data Analytics & Reports"
+          subtitle="Business performance · Revenue trends · SLA compliance metrics"
+          actions={
+            <SegmentedControl
+              options={[
+                { id: '7d', label: '7 Days' },
+                { id: '30d', label: '30 Days' },
+                { id: 'all', label: 'All Time' },
+              ]}
+              value={period}
+              onChange={(id) => setPeriodAndSave(id as '7d' | '30d' | 'all')}
+            />
+          }
+        />
+
         {/* KPI Row */}
-        <div className="grid-4">
-          {[
-            { l: 'Total Revenue', v: `₹${totalRevenue.toLocaleString()}`, sub: 'vs previous period', color: 'var(--emerald)', icon: 'indian-rupee', cls: 'positive' },
-            { l: 'Total Orders', v: String(totalOrders), sub: `${completedOrders} completed`, color: 'var(--blue)', icon: 'package', cls: 'info' },
-            { l: 'Avg Order Value', v: `₹${avgOrderValue}`, sub: 'Per transaction', color: 'var(--violet)', icon: 'trending-up', cls: 'info' },
-            { l: 'Completion Rate', v: `${conversionRate}%`, sub: 'SLA compliance', color: 'var(--amber)', icon: 'check-circle', cls: conversionRate > 80 ? 'positive' : 'warning' },
-          ].map((k, i) => (
-            <div key={i} className={`insight-card ${k.cls}`} style={{ padding: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 }}>
-                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', fontWeight: 'var(--fw-medium)' }}>{k.l}</div>
-                <div style={{ width: 28, height: 28, borderRadius: 6, background: `${k.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={k.icon} size={14} style={{ color: k.color }} />
-                </div>
-              </div>
-              <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-semibold)', marginBottom: 4 }}>{k.v}</div>
-              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>{k.sub}</div>
-            </div>
-          ))}
+        <div className="kpi-grid">
+          <KpiCard
+            label="Total Revenue"
+            value={`₹${totalRevenue.toLocaleString('en-IN')}`}
+            meta="Selected reporting window"
+            icon="indian-rupee"
+            tone="success"
+          />
+          <KpiCard
+            label="Total Orders"
+            value={totalOrders}
+            meta={`${completedOrders} completed`}
+            icon="package"
+            tone="brand"
+          />
+          <KpiCard
+            label="Avg Order Value"
+            value={`₹${avgOrderValue.toLocaleString('en-IN')}`}
+            meta="Per transaction"
+            icon="trending-up"
+            tone="info"
+          />
+          <KpiCard
+            label="Completion Rate"
+            value={`${conversionRate}%`}
+            meta="SLA compliance"
+            icon="check-circle"
+            tone={conversionRate >= 80 ? 'success' : 'warning'}
+          />
         </div>
 
         {executiveSummary ? (

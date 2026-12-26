@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
-import { PanelHeader, Card, Icon, Badge } from '../Shared';
+import { Card, Icon, Badge } from '../Shared';
+import { PageHeader, KpiCard, SegmentedControl } from '../components/ui';
 import { useApp } from '../AppContext';
 import { adminTokenHeader } from '../security/adminSession';
 
@@ -78,47 +79,35 @@ export const SmsPanel = () => {
 
   return (
     <div className="panel active" style={{ display: 'flex', flexDirection: 'column' }}>
-      <PanelHeader
-        title="SMS Notifications"
-        sub="Manage SMS logs, bulk campaigns, and DLT approved templates"
-        actions={
-          <button className="btn btn-primary btn-sm" onClick={() => setActiveTab('send')}>
-            <Icon name="send" /> Send Bulk SMS
-          </button>
-        }
-      />
-      <div className="panels" style={{ flex: 1, paddingBottom: 0 }}>
-
-        <div style={{ marginBottom: 16, display: 'flex', gap: 8, borderBottom: '1px solid var(--border-1)', paddingBottom: 8 }}>
-          <button className={`btn btn-sm ${activeTab === 'logs' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setActiveTab('logs')}>Delivery Logs</button>
-          <button className={`btn btn-sm ${activeTab === 'send' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setActiveTab('send')}>Send Bulk SMS</button>
-          <button className={`btn btn-sm ${activeTab === 'templates' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setActiveTab('templates')}>Manage Templates</button>
-        </div>
+      <div className="panels" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <PageHeader
+          eyebrow="Citizen Messaging Gateway"
+          title="SMS Notifications"
+          subtitle="Manage SMS delivery logs, bulk campaigns, and DLT approved templates"
+          actions={
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <SegmentedControl
+                options={[
+                  { id: 'logs', label: 'Delivery Logs' },
+                  { id: 'send', label: 'Send Bulk SMS' },
+                  { id: 'templates', label: 'Templates' },
+                ]}
+                value={activeTab}
+                onChange={setActiveTab}
+              />
+              <button className="btn btn-primary btn-sm" onClick={() => setActiveTab('send')}>
+                <Icon name="send" size={14} /> Send Bulk SMS
+              </button>
+            </div>
+          }
+        />
 
         {activeTab === 'logs' && (
           <div className="grid-1">
-            <div className="grid-3" style={{ marginBottom: 16 }}>
-              <Card>
-                <div style={{ padding: 16 }}>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginBottom: 8 }}>Total Logged</div>
-                  <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-semibold)' }}>{logs.length}</div>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--emerald)', marginTop: 4 }}>From database</div>
-                </div>
-              </Card>
-              <Card>
-                <div style={{ padding: 16 }}>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginBottom: 8 }}>Delivered</div>
-                  <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-semibold)' }}>{logs.filter(l => l.tag === 'success').length}</div>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--blue)', marginTop: 4 }}>Via webhook provider</div>
-                </div>
-              </Card>
-              <Card>
-                <div style={{ padding: 16 }}>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginBottom: 8 }}>Failed / Pending</div>
-                  <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-semibold)' }}>{logs.filter(l => l.tag !== 'success').length}</div>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--rose)', marginTop: 4 }}>Configure SMS webhook in .env</div>
-                </div>
-              </Card>
+            <div className="kpi-grid" style={{ marginBottom: 16 }}>
+              <KpiCard label="Total Logged" value={logs.length} meta="From notification database" icon="message-square" tone="brand" />
+              <KpiCard label="Delivered" value={logs.filter(l => l.tag === 'success').length} meta="Via webhook provider" icon="check-circle" tone="success" />
+              <KpiCard label="Failed / Pending" value={logs.filter(l => l.tag !== 'success').length} meta="Configure SMS webhook in .env" icon="alert-circle" tone="danger" />
             </div>
 
             <Card title="Recent SMS Logs" bodyClass="card-body-flush">

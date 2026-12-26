@@ -5,8 +5,53 @@
 })(typeof window === 'object' ? window : globalThis, function () {
   'use strict';
   const aliases = Object.freeze({
-    'fssai-license': 'fssai', 'trademark-registration': 'trademark',
-    'pension-assistance': 'pension', 'general-support': 'jan-seva'
+    'fssai-license': 'fssai',
+    'fssai-basic': 'fssai',
+    'trademark-registration': 'trademark',
+    'trademark-filing': 'trademark',
+    'pension-assistance': 'pension',
+    'pension-welfare-schemes': 'pension',
+    'pension-welfare-schemes-assistance': 'pension',
+    'general-support': 'jan-seva',
+    'pan-card': 'new-pan',
+    'aadhaar': 'aadhaar-appointment-assistance',
+    'aadhaar-services-assistance': 'aadhaar-appointment-assistance',
+    'aadhaar-new-enrolment-assistance': 'aadhaar-new-enrolment-appointment',
+    'aadhaar-update-correction-assistance': 'aadhaar-update-appointment',
+    'voter-card': 'voter-id',
+    'voter-id-registration': 'voter-id',
+    'voter-id-new-enrollment': 'voter-id',
+    'new-voter-id-registration-form-6': 'voter-id',
+    'voter-id-correction-and-update-form-8': 'voter-id-correction',
+    'constituency-transfer-and-shift-form-8': 'voter-id-transfer',
+    'voter-id-address': 'voter-id-transfer',
+    'duplicate-voter-card-replacement-form-8': 'replacement-voter-id',
+    'e-epic-download-assistance': 'e-epic-download',
+    'e-epic-official-digital-download': 'e-epic-download',
+    'state-certificates-civil-registration': 'state-certificates',
+    'fresh-passport': 'passport-assistance',
+    'fresh-passport-assistance': 'passport-assistance',
+    'fresh-passport-application-assistance': 'passport-assistance',
+    'tatkaal-passport-help': 'tatkal-passport',
+    'tatkaal-passport-processing-help': 'tatkal-passport',
+    'passport-renewal-reissue': 'passport-renewal',
+    'passport-renewal-re-issue-support': 'passport-renewal',
+    'minor-passport-application-support': 'minor-passport-support',
+    'police-clearance-certificate-pcc-guidance': 'pcc-guidance',
+    'ration-card-assistance': 'ration-card',
+    'new-ration-card-application-assistance': 'ration-card',
+    'ayushman': 'ayushman-card',
+    'police-help': 'citizen-security-cybercrime-police-help',
+    'legal-drafting-court-services': 'legal-drafting',
+    'gst-new-registration': 'gst-registration',
+    'income-tax-assistance': 'income-tax',
+    'private-limited': 'company-registration',
+    'business-registration-corporate-setup': 'business-registration',
+    'shop-license-new': 'shop-license',
+    'iec-registration': 'iec-code',
+    'dsc-class-2': 'digital-signature',
+    'photocopy-printing': 'bw-photocopy',
+    'lamination': 'standard-laminate'
   });
   const unique = values => [...new Set(values.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim()))];
   const docs = item => Array.isArray(item?.requiredDocs) ? item.requiredDocs : [];
@@ -30,8 +75,6 @@
         effectiveSlug = 'admit-card-download';
       } else if (/result|score-card|rank-card|merit-list/i.test(s)) {
         effectiveSlug = 'result-download';
-      } else if (/print|scan|pdf|photocopy|binding|lamination|thesis|dissertation|assignment|practical|format|photo-printing|id-card/i.test(s)) {
-        effectiveSlug = 'typing';
       } else if (/passport/i.test(s)) {
         effectiveSlug = 'passport-assistance';
       } else if (/pension/i.test(s)) {
@@ -46,14 +89,12 @@
         effectiveSlug = 'trademark';
       } else if (/fssai/i.test(s)) {
         effectiveSlug = 'fssai';
-      } else if (/legal|draft|affidavit|agreement|court|notary/i.test(s)) {
-        effectiveSlug = 'affidavit';
       } else if (/cyber|crime|grievance|lost-doc|police-help/i.test(s)) {
         effectiveSlug = 'citizen-security-cybercrime-police-help';
       } else if (/transport|driving|licence|license|rc-|vehicle|challan|hsrp|rto/i.test(s)) {
         effectiveSlug = 'jan-seva';
       } else if (/certificate|caste|income|domicile|birth|death|marriage|udid|disability/i.test(s)) {
-        effectiveSlug = 'certificates';
+        effectiveSlug = 'income-certificate';
       } else if (/tuition|fee|payment|hostel|mess|receipt|banking/i.test(s)) {
         effectiveSlug = 'banking';
       } else if (/aadhaar|ration|digilocker|apaar|otr|erp|lms|email|account|pan|itr|tax|26as|ais|tis/i.test(s)) {

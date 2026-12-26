@@ -1,176 +1,63 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Create a One Point Digital Services account with Google, Microsoft, mobile verification or secure password signup.">
-    <title>Signup | One Point Digital Services</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-        <script src="assets/opds-boot.js?v=anti-fouc-79"></script>
-        <link rel="stylesheet" href="assets/onepoint.css?v=desktop-fix-114">
-    <link rel="stylesheet" href="assets/auth-visual-refresh.css?v=auth_refresh_v12">
-  <script src="assets/deployment-config.js?v=1"></script>
-  <script src="assets/transaction-host.js?v=1"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create Customer Account | One Point Digital Services</title>
+  <meta name="description" content="Register your One Point Customer Portal account to submit service applications, manage KYC documents, and download GST receipts.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site/website.css">
 </head>
-  <body class="elite-auth-body">
-    <!-- Fluid background glow meshes -->
-    <div class="ambient-orb orb-blue"></div>
-    <div class="ambient-orb orb-gold"></div>
+<body>
+  <div id="site-header"></div>
+  <main class="site-main">
+    <section class="section">
+      <div class="container" style="max-width:540px;">
+        <div class="card" style="padding:30px;">
+          <span class="badge badge-brand" style="margin-bottom:10px;">Citizen Account Setup</span>
+          <h1 style="font-size:26px;font-weight:800;margin-bottom:6px;">Create Your One Point Account</h1>
+          <p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:20px;">Track all applications, access signed KYC documents, and download official GST receipts in one place.</p>
 
-    <main class="elite-auth-shell">
-      <div class="auth-shell-card">
-        
-        <!-- Left Brand Sidebar -->
-        <div class="brand-sidebar">
-          <div class="brand-sidebar-content">
-            <a class="brand-logo-link" href="index.html" aria-label="One Point Digital Services home">
-              <img class="elite-brand-logo" src="assets/logo-bisen-one-point.svg" alt="Bisen One Point Suvidha Kendra">
-            </a>
-            
-            <div class="brand-hero-copy">
-              <div class="cloud-tag"><i data-lucide="user-plus"></i> Customer Portal</div>
-              <h1>One Login for all Services.</h1>
-              <p>Create a secure profile using your registered mobile number to automatically track all orders, payments, and document updates in one dashboard.</p>
+          <form id="signup-form" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-group">
+              <label class="form-label" for="su-name">Full Name *</label>
+              <input id="su-name" class="form-input" type="text" required placeholder="e.g. Rahul Verma" autocomplete="name">
             </div>
-
-            <!-- Metrics List inside sidebar -->
-            <div class="elite-metrics-list">
-              <div class="metric-item">
-                <i data-lucide="receipt-text"></i>
-                <div>
-                  <strong>Unified Tracking</strong>
-                  <span>All service requests linked</span>
-                </div>
-              </div>
-              <div class="metric-item">
-                <i data-lucide="shield-check"></i>
-                <div>
-                  <strong>Profile Linking</strong>
-                  <span>Based on trusted mobile</span>
-                </div>
-              </div>
+            <div class="form-group">
+              <label class="form-label" for="su-phone">10-Digit Mobile Number *</label>
+              <input id="su-phone" class="form-input" type="tel" inputmode="numeric" maxlength="10" required placeholder="9876543210" autocomplete="tel">
             </div>
-
-            <div class="brand-footer-copy">
-              <p>&copy; 2026 One Point. Built for High-Performance Governance.</p>
+            <div class="form-group">
+              <label class="form-label" for="su-email">Email Address *</label>
+              <input id="su-email" class="form-input" type="email" required placeholder="name@example.com" autocomplete="email">
             </div>
-          </div>
-        </div>
+            <div class="form-group">
+              <label class="form-label" for="su-password">Password * (min 8 characters)</label>
+              <input id="su-password" class="form-input" type="password" minlength="8" required placeholder="Create strong password" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="su-address">Address (optional)</label>
+              <input id="su-address" class="form-input" type="text" placeholder="Lucknow, Uttar Pradesh" autocomplete="street-address">
+            </div>
+            <label style="display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--ink-2);cursor:pointer;">
+              <input type="checkbox" id="su-consent" required style="margin-top:3px;">
+              <span>I agree to the <a href="/terms" style="color:var(--accent);font-weight:600;">Terms &amp; Conditions</a> and <a href="/privacy-policy" style="color:var(--accent);font-weight:600;">Privacy Policy</a>.</span>
+            </label>
+            <div id="signup-status" style="font-size:13px;display:none;"></div>
+            <button type="submit" id="signup-submit" class="btn btn-primary btn-lg" style="width:100%;">Create Account &amp; Open Portal</button>
+          </form>
 
-        <!-- Right Form Pane -->
-        <div class="form-pane">
-          <div class="auth-form-wrapper">
-            
-            <form class="elite-auth-card" data-auth-signup>
-              <div class="auth-card-header">
-                <h2>Create Your <span class="h2-gold">Account</span></h2>
-                <p>Sign up to link and track your digital applications.</p>
-              </div>
-
-              <section class="social-signup-block" data-auth-social aria-label="Quick account creation">
-                <div class="social-signup-heading">
-                  <strong>Create account instantly</strong>
-                  <span>Your verified name and email will be imported securely.</span>
-                </div>
-
-                <div class="social-signup-actions">
-                  <button class="social-auth-button" type="button" data-social-provider="google">
-                    <span class="social-provider-mark google-provider-g" aria-hidden="true">G</span>
-                    <span data-auth-submit-text>Continue with Google</span>
-                  </button>
-                  <button class="social-auth-button" type="button" data-social-provider="microsoft">
-                    <span class="social-provider-mark microsoft-provider-mark" aria-hidden="true">
-                      <span></span><span></span><span></span><span></span>
-                    </span>
-                    <span data-auth-submit-text>Continue with Microsoft</span>
-                  </button>
-                </div>
-
-                <p class="social-signup-note"><i data-lucide="shield-check"></i> No password needed. You stay in control of provider access.</p>
-                <div class="login-status" data-social-status role="status" aria-live="polite"></div>
-                <div class="auth-choice-divider" aria-hidden="true"><span>or create with mobile &amp; password</span></div>
-              </section>
-
-              <div class="auth-notice">
-                <i data-lucide="shield-check"></i>
-                <div>
-                  <strong>Secure Profile Linking</strong>
-                  <span>Use the same mobile number that you used while applying for a service to link existing orders.</span>
-                </div>
-              </div>
-
-              <div class="form-grid elite-form-grid">
-                <div class="form-field full">
-                  <label for="signup-name">Full Name <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="user"></i>
-                    <input class="input" id="signup-name" name="name" placeholder="As per document" required autocomplete="name">
-                  </div>
-                </div>
-                
-                <div class="form-field full">
-                  <label for="signup-phone">Mobile Number <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="phone"></i>
-                    <input class="input" id="signup-phone" name="phone" type="tel" inputmode="numeric" placeholder="10-digit mobile number" required autocomplete="tel">
-                  </div>
-                </div>
-                
-                <div class="form-field full">
-                  <label for="signup-email">Email Address <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="mail"></i>
-                    <input class="input" id="signup-email" name="email" type="email" placeholder="name@example.com" required autocomplete="email">
-                  </div>
-                </div>
-                
-                <div class="form-field full">
-                  <label for="signup-password">Password <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="lock"></i>
-                    <input class="input" id="signup-password" name="password" type="password" placeholder="Minimum 8 characters" required autocomplete="new-password">
-                  </div>
-                </div>
-                
-                <div class="form-field full">
-                  <label for="signup-confirm">Confirm Password <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="lock-keyhole"></i>
-                    <input class="input" id="signup-confirm" name="confirm_password" type="password" placeholder="Re-enter password" required autocomplete="new-password">
-                  </div>
-                </div>
-
-                <button class="btn btn-primary full elite-shimmer-btn" type="submit">
-                  <span data-auth-submit-text><i data-lucide="user-plus"></i> Create Customer Account</span>
-                  <span class="shimmer-wave"></span>
-                </button>
-                
-                <div class="login-status full" data-auth-status></div>
-                
-                <div class="auth-inline-actions full">
-                  <a class="btn btn-soft" href="login.html"><i data-lucide="log-in"></i> Existing User Login</a>
-                  <a class="btn btn-ghost" href="login.html?tab=otp"><i data-lucide="smartphone"></i> Use Mobile OTP</a>
-                </div>
-              </div>
-
-              <div class="auth-card-footer">
-                <a class="footer-link" href="track-application.html"><i data-lucide="search"></i> Track Application</a>
-                <span class="dot-sep">&bull;</span>
-                <a class="footer-link" href="contact.html"><i data-lucide="help-circle"></i> Help & Support</a>
-              </div>
-            </form>
-
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center;font-size:13px;color:var(--ink-muted);">
+            Already have an account? <a href="/login.html" style="color:var(--accent);font-weight:600;">Sign in here</a>
           </div>
         </div>
       </div>
-    </main>
-
-    <script src="https://unpkg.com/lucide@1.57.0/dist/umd/lucide.min.js" defer></script>
-    <script src="assets/pilot-metrics.js?v=release-107" defer></script>
-    <script src="assets/app.js?v=desktop-fix-114" defer></script>
-    <script src="assets/auth.js?v=auth_v5" defer></script>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/assets/site/page-signup.js"></script>
 </body>
 </html>

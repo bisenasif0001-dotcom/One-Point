@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useEffect, useMemo } from 'react';
-import { PanelHeader, Card, Icon, Badge } from '../Shared';
+import { Card, Icon, Badge } from '../Shared';
+import { PageHeader, SegmentedControl, EmptyState } from '../components/ui';
 import { useApp } from '../AppContext';
 import { adminTokenHeader } from '../security/adminSession';
 
@@ -286,8 +287,13 @@ export const WhatsAppPanel = () => {
   if (isCustomer) {
     return (
       <div className="panel active" style={{ display: 'flex', flexDirection: 'column' }}>
-        <PanelHeader title="WhatsApp Support" sub="Official One Point Digital Services Support · End-to-End Encrypted" actions={<Badge type="success"><Icon name="check-circle" size={12} /> Official Business Account</Badge>} />
-        <div className="panels" style={{ flex: 1, paddingBottom: 0, display: 'flex', flexDirection: 'column' }}>
+        <div className="panels" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+          <PageHeader
+            eyebrow="Citizen Support Desk"
+            title="WhatsApp Support"
+            subtitle="Official One Point Digital Services support · End-to-end encrypted"
+            actions={<Badge type="success"><Icon name="check-circle" size={12} /> Official Business Account</Badge>}
+          />
           <Card bodyClass="card-body-flush" style={{ maxWidth: 860, width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }} bodyStyle={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
             <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-2)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -324,18 +330,23 @@ export const WhatsAppPanel = () => {
   // ─── Admin view ───────────────────────────────────────────────────────────
   return (
     <div className="panel active" style={{ display: 'flex', flexDirection: 'column' }}>
-      <PanelHeader title="WhatsApp Control Center" sub="1-on-1 conversations, keyword-based FAQ replies, bulk broadcast campaigns" actions={
-        <div style={{ display: 'flex', gap: 4, background: 'var(--bg-3)', border: '1px solid var(--border-1)', borderRadius: 8, padding: 3 }}>
-          {(['chats', 'broadcast'] as const).map(tab => (
-            <button key={tab} onClick={() => setActiveTab(tab)} style={{ padding: '4px 14px', borderRadius: 6, border: 'none', fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', cursor: 'pointer', background: activeTab === tab ? 'var(--bg-1)' : 'transparent', color: activeTab === tab ? 'var(--text-1)' : 'var(--text-3)', transition: 'all 0.15s' }}>
-              <Icon name={tab === 'chats' ? 'message-circle' : 'send'} size={13} style={{ marginRight: 6, display: 'inline-block', verticalAlign: 'middle' }} />
-              {tab === 'chats' ? 'Live Chats' : 'Broadcast Campaigns'}
-            </button>
-          ))}
-        </div>
-      } />
+      <div className="panels" style={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        <PageHeader
+          eyebrow="Omnichannel Messaging"
+          title="WhatsApp Control Center"
+          subtitle="1-on-1 conversations, keyword-based FAQ replies, and bulk broadcast campaigns"
+          actions={
+            <SegmentedControl
+              options={[
+                { id: 'chats', label: 'Live Chats' },
+                { id: 'broadcast', label: 'Broadcast Campaigns' },
+              ]}
+              value={activeTab}
+              onChange={(id) => setActiveTab(id as 'chats' | 'broadcast')}
+            />
+          }
+        />
 
-      <div className="panels" style={{ flex: 1, minHeight: 0, paddingBottom: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {activeTab === 'chats' ? (
           <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: 16, flex: 1, minHeight: 0 }}>
 
@@ -432,10 +443,7 @@ export const WhatsAppPanel = () => {
               </Card>
             ) : (
               <Card style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <div style={{ textAlign: 'center', color: 'var(--text-3)' }}>
-                  <Icon name="message-circle" size={32} style={{ marginBottom: 12, opacity: 0.3 }} />
-                  <div>Select a chat to start messaging</div>
-                </div>
+                <EmptyState icon="message-circle" title="No active conversation" description="Select a citizen chat from the list to view messages or take over." />
               </Card>
             )}
           </div>

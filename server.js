@@ -621,6 +621,21 @@ async function handleApi(req, res) {
       return;
     }
 
+    if (req.method === "GET" && pathname.startsWith("/api/services/")) {
+      const slug = decodeURIComponent(pathname.slice("/api/services/".length)).replace(/\/+$/, "");
+      if (!slug || slug.includes("/")) {
+        notFound(res);
+        return;
+      }
+      const detail = catalog.getServiceBySlug(slug);
+      if (!detail) {
+        notFound(res);
+        return;
+      }
+      jsonResponse(res, 200, detail);
+      return;
+    }
+
     if (req.method === "POST" && pathname === "/api/auth/signup") {
       const { body } = await parseJsonBody(req);
       customerAuthResponse(req, res, 201, auth.signup(body));
@@ -1616,6 +1631,43 @@ async function handleApi(req, res) {
       return;
     }
 
+    if (req.method === "GET" && pathname === "/api/customer/notifications") {
+      const user = getSessionUser(req);
+      if (!user) {
+        jsonResponse(res, 401, { error: "unauthorized", message: "Valid login session required." });
+        return;
+      }
+      const recipients = [user.phone, user.email].filter(Boolean);
+      const rows = recipients.length
+        ? db.all(
+            `SELECT id, event, channel, recipient, status, payload_json, created_at, sent_at, conversation_uuid
+             FROM notifications
+             WHERE ${recipients.map(() => "recipient = ?").join(" OR ")}
+             ORDER BY created_at DESC, id DESC
+             LIMIT 100`,
+            recipients
+          )
+        : [];
+      const notificationsList = rows.map((row) => {
+        let parsed = {};
+        try { parsed = JSON.parse(row.payload_json || "{}"); } catch { parsed = {}; }
+        return {
+          id: row.id,
+          event: row.event,
+          channel: row.channel,
+          status: row.status,
+          message: parsed.message || row.event || "Service update",
+          orderId: parsed.order?.orderId || null,
+          orderStatus: parsed.order?.status || null,
+          amountPaise: parsed.order?.totalPaise || null,
+          createdAt: row.created_at,
+          sentAt: row.sent_at || null
+        };
+      });
+      jsonResponse(res, 200, { notifications: notificationsList });
+      return;
+    }
+
     if (req.method === "GET" && pathname === "/api/customer/documents/sign") {
       const user = getSessionUser(req);
       if (!user) {
@@ -2030,6 +2082,9 @@ async function handleApi(req, res) {
       error.message.includes("active") ||
       error.message.includes("expired") ||
       error.message.includes("attempts") ||
+      error.message.includes("quote before payment") ||
+      error.message.includes("scope review") ||
+      error.message.includes("confirmed quote") ||
       error.message.includes("Illegal workflow transition")
     ) {
       if (pathname.startsWith("/api/applications/track/")) {
@@ -2105,6 +2160,11 @@ function serveStatic(req, res) {
   const requestUrl = new URL(req.url, config.siteUrl);
   const pathname = requestUrl.pathname;
 
+  if ((pathname === "/" || pathname === "/index.html") && requestUrl.searchParams.get("portal") === "admin") {
+    redirect(req, res, "/dashboard/" + (requestUrl.search || ""));
+    return;
+  }
+
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
     serveDashboard(req, res);
     return;
@@ -2125,27 +2185,199 @@ function serveStatic(req, res) {
   }
 
   if (pathname === "/service-domicile-certificate.html") {
-    redirect(req, res, "/service-transport-rto-facilitation.html" + (requestUrl.search || ""));
+    redirect(req, res, "/services/domicile-certificate" + (requestUrl.search || ""));
     return;
   }
 
   if (pathname === "/service-caste-certificate.html") {
-    redirect(req, res, "/service-ration-card-assistance.html" + (requestUrl.search || ""));
+    redirect(req, res, "/services/caste-certificate" + (requestUrl.search || ""));
     return;
   }
 
-  if (pathname === "/service-police-verification.html" || pathname === "/service-pension-welfare-schemes.html") {
-    redirect(req, res, "/service-pension-welfare-schemes-assistance.html" + (requestUrl.search || ""));
+  if (pathname === "/service-police-verification.html") {
+    redirect(req, res, "/services/police-verification" + (requestUrl.search || ""));
+    return;
+  }
+
+  if (pathname === "/service-pension-welfare-schemes.html") {
+    redirect(req, res, "/services/pension-welfare-schemes" + (requestUrl.search || ""));
     return;
   }
 
   if (pathname === "/service-ayushman-card.html") {
-    redirect(req, res, "/service-citizen-security-cybercrime-police-help.html" + (requestUrl.search || ""));
+    redirect(req, res, "/services/ayushman-card" + (requestUrl.search || ""));
     return;
   }
 
   if (pathname === "/income-tax-assistance.html" || pathname === "/income-tax-assistance") {
-    redirect(req, res, "/service-income-tax-assistance.html" + (requestUrl.search || ""));
+    redirect(req, res, "/services/income-tax-assistance" + (requestUrl.search || ""));
+    return;
+  }
+
+  if (pathname === "/robots.txt") {
+    const body = [
+      "User-agent: *",
+      "Allow: /",
+      "Allow: /services/",
+      "Disallow: /dashboard/",
+      "Disallow: /api/",
+      "Disallow: /admin",
+      "Disallow: /customer-account-",
+      "Disallow: /customer-profile",
+      `Sitemap: ${config.siteUrl}/sitemap.xml`
+    ].join("\n");
+    writeWithSecurity(req, res, 200, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end(body);
+    return;
+  }
+
+  if (pathname === "/sitemap.xml") {
+    const activeSet = new Set([
+      "Identity Cards",
+      "Govt Certificates",
+      "Passport & PCC",
+      "Driving & RTO",
+      "Ration & Welfare",
+      "Police & Legal",
+      "Business, Tax & GST",
+      "Education & Career",
+      "Print & Custom Studio"
+    ]);
+    const staticUrls = [
+      "/", "/services", "/categories", "/pricing", "/how-it-works",
+      "/track-application", "/about", "/contact", "/help-center", "/faqs",
+      "/privacy-policy", "/terms", "/refund-policy", "/print-studio", "/photo-printing", "/photo-framing", "/pvc-cards", "/student-corner"
+    ];
+    let serviceUrls = [];
+    try {
+      const cat = catalog.listCatalog();
+      serviceUrls = (cat.services || [])
+        .filter(s => s && s.active !== false && activeSet.has(s.category))
+        .map(s => `/services/${encodeURIComponent(s.slug)}`);
+    } catch {
+      serviceUrls = [];
+    }
+    const xmlEscape = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const allUrls = [...staticUrls, ...serviceUrls].map((u) =>
+      `  <url><loc>${xmlEscape(`${config.siteUrl}${u}`)}</loc></url>`
+    ).join("\n");
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls}\n</urlset>\n`;
+    writeWithSecurity(req, res, 200, { "Content-Type": "application/xml; charset=utf-8" });
+    res.end(xml);
+    return;
+  }
+
+  if (/^\/services\/([a-z0-9-]+)\/?$/i.test(pathname)) {
+    const slug = decodeURIComponent(pathname.replace(/^\/services\//, "").replace(/\/+$/, ""));
+    const legacyStudentRedirects = {
+      "exam-form-filling": "/services/online-exam-forms",
+      "scholarship-form": "/services/scholarship-services",
+      "university-services": "/services/school-college-admission",
+      "admit-card-download": "/services/admit-card-result",
+      "result-download": "/services/admit-card-result",
+      "resume-builder": "/services/student-resume-biodata",
+      "ccc-o-level": "/student-corner",
+      "online-test": "/student-corner",
+    };
+    if (legacyStudentRedirects[slug]) {
+      redirect(req, res, legacyStudentRedirects[slug] + (requestUrl.search || ""));
+      return;
+    }
+    const detail = catalog.getServiceBySlug(slug);
+    if (!detail) {
+      writeWithSecurity(req, res, 404, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(fs.readFileSync(path.join(root, "404.html")));
+      return;
+    }
+    const svc = detail.service;
+    const escHtml = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const canonical = `${config.siteUrl}/services/${encodeURIComponent(svc.slug)}`;
+    const priceLabel = svc.displayPrice || `Rs. ${svc.price || 0}`;
+    const desc = svc.description || `Apply online for ${svc.name} (${svc.category}) at One Point Digital Services, Lucknow. Fee ${priceLabel}, timeline ${svc.duration || "1-3 days"}, document checklist and live tracking.`;
+    const ldJson = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: svc.name,
+      category: svc.category,
+      description: desc,
+      provider: {
+        "@type": "LocalBusiness",
+        name: "One Point Digital Services",
+        telephone: "+91-9473946181",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Milan Tower, Kursi Road",
+          addressLocality: "Lucknow",
+          addressRegion: "UP",
+          addressCountry: "IN"
+        }
+      },
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "INR",
+        price: Number(svc.price || 0)
+      }
+    }).replace(/</g, "\\u003c");
+    const bootstrap = JSON.stringify(detail).replace(/</g, "\\u003c");
+    const seoBlock = [
+      `<title>${escHtml(svc.name)} (${escHtml(priceLabel)}) | One Point Digital Services</title>`,
+      `<meta name="description" content="${escHtml(desc)}">`,
+      `<link rel="canonical" href="${escHtml(canonical)}">`,
+      `<meta property="og:title" content="${escHtml(svc.name)} | One Point Digital Services">`,
+      `<meta property="og:description" content="${escHtml(desc)}">`,
+      `<meta property="og:url" content="${escHtml(canonical)}">`,
+      `<script type="application/ld+json">${ldJson}</script>`,
+      `<script>window.__OPDS_INITIAL_SERVICE__=${bootstrap};</script>`
+    ].join("\n  ");
+
+    fs.readFile(path.join(root, "service-detail.html"), "utf8", (err, html) => {
+      if (err) {
+        writeWithSecurity(req, res, 404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(fs.readFileSync(path.join(root, "404.html")));
+        return;
+      }
+      const rendered = html.includes("<!-- OPDS_SEO_HEAD -->")
+        ? html.replace("<!-- OPDS_SEO_HEAD -->", seoBlock)
+        : html.replace("</head>", `  ${seoBlock}\n</head>`);
+      writeWithSecurity(req, res, 200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(rendered);
+    });
+    return;
+  }
+
+  const cleanPageRoutes = {
+    "/services": "services.html",
+    "/categories": "categories.html",
+    "/pricing": "pricing.html",
+    "/how-it-works": "how-it-works.html",
+    "/track-application": "track-application.html",
+    "/about": "about.html",
+    "/contact": "contact.html",
+    "/help-center": "help-center.html",
+    "/faqs": "faqs.html",
+    "/privacy-policy": "privacy-policy.html",
+    "/terms": "terms.html",
+    "/refund-policy": "refund-policy.html",
+    "/signup": "signup.html",
+    "/login": "login.html",
+    "/apply": "apply.html",
+    "/print-studio": "print-studio.html",
+    "/photo-printing": "photo-printing.html",
+    "/photo-framing": "photo-framing.html",
+    "/pvc-cards": "pvc-cards.html",
+    "/student-corner": "student-corner.html"
+  };
+  const cleanTarget = cleanPageRoutes[pathname.replace(/\/+$/, "") || "/"];
+  if (cleanTarget) {
+    fs.readFile(path.join(root, cleanTarget), (error, data) => {
+      if (error) {
+        writeWithSecurity(req, res, 404, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(fs.readFileSync(path.join(root, "404.html")));
+        return;
+      }
+      writeWithSecurity(req, res, 200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(data);
+    });
     return;
   }
 

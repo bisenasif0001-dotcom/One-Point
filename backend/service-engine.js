@@ -41,17 +41,21 @@ function applyActiveServiceDnaToPricingRow(row = {}) {
   const pricingLayer = dna?.layers?.pricing?.config;
   if (!pricingLayer) return row;
 
+  const hasRowPricing = Number(row.price_paise || 0) > 0
+    || Number(row.government_fee_paise || 0) > 0
+    || Number(row.operator_fee_paise || 0) > 0;
+
   return {
     ...row,
-    pricing_model: pricingLayer.pricingModel ?? row.pricing_model,
-    government_fee_paise: pricingLayer.governmentFeePaise ?? row.government_fee_paise,
-    operator_fee_paise: pricingLayer.operatorFeePaise ?? row.operator_fee_paise,
-    convenience_fee_paise: pricingLayer.convenienceFeePaise ?? row.convenience_fee_paise,
-    gst_rate: pricingLayer.gstRate ?? row.gst_rate,
-    offer_price_paise: pricingLayer.offerPricePaise ?? row.offer_price_paise,
-    price_paise: pricingLayer.pricePaise ?? row.price_paise,
-    display_price: pricingLayer.displayPrice ?? row.display_price,
-    customer_price_note: pricingLayer.customerPriceNote ?? row.customer_price_note,
+    pricing_model: hasRowPricing ? (row.pricing_model || pricingLayer.pricingModel) : (pricingLayer.pricingModel ?? row.pricing_model),
+    government_fee_paise: hasRowPricing ? Number(row.government_fee_paise ?? 0) : (pricingLayer.governmentFeePaise ?? row.government_fee_paise),
+    operator_fee_paise: hasRowPricing ? Number(row.operator_fee_paise ?? row.price_paise ?? 0) : (pricingLayer.operatorFeePaise ?? row.operator_fee_paise),
+    convenience_fee_paise: hasRowPricing ? Number(row.convenience_fee_paise ?? 0) : (pricingLayer.convenienceFeePaise ?? row.convenience_fee_paise),
+    gst_rate: hasRowPricing ? Number(row.gst_rate ?? 0) : (pricingLayer.gstRate ?? row.gst_rate),
+    offer_price_paise: hasRowPricing ? (row.offer_price_paise ?? null) : (pricingLayer.offerPricePaise ?? row.offer_price_paise),
+    price_paise: hasRowPricing ? Number(row.price_paise ?? 0) : (pricingLayer.pricePaise ?? row.price_paise),
+    display_price: hasRowPricing ? (row.display_price || pricingLayer.displayPrice) : (pricingLayer.displayPrice ?? row.display_price),
+    customer_price_note: hasRowPricing ? (row.customer_price_note || pricingLayer.customerPriceNote) : (pricingLayer.customerPriceNote ?? row.customer_price_note),
     serviceDna: dna
   };
 }

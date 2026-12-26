@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing &amp; Packages — Live Fee Transparency | One Point Digital Services</title>
+  <meta name="description" content="Compare official government charges and One Point service fees across 195+ citizen and business digital services.">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site/website.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="site-main">
+    <section class="page-hero">
+      <div class="container">
+        <div class="breadcrumb"><a href="/">Home</a><span>/</span><span>Pricing &amp; Packages</span></div>
+        <h1 style="font-size:clamp(26px,3.2vw,36px);font-weight:800;margin-bottom:8px;">Transparent Pricing &amp; Fee Matrix</h1>
+        <p style="color:var(--ink-muted);max-width:720px;">All fees load live from our central Service OS database. Official government/portal charges are explicitly separated from One Point operator facilitation fees.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="grid-3" style="margin-bottom:28px;">
+          <div class="card" style="padding:20px;">
+            <span class="badge badge-brand" style="margin-bottom:10px;">Model 1 · All Inclusive</span>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Fixed Combined Payable</h3>
+            <p style="font-size:13px;color:var(--ink-muted);">Both applicable statutory fees (e.g., PAN Govt fee ₹107) and operator processing charge are bundled cleanly with zero surprise add-ons.</p>
+          </div>
+          <div class="card" style="padding:20px;">
+            <span class="badge badge-gold" style="margin-bottom:10px;">Model 2 · Service + Actual</span>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Operator Fee + Official Portal Fee</h3>
+            <p style="font-size:13px;color:var(--ink-muted);">Used for variable portal filings &amp; examinations — you see our fixed service fee separately from the official portal receipt amount.</p>
+          </div>
+          <div class="card" style="padding:20px;">
+            <span class="badge badge-success" style="margin-bottom:10px;">Model 3 · Starting From</span>
+            <h3 style="font-size:16px;font-weight:700;margin-bottom:6px;">Scope / Variant Based</h3>
+            <p style="font-size:13px;color:var(--ink-muted);">Used when business filings or complex applications depend on variant choice (Standard vs Tatkal / Urgent / Corporate).</p>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <div class="pill-tabs" id="pricing-cat-tabs"></div>
+          <input id="pricing-search" type="search" class="form-input" placeholder="Search service or fee..." style="width:260px;">
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Service Name</th>
+                <th>Category</th>
+                <th>Official Govt Fee</th>
+                <th>One Point Charge</th>
+                <th>Payable / Model</th>
+                <th>Turnaround</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="pricing-tbody">
+              <tr><td colspan="7" style="text-align:center;color:var(--ink-muted);padding:26px;">Loading live pricing matrix...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script type="module" src="/assets/site/page-pricing.js"></script>
+</body>
+</html>

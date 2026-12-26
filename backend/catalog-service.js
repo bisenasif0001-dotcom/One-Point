@@ -50,6 +50,21 @@ function readDocs(value) {
   }
 }
 
+function serializeJsonArray(value) {
+  if (Array.isArray(value)) return JSON.stringify(value);
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return "[]";
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) return JSON.stringify(parsed);
+    } catch {
+      return JSON.stringify(trimmed.split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+    }
+  }
+  return "[]";
+}
+
 function activeValue(value) {
   if (value === false || value === 0 || value === "0" || String(value).toLowerCase() === "false") return 0;
   return 1;
@@ -79,7 +94,18 @@ function publicService(row, { includeInternal = false } = {}) {
     sla: row.sla || "",
     requiredDocs: readDocs(row.required_docs_json),
     automationCount: Number(row.automation_count || 0),
-    imageUrl: "",
+    imageUrl: row.image_url || "",
+    description: row.description || "",
+    benefits: readDocs(row.benefits_json),
+    eligibility: readDocs(row.eligibility_json),
+    processSteps: readDocs(row.process_steps_json),
+    instructions: readDocs(row.instructions_json),
+    faqs: readDocs(row.faqs_json),
+    governmentFee: pricing.governmentFee,
+    serviceCharge: pricing.serviceCharge,
+    popular: Boolean(row.popular),
+    featured: Boolean(row.featured),
+    homepageVisibility: Boolean(row.homepage_visibility),
     object: db.getUniversalObjectPayload("services", row.id),
     serviceDna
   };
@@ -248,15 +274,24 @@ function upsertCatalogItem(input = {}) {
       homepageVisibility: Boolean(input.homepageVisibility || input.homepage_visibility),
       internalNotes: safeString(input.internalNotes || input.internal_notes, 500)
     });
+    const imageUrl = safeString(input.imageUrl || input.image_url || input.image, 500);
+    const description = safeString(input.description || "", 1500);
+    const benefitsJson = serializeJsonArray(input.benefits ?? input.benefits_json);
+    const eligibilityJson = serializeJsonArray(input.eligibility ?? input.eligibility_json);
+    const processStepsJson = serializeJsonArray(input.processSteps ?? input.process_steps_json);
+    const instructionsJson = serializeJsonArray(input.instructions ?? input.instructions_json);
+    const faqsJson = serializeJsonArray(input.faqs ?? input.faqs_json);
+
     db.run(
       `
       INSERT INTO services (
         slug, name, category, price_paise, tax_rate, active, duration, icon, sla, required_docs_json, automation_count,
         sub_category, variant, pricing_model, government_fee_paise, operator_fee_paise, convenience_fee_paise,
         gst_rate, offer_price_paise, display_price, customer_price_note, internal_notes, popular, featured,
-        homepage_visibility, last_updated
+        homepage_visibility, last_updated, image_url, description, benefits_json, eligibility_json,
+        process_steps_json, instructions_json, faqs_json
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(slug) DO UPDATE SET
         name = excluded.name,
         category = excluded.category,
@@ -282,7 +317,14 @@ function upsertCatalogItem(input = {}) {
         popular = excluded.popular,
         featured = excluded.featured,
         homepage_visibility = excluded.homepage_visibility,
-        last_updated = excluded.last_updated
+        last_updated = excluded.last_updated,
+        image_url = CASE WHEN excluded.image_url != '' THEN excluded.image_url ELSE services.image_url END,
+        description = CASE WHEN excluded.description != '' THEN excluded.description ELSE services.description END,
+        benefits_json = CASE WHEN excluded.benefits_json != '[]' THEN excluded.benefits_json ELSE services.benefits_json END,
+        eligibility_json = CASE WHEN excluded.eligibility_json != '[]' THEN excluded.eligibility_json ELSE services.eligibility_json END,
+        process_steps_json = CASE WHEN excluded.process_steps_json != '[]' THEN excluded.process_steps_json ELSE services.process_steps_json END,
+        instructions_json = CASE WHEN excluded.instructions_json != '[]' THEN excluded.instructions_json ELSE services.instructions_json END,
+        faqs_json = CASE WHEN excluded.faqs_json != '[]' THEN excluded.faqs_json ELSE services.faqs_json END
       `,
       [
         slug,
@@ -310,11 +352,44 @@ function upsertCatalogItem(input = {}) {
         pricing.popular ? 1 : 0,
         pricing.featured ? 1 : 0,
         pricing.homepageVisibility ? 1 : 0,
-        pricing.lastUpdated
+        pricing.lastUpdated,
+        imageUrl,
+        description,
+        benefitsJson,
+        eligibilityJson,
+        processStepsJson,
+        instructionsJson,
+        faqsJson
       ]
     );
     const saved = db.get("SELECT * FROM services WHERE slug = ?", [slug]);
     serviceEngine.ensureBaselineServiceDnaForService(saved);
+    try {
+      const profile = db.get("SELECT id FROM service_dna_profiles WHERE service_slug = ? AND active = 1 LIMIT 1", [slug]);
+      if (profile) {
+        const pricingConfig = JSON.stringify({
+          source: "service_dna_active_version",
+          pricingModel: pricing.pricingModel,
+          governmentFeePaise: pricing.governmentFeePaise,
+          operatorFeePaise: pricing.operatorFeePaise,
+          convenienceFeePaise: pricing.convenienceFeePaise,
+          gstRate: pricing.gstRate,
+          offerPricePaise: pricing.offerPricePaise,
+          pricePaise: pricing.pricePaise,
+          displayPrice: pricing.displayPrice,
+          customerPriceNote: pricing.customerPriceNote,
+          currency: "INR",
+          sourceTable: "services",
+          sourcePk: saved.id
+        });
+        db.run(
+          "UPDATE service_dna_layers SET config_json = ?, updated_at = CURRENT_TIMESTAMP WHERE profile_id = ? AND layer_key = 'pricing' AND active = 1",
+          [pricingConfig, profile.id]
+        );
+      }
+    } catch {
+      // keep catalog save resilient
+    }
     return publicService(saved, { includeInternal: true });
   }
 
@@ -352,8 +427,30 @@ function deleteCatalogItem(input = {}) {
   return { ok: true, type, slug, active: false };
 }
 
+function getServiceBySlug(rawSlug, { includeInternal = false } = {}) {
+  const clean = slugify(rawSlug);
+  const canonical = pricingEngine.canonicalSlug(rawSlug);
+  if (!clean && !canonical) return null;
+
+  const catalog = listCatalog({ includeInactive: false, includeInternal });
+  const service = catalog.services.find(s => s.slug === clean)
+    || catalog.services.find(s => s.slug === canonical)
+    || null;
+  if (!service) return null;
+
+  const sameSub = catalog.services.filter(
+    s => s.slug !== service.slug && s.subCategory && service.subCategory && s.subCategory === service.subCategory
+  );
+  const sameCat = catalog.services.filter(
+    s => s.slug !== service.slug && s.category === service.category && !sameSub.some(x => x.slug === s.slug)
+  );
+  const related = [...sameSub, ...sameCat].slice(0, 6);
+  return { service, related };
+}
+
 module.exports = {
   listCatalog,
+  getServiceBySlug,
   upsertCatalogItem,
   deleteCatalogItem
 };

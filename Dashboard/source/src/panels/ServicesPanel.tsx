@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { PanelHeader, Badge, Icon } from '../Shared';
+import { Badge, Icon } from '../Shared';
+import { PageHeader, KpiCard, EmptyState } from '../components/ui';
 import { getCsrfToken, getStoredAdminToken, setStoredAdminToken } from '../security/adminSession';
 
 type CatalogType = 'service' | 'product';
@@ -34,6 +35,10 @@ type CatalogItem = {
   requiredDocs?: string[];
   automationCount?: number;
   imageUrl?: string;
+  description?: string;
+  popular?: boolean;
+  featured?: boolean;
+  homepageVisibility?: boolean;
   serviceDna?: {
     lifecycleStatus?: string;
     active?: boolean;
@@ -66,25 +71,29 @@ type Draft = {
   requiredDocs: string;
   automationCount: string;
   imageUrl: string;
+  description: string;
+  popular: boolean;
+  featured: boolean;
 };
 
 
 const DEFAULT_CATEGORIES = [
-  'E-Services',
-  'EduPoint',
-  'ProServe',
-  'CSC Services',
-  'Documentation',
-  'Bill & Recharge',
-  'Travel Services',
-  'Design Services',
+  'Identity Cards',
+  'Govt Certificates',
+  'Passport & PCC',
+  'Driving & RTO',
+  'Ration & Welfare',
+  'Police & Legal',
+  'Business, Tax & GST',
+  'Education & Career',
+  'Print & Custom Studio',
 ];
 
 const defaultDraft: Draft = {
   type: 'service',
   slug: '',
   name: '',
-  category: 'E-Services',
+  category: 'Identity Cards',
   price: '',
   governmentFee: '0',
   displayPrice: '',
@@ -97,6 +106,9 @@ const defaultDraft: Draft = {
   requiredDocs: 'Identity proof, Mobile number',
   automationCount: '2',
   imageUrl: '',
+  description: '',
+  popular: false,
+  featured: false,
 };
 
 const money = (amount: any) => `Rs. ${Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -131,6 +143,9 @@ function toDraft(item: CatalogItem): Draft {
     requiredDocs: docsText(item),
     automationCount: String(item.automationCount || 0),
     imageUrl: item.imageUrl || '',
+    description: item.description || '',
+    popular: Boolean(item.popular),
+    featured: Boolean(item.featured || item.homepageVisibility),
   };
 }
 
@@ -250,7 +265,7 @@ export const ServicesPanel = () => {
   const openCreate = () => {
     setEditing(null);
     setEditorOpen(true);
-    setDraft({ ...defaultDraft, type: 'service', category: 'E-Services', icon: 'layers', requiredDocs: 'Identity proof, Mobile number' });
+    setDraft({ ...defaultDraft, type: 'service', category: 'Identity Cards', icon: 'layers', requiredDocs: 'Identity proof, Mobile number' });
   };
 
   const openEdit = (item: CatalogItem) => {
@@ -292,6 +307,11 @@ export const ServicesPanel = () => {
           offerPrice: editing?.offerPrice ?? editing?.pricing?.offerPrice ?? null,
           displayPrice: draft.displayPrice || undefined,
           automationCount: Number(draft.automationCount || 0),
+          imageUrl: draft.imageUrl.trim(),
+          description: draft.description.trim(),
+          popular: Boolean(draft.popular),
+          featured: Boolean(draft.featured),
+          homepageVisibility: Boolean(draft.featured || editing?.homepageVisibility),
         }),
       });
       setItems(normalizeCatalog(data.catalog || data));
@@ -324,89 +344,82 @@ export const ServicesPanel = () => {
 
   return (
     <div className="panel active" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 24px', overflowY: 'auto' }}>
-      {/* Header bar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14,
-        background: '#ffffff', padding: '16px 20px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)'
-      }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <PageHeader
+        eyebrow="Services Catalog & Pricing Matrix"
+        title="Citizen Services & Price Catalog"
+        subtitle={`${activeCount} published live on portal · ${categoryCount} core service categories · One-click pricing & SLA controls`}
+        actions={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--blue)', background: 'var(--blue-dim)', padding: '2px 8px', borderRadius: 6 }}>
-              Services Catalog & Pricing Matrix
-            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={loadCatalog}
+              disabled={loading}
+            >
+              <Icon name={loading ? 'loader-2' : 'refresh-cw'} size={14} className={loading ? 'spin' : ''} /> Sync Website
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={openCreate}
+            >
+              <Icon name="plus" size={14} /> Add Service / SKU
+            </button>
           </div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', letterSpacing: '-0.02em', margin: 0 }}>
-            Citizen Services & Price Catalog
-          </h1>
-          <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0 }}>
-            {activeCount} Published Live on Portal · {categoryCount} Core Service Categories · One-Click Pricing & SLA Controls
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={loadCatalog}
-            disabled={loading}
-            style={{ borderRadius: 10, fontWeight: 600 }}
-          >
-            <Icon name={loading ? 'loader-2' : 'refresh-cw'} size={14} className={loading ? 'spin' : ''} /> Sync Website
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            style={{ background: 'var(--blue)', borderColor: 'var(--blue)', borderRadius: 10, fontWeight: 600 }}
-            onClick={openCreate}
-          >
-            <Icon name="plus" size={14} /> Add Service / SKU
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* KPI Stats Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--emerald)', textTransform: 'uppercase' }}>Live On Portal</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--emerald)', marginTop: 4 }}>{activeCount}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>Active citizen booking items</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--blue)', textTransform: 'uppercase' }}>Total Services</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-1)', marginTop: 4 }}>{totalCount}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>Complete Master Catalog</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--amber)', textTransform: 'uppercase' }}>Categories</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-1)', marginTop: 4 }}>{categoryCount}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>G2C, B2C, Travel & Edu</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--violet)', textTransform: 'uppercase' }}>Service DNA Ready</div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--violet)', marginTop: 4 }}>{dnaReadyCount}</div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>Govt SLA & verification flows</div>
-        </div>
+      <div className="kpi-grid">
+        <KpiCard
+          label="Live On Portal"
+          value={activeCount}
+          meta="Active citizen booking items"
+          icon="check-circle"
+          tone="success"
+        />
+        <KpiCard
+          label="Total Services"
+          value={totalCount}
+          meta="Complete master catalog"
+          icon="layers"
+          tone="brand"
+        />
+        <KpiCard
+          label="Categories"
+          value={categoryCount}
+          meta="9 citizen, business & studio categories"
+          icon="grid"
+          tone="warning"
+        />
+        <KpiCard
+          label="Service DNA Ready"
+          value={dnaReadyCount}
+          meta="Govt SLA & verification flows"
+          icon="shield-check"
+          tone="info"
+        />
       </div>
 
       {/* Filter Chips and Search */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12,
-        background: '#ffffff', padding: '12px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)'
-      }}>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+      <div
+        className="card"
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+          padding: '12px 16px',
+          flexShrink: 0,
+        }}
+      >
+        <div className="segmented-tabs" style={{ flexWrap: 'wrap' }}>
           {categories.map(c => (
             <button
               key={c}
-              className={`btn btn-sm ${activeCat === c ? 'btn-primary' : 'btn-ghost'}`}
-              style={{
-                borderRadius: 20, fontSize: 12, fontWeight: activeCat === c ? 700 : 500,
-                ...(activeCat === c ? { background: 'var(--blue)', color: '#fff' } : { color: 'var(--text-2)', border: '1px solid var(--border-1)' })
-              }}
+              type="button"
+              className={`segmented-tab ${activeCat === c ? 'active' : ''}`}
               onClick={() => setActiveCat(c)}
             >
               {c}
@@ -414,15 +427,15 @@ export const ServicesPanel = () => {
           ))}
         </div>
 
-        <div style={{ position: 'relative', width: 260 }}>
-          <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)', display: 'flex', alignItems: 'center' }}>
+        <div style={{ position: 'relative', width: 260, minWidth: 200 }}>
+          <div style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)', display: 'flex', alignItems: 'center', pointerEvents: 'none' }}>
             <Icon name="search" size={14} />
           </div>
           <input
             type="text"
             className="form-input"
             placeholder="Search catalog by name, slug..."
-            style={{ paddingLeft: 34, fontSize: 12.5, height: 36, borderRadius: 10, width: '100%' }}
+            style={{ paddingLeft: 34, fontSize: 'var(--fs-sm)', height: 34, width: '100%' }}
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -546,6 +559,17 @@ export const ServicesPanel = () => {
                     {item.active && <Badge type="info"><Icon name="globe" size={11} /> Synced</Badge>}
                   </div>
                   <div style={{ display: 'flex', gap: 4 }}>
+                    {item.active && (
+                      <a
+                        className="btn-icon-sm"
+                        href={`/services/${encodeURIComponent(item.slug)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Open Public Service Detail Page"
+                      >
+                        <Icon name="external-link" size={14} />
+                      </a>
+                    )}
                     <button className="btn-icon-sm" title="Edit Template" onClick={() => openEdit(item)}><Icon name="edit-2" size={14} /></button>
                     <button className="btn-icon-sm" title="Duplicate" onClick={() => openDuplicate(item)}><Icon name="copy" size={14} /></button>
                     <button className="btn-icon-sm" title="Remove from website" onClick={() => { if (window.confirm(`Kya aap "${item.name}" ko deactivate karna chahte hain?`)) setDeleteTarget(item); }}><Icon name="trash-2" size={14} /></button>
@@ -555,10 +579,12 @@ export const ServicesPanel = () => {
             </div>
           ))}
           {!loading && filtered.length === 0 && (
-            <div style={{ gridColumn: '1 / -1', padding: '40px 0', textAlign: 'center', color: 'var(--text-3)' }}>
-              <Icon name="search" size={32} style={{ marginBottom: 12, opacity: 0.5 }} />
-              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-1)' }}>No services found</div>
-              <div style={{ fontSize: 'var(--fs-sm)' }}>Try another category or search, or add a new service.</div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <EmptyState
+                icon="search"
+                title="No services found"
+                description="Try another category or search term, or add a new service SKU."
+              />
             </div>
           )}
         </div>
@@ -650,8 +676,24 @@ export const ServicesPanel = () => {
                 <input type="number" min="0" className="form-input" value={draft.automationCount} onChange={e => setDraft(prev => ({ ...prev, automationCount: e.target.value }))} />
               </label>
               <label className="form-group" style={{ gridColumn: '1 / -1' }}>
+                <span className="form-label">Service Banner / Image URL (optional)</span>
+                <input className="form-input" value={draft.imageUrl} placeholder="/assets/... or https://..." onChange={e => setDraft(prev => ({ ...prev, imageUrl: e.target.value }))} />
+              </label>
+              <label className="form-group" style={{ gridColumn: '1 / -1' }}>
+                <span className="form-label">Service Overview / Description (displayed on website detail page)</span>
+                <textarea className="form-input" rows={2} value={draft.description} onChange={e => setDraft(prev => ({ ...prev, description: e.target.value }))} placeholder="Concise overview of eligibility, scope, and assistance provided..." />
+              </label>
+              <label className="form-group" style={{ gridColumn: '1 / -1' }}>
                 <span className="form-label">Required Docs / Customer Inputs</span>
                 <textarea className="form-input" rows={3} value={draft.requiredDocs} onChange={e => setDraft(prev => ({ ...prev, requiredDocs: e.target.value }))} placeholder="Comma separated checklist" />
+              </label>
+              <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}>
+                <input type="checkbox" checked={draft.popular} onChange={e => setDraft(prev => ({ ...prev, popular: e.target.checked }))} />
+                <span>Mark as Popular Service</span>
+              </label>
+              <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}>
+                <input type="checkbox" checked={draft.featured} onChange={e => setDraft(prev => ({ ...prev, featured: e.target.checked }))} />
+                <span>Feature on Website Homepage</span>
               </label>
             </div>
 

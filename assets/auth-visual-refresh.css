@@ -1049,6 +1049,7 @@ body.elite-auth-body form.elite-auth-card {
 }
 
 body.elite-auth-body .main-auth-tabs {
+  overflow: hidden;
   min-height: 62px !important;
   padding: 6px !important;
   border-radius: 16px !important;
@@ -1082,9 +1083,18 @@ body.elite-auth-body .main-auth-tabs > .segment-item:focus-visible {
 body.elite-auth-body .main-auth-tabs .segment-highlight {
   top: 6px !important;
   left: 6px !important;
+  width: calc((100% - 12px) / 3) !important;
   height: calc(100% - 12px) !important;
   border-radius: 12px !important;
   box-shadow: 0 6px 16px rgba(8, 36, 69, 0.09) !important;
+}
+
+body.elite-auth-body .main-auth-tabs[data-active="otp"] .segment-highlight {
+  transform: translateX(100%) !important;
+}
+
+body.elite-auth-body .main-auth-tabs[data-active="gmail"] .segment-highlight {
+  transform: translateX(200%) !important;
 }
 
 body.elite-auth-body .auth-card-header {

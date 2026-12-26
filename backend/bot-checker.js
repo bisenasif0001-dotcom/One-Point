@@ -8,10 +8,6 @@ const CATEGORY_DOCS = {
   "Government":     ["aadhaar", "photo"],
   "Education":      ["aadhaar", "photo"],
   "Business":       ["pan", "aadhaar", "address_proof"],
-  "Travel":         ["aadhaar"],
-  "Documentation":  [],
-  "Bills & Recharge": [],
-  "Design Services": [],
 };
 
 function getRequiredDocs(orderDbId) {

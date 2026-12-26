@@ -17,8 +17,9 @@ import {
   useSortable
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { PanelHeader, Icon, Badge } from '../Shared';
+import { Icon, Badge } from '../Shared';
 import { useApp } from '../AppContext';
+import { PageHeader } from '../components/ui';
 
 const COLUMNS = [
   { id: 'todo', title: 'To Do', color: 'var(--blue)' },
@@ -222,18 +223,19 @@ export const TasksPanel = ({ onNewTask }: { onNewTask?: () => void }) => {
   };
 
   return (
-    <div className="panel active" style={{ display: 'flex', flexDirection: 'column' }}>
-      <PanelHeader
-        title="Task Board"
-        sub="Kanban-style workflow management"
+    <div className="panel active" style={{ padding: '20px 24px', height: '100%', overflowY: 'hidden' }}>
+      <PageHeader
+        eyebrow="Team Execution"
+        title="Tasks & Follow-ups"
+        subtitle={`${tasks.length} total tasks · Drag cards between columns or click to inspect subtasks & comments`}
         actions={
-          <button className="btn btn-primary btn-sm" onClick={onNewTask}>
-            <Icon name="plus" /> New Task
+          <button type="button" className="btn btn-primary btn-sm" onClick={onNewTask}>
+            <Icon name="plus" size={14} /> New Task
           </button>
         }
       />
-      <div className="panels" style={{ flex: 1, minHeight: 0, paddingBottom: 12, overflow: 'hidden' }}>
-        <div style={{ display: 'flex', gap: 16, flex: 1, minHeight: 0, overflowX: 'auto' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowX: 'auto', paddingBottom: 8 }}>
+        <div style={{ display: 'flex', gap: 14, height: '100%', minWidth: 900 }}>
           <DndContext
             sensors={sensors}
             collisionDetection={closestCorners}
@@ -245,18 +247,23 @@ export const TasksPanel = ({ onNewTask }: { onNewTask?: () => void }) => {
               const colTasks = tasks.filter(t => t.status === col.id);
 
               return (
-                <div key={col.id} className="kanban-col" style={{ width: 320, backgroundColor: 'var(--bg-2)', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-1)', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div key={col.id} className="kanban-col" style={{ flex: 1, minWidth: 280 }}>
+                  <div style={{
+                    padding: '12px 14px',
+                    background: 'var(--surface-card)',
+                    borderBottom: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: col.color }} />
-                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-semibold)' }}>{col.title}</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{col.title}</span>
                     </div>
-                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-3)', background: 'var(--bg-3)', padding: '2px 8px', borderRadius: 12 }}>
-                      {colTasks.length}
-                    </span>
+                    <span className="badge badge-neutral">{colTasks.length}</span>
                   </div>
 
-                  <div className="kanban-col-body" style={{ padding: 12, flex: 1, overflowY: 'auto' }}>
+                  <div style={{ padding: 10, flex: 1, overflowY: 'auto' }}>
                     <SortableContext id={col.id} items={colTasks.map(t => t.id)} strategy={verticalListSortingStrategy}>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minHeight: 100 }}>
                         {colTasks.map(task => (
@@ -296,22 +303,30 @@ export const TasksPanel = ({ onNewTask }: { onNewTask?: () => void }) => {
 
       {/* Task Details Side Panel */}
       {selectedTask && (
-        <div className="modal-overlay" onClick={() => setSelectedTask(null)}>
-          <div className="task-side-panel" onClick={e => e.stopPropagation()}>
-            <div className="side-panel-header">
+        <div className="modal-overlay" style={{ justifyContent: 'flex-end', padding: 0 }} onClick={() => setSelectedTask(null)}>
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              width: 440,
+              maxWidth: '94vw',
+              height: '100%',
+              background: 'var(--surface-card)',
+              borderLeft: '1px solid var(--border-default)',
+              boxShadow: 'var(--shadow-lg)',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <div style={{ fontSize: 'var(--fs-base)', fontWeight: 'var(--fw-semibold)', lineHeight: 1.3, marginBottom: 4 }}>{selectedTask.title}</div>
-                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>{selectedTask.id} · {COLUMNS.find(c => c.id === selectedTask.status)?.title}</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.3, marginBottom: 3 }}>{selectedTask.title}</div>
+                <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{selectedTask.id} · {COLUMNS.find(c => c.id === selectedTask.status)?.title}</div>
               </div>
-              <button
-                className="btn-icon-sm"
-                onClick={() => setSelectedTask(null)}
-                style={{ padding: 6, background: 'var(--bg-3)', borderRadius: 'var(--radius-sm)' }}
-              >
+              <button type="button" className="icon-btn" onClick={() => setSelectedTask(null)}>
                 <Icon name="x" size={16} />
               </button>
             </div>
-            <div className="side-panel-body">
+            <div style={{ flex: 1, overflowY: 'auto', padding: 20 }}>
               <div className="form-group" style={{ marginBottom: 16 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
                   <label className="form-label" style={{ marginBottom: 0 }}>Description</label>

@@ -1,501 +1,930 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Secure cloud login portal for One Point Digital Services Admin Console and Customer Portal.">
-    <title>Secure Cloud Portal | One Point Digital Services</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-        <script src="assets/opds-boot.js?v=anti-fouc-79"></script>
-        <link rel="stylesheet" href="assets/onepoint.css?v=desktop-fix-114">
-    <link rel="stylesheet" href="assets/auth-visual-refresh.css?v=auth_refresh_v12">
-  <script src="assets/deployment-config.js?v=1"></script>
-  <script src="assets/transaction-host.js?v=1"></script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sign in to One Point Digital Services Customer Portal or Service OS Admin Console — Mobile OTP, Password, Google &amp; Microsoft access.">
+  <title>Sign In — Customer Portal &amp; Service OS | One Point Digital Services</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('opds-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/assets/site/login-portal.css">
 </head>
-  <body class="elite-auth-body">
-    <!-- Fluid background glow meshes -->
-    <div class="ambient-orb orb-blue"></div>
-    <div class="ambient-orb orb-gold"></div>
+<body class="lp-body">
+  <!-- 1. TOP UTILITY HEADER -->
+  <header class="lp-topbar">
+    <a href="/" class="lp-back-link" aria-label="Back to One Point Home">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      <span>Back to Website</span>
+    </a>
 
-    <main class="elite-auth-shell">
-      <div class="auth-shell-card">
-        
-        <!-- Left Brand Sidebar -->
-        <div class="brand-sidebar">
-          <div class="brand-sidebar-content">
-            <a class="brand-logo-link" href="index.html" aria-label="One Point Digital Services home">
-              <img class="elite-brand-logo" src="assets/logo-bisen-one-point.svg" alt="Bisen One Point Suvidha Kendra">
-            </a>
-            
-            <!-- Standard Welcome Copy -->
-            <div class="brand-hero-copy" id="brand-default-hero">
-              <div class="cloud-tag"><i data-lucide="radio"></i> <span id="ticker-text">All systems operational</span></div>
-              <h1>Premium Digital Infrastructure.</h1>
-              <p>Experience SaaS-grade governance, unified secure checkout, and instant multi-channel service tracking.</p>
-            </div>
+    <div class="lp-topbar-right">
+      <a href="/track-application" class="lp-top-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="lp-top-hide-sm">Track Application</span>
+      </a>
+      <a href="https://wa.me/919473946181" target="_blank" rel="noopener noreferrer" class="lp-top-pill lp-top-hide-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>Helpdesk</span>
+      </a>
+      <button type="button" class="lp-top-pill lp-theme-btn" id="lp-theme-toggle" aria-label="Toggle Light/Dark theme" title="Toggle Light/Dark theme">
+        <svg id="lp-icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg id="lp-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
 
-            <!-- Dynamic Welcome Card (Onboarding Flow) -->
-            <div class="brand-hero-copy" id="brand-onboarding-hero">
-              <div class="cloud-tag">
-                <i data-lucide="party-popper"></i> Registration Active
-              </div>
-              <h2>Welcome, <span id="onboarding-user-name">User</span>!</h2>
-              <p>Your service application has been successfully filed under Tracking ID: <strong id="onboarding-tracking-id">OPDS-XXXXX</strong>.</p>
+  <!-- 2. MAIN SPLIT AUTH PORTAL -->
+  <main class="lp-main">
+    <div class="lp-shell-card">
+      <!-- LEFT ARCHITECTURAL BRAND SHOWCASE -->
+      <aside class="lp-brand-pane" id="lp-brand-pane" data-portal-theme="customer">
+        <div class="lp-brand-top">
+          <a href="/" class="lp-logo-pill" aria-label="One Point Digital Services Home">
+            <img src="/assets/logo-bisen-one-point.svg" alt="Bisen One Point Suvidha Kendra">
+          </a>
+          <span class="lp-status-chip">
+            <span class="lp-pulse-dot" aria-hidden="true"></span>
+            <span id="lp-status-text">Milan Tower Desk · Live</span>
+          </span>
+        </div>
+
+        <!-- Customer Context Hero -->
+        <div class="lp-brand-body" id="brand-customer-hero">
+          <span class="lp-eyebrow-tag">CITIZEN &amp; PRINT STUDIO PORTAL</span>
+          <h1 class="lp-brand-title">
+            Your Unified <span class="lp-brand-gold">Digital Service</span> Account.
+          </h1>
+          <p class="lp-brand-desc">
+            Track government applications, download verified GST invoices &amp; certificates, and manage Print Studio orders from one secure dashboard.
+          </p>
+
+          <div class="lp-feature-stack">
+            <div class="lp-feature-item">
+              <span class="lp-feature-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
               <div>
-                <h3>
-                  <i data-lucide="shield-check"></i> Instant Activation
-                </h3>
-                <p>We have automatically created your secure account. Please verify your mobile number on the right to instantly open your dashboard and track progress.</p>
+                <strong>Live Application &amp; Order Tracking</strong>
+                <span>Real-time milestone alerts for PAN, Passport, Certificates &amp; Frames.</span>
               </div>
             </div>
-
-            <!-- Metrics List inside sidebar -->
-            <div class="elite-metrics-list">
-              <div class="metric-item">
-                <i data-lucide="shield-check"></i>
-                <div>
-                  <strong>99.99% Uptime SLA</strong>
-                  <span>Continuous secure gateways</span>
-                </div>
-              </div>
-              <div class="metric-item">
-                <i data-lucide="lock"></i>
-                <div>
-                  <strong>256-Bit SSL</strong>
-                  <span>Bank-Grade Encryption</span>
-                </div>
+            <div class="lp-feature-item">
+              <span class="lp-feature-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+              </span>
+              <div>
+                <strong>Encrypted Document Vault &amp; Receipts</strong>
+                <span>Access uploaded KYC documents and official payment receipts anytime.</span>
               </div>
             </div>
-
-            <div class="brand-footer-copy">
-              <p>&copy; 2026 One Point. Built for High-Performance Governance.</p>
+            <div class="lp-feature-item">
+              <span class="lp-feature-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </span>
+              <div>
+                <strong>Direct Lucknow Desk Support</strong>
+                <span>Milan Tower, Kursi Road · Mon–Sat 9 AM – 8 PM · +91 9473946181</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Right Form Pane -->
-        <div class="form-pane">
-          <div class="auth-form-wrapper">
-            
-            <!-- Main Login Mode switcher -->
-            <div class="elite-segmented-control main-auth-tabs" id="main-tab-switcher" role="group" aria-label="Login Method" data-active="otp">
-              <button class="segment-item" type="button" data-tab="password">
-                <i data-lucide="lock"></i>
-                <span>Password</span>
+        <!-- Admin Context Hero -->
+        <div class="lp-brand-body auth-card-hidden" id="brand-admin-hero">
+          <span class="lp-eyebrow-tag">ONE POINT SERVICE OS · STAFF ACCESS</span>
+          <h1 class="lp-brand-title">
+            Operator &amp; <span class="lp-brand-gold">Admin Console</span>.
+          </h1>
+          <p class="lp-brand-desc">
+            Authorized staff gateway for order assignment, document verification, payment reconciliation, and multi-desk SLA monitoring.
+          </p>
+
+          <div class="lp-feature-stack">
+            <div class="lp-feature-item">
+              <span class="lp-feature-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              </span>
+              <div>
+                <strong>Unified Order &amp; Workflow Engine</strong>
+                <span>Manage citizen filings, Print Studio jobs, and operator queues live.</span>
+              </div>
+            </div>
+            <div class="lp-feature-item">
+              <span class="lp-feature-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <div>
+                <strong>Signed Session &amp; Brute-Force Protection</strong>
+                <span>All administrative actions are logged in the security audit ledger.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onboarding Context Hero (?flow=onboarding) -->
+        <div class="lp-brand-body lp-onboarding-hero" id="brand-onboarding-hero">
+          <span class="lp-eyebrow-tag">APPLICATION FILED · INSTANT ACTIVATION</span>
+          <h2 class="lp-brand-title">Welcome, <span class="lp-brand-gold" id="onboarding-user-name">User</span>!</h2>
+          <p class="lp-brand-desc">
+            Your service application has been registered under Tracking ID:
+            <strong class="lp-mono" style="color:#FFFFFF;" id="onboarding-tracking-id">OPDS-XXXXX</strong>.
+          </p>
+          <div class="lp-onboarding-box">
+            <strong>Verify Mobile to Unlock Dashboard</strong>
+            <p class="lp-brand-desc" style="margin-top:4px;font-size:13px;">
+              Your customer account is ready. Complete the 6-digit OTP verification on the right to view live application progress and receipts.
+            </p>
+          </div>
+        </div>
+
+        <div class="lp-brand-foot">
+          <div class="lp-trust-badges">
+            <span class="lp-trust-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>256-Bit TLS</span>
+            </span>
+            <span>·</span>
+            <span class="lp-trust-badge">CSRF Protected</span>
+          </div>
+          <span>&copy; 2026 One Point Digital Services</span>
+        </div>
+      </aside>
+
+      <!-- RIGHT FORM WORKSPACE -->
+      <section class="lp-form-pane" aria-label="Authentication Workspace">
+        <div class="lp-form-container">
+          <!-- Top Role Switcher: Customer Portal vs Admin Console -->
+          <div class="lp-workspace-bar" id="lp-role-bar">
+            <div class="lp-role-switch" role="tablist" aria-label="Choose Portal">
+              <button type="button" class="lp-role-btn active" data-role="customer" role="tab" aria-selected="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>Customer Portal</span>
               </button>
-              <button class="segment-item active" type="button" data-tab="otp">
-                <i data-lucide="smartphone"></i>
-                <span>Mobile OTP</span>
+              <button type="button" class="lp-role-btn" data-role="admin" role="tab" aria-selected="false">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                <span>Admin Console</span>
               </button>
-              <button class="segment-item" type="button" data-tab="gmail">
-                <i data-lucide="mail"></i>
-                <span>Social Login</span>
-              </button>
-              <div class="segment-highlight" id="main-tab-highlight"></div>
+            </div>
+          </div>
+
+          <!-- Customer Method Switcher: Mobile OTP | Password | Google / Microsoft -->
+          <div class="lp-method-tabs" id="main-tab-switcher" role="tablist" aria-label="Customer Sign-In Method" data-active="otp">
+            <button type="button" class="lp-method-tab active" data-tab="otp" role="tab" aria-selected="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+              <span>Mobile OTP</span>
+            </button>
+            <button type="button" class="lp-method-tab" data-tab="password" role="tab" aria-selected="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Password</span>
+            </button>
+            <button type="button" class="lp-method-tab" data-tab="gmail" role="tab" aria-selected="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+              <span>Social Login</span>
+            </button>
+          </div>
+
+          <!-- ═══ CARD A: CUSTOMER MOBILE OTP LOGIN (Default) ═══ -->
+          <form class="lp-card-form" id="otp-login-card" data-auth-otp data-otp-purpose="login">
+            <div class="lp-head">
+              <h2 class="lp-head-title">Sign In with <span class="lp-head-accent">Mobile OTP</span></h2>
+              <p class="lp-head-sub">Fastest access — enter your 10-digit mobile number to receive a one-time verification code.</p>
             </div>
 
-            <!-- CARD 1: Password Login (Admin + Customer switcher inside) -->
-            <form class="elite-auth-card auth-card-hidden" id="password-login-card">
-              <div class="auth-card-header">
-                <h2>Welcome to <span class="h2-gold">Portal</span></h2>
-                <p>Select your cloud environment and authenticate.</p>
+            <div class="lp-stepper" aria-label="OTP verification steps">
+              <span class="lp-step active" data-step="phone">
+                <span class="lp-step-num lp-mono">1</span>
+                <span>Enter Mobile</span>
+              </span>
+              <span class="lp-step-line" aria-hidden="true"></span>
+              <span class="lp-step" data-step="code">
+                <span class="lp-step-num lp-mono">2</span>
+                <span>Verify 6-Digit OTP</span>
+              </span>
+            </div>
+
+            <div class="lp-field">
+              <div class="lp-label-row">
+                <label class="lp-label" for="otp-phone">Mobile Number <span class="lp-label-req" aria-hidden="true">*</span></label>
+                <button type="button" class="lp-inline-link" id="otp-edit-phone" hidden>Change Number</button>
               </div>
-
-              <div class="elite-segmented-control" role="group" aria-label="Portal Environment">
-                <label class="segment-item" id="seg-admin">
-                  <input type="radio" name="portal_type" value="admin" hidden>
-                  <i data-lucide="layout-dashboard"></i>
-                  <span>Admin Console</span>
-                </label>
-                <label class="segment-item active" id="seg-customer">
-                  <input type="radio" name="portal_type" value="customer" checked hidden>
-                  <i data-lucide="user"></i>
-                  <span>Customer Portal</span>
-                </label>
-                <div class="segment-highlight" id="seg-highlight"></div>
+              <div class="lp-input-box">
+                <span class="lp-phone-prefix lp-mono" aria-hidden="true">+91</span>
+                <input
+                  class="lp-input lp-mono"
+                  id="otp-phone"
+                  name="phone"
+                  type="tel"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="9876543210"
+                  required
+                  autocomplete="tel-national"
+                >
               </div>
+            </div>
 
-              <div class="form-grid elite-form-grid">
-                <div class="form-field full">
-                  <label for="login-user">Mobile / Email <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="user-check"></i>
-                    <input class="input" id="login-user" name="user_id" placeholder="Enter mobile number or email" required autocomplete="username">
-                  </div>
-                </div>
-                <div class="form-field full">
-                  <label for="login-pass">Password <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="lock"></i>
-                    <input class="input" id="login-pass" name="password" type="password" placeholder="Enter Password" required autocomplete="current-password">
-                  </div>
-                </div>
-
-                <button class="btn btn-primary full elite-shimmer-btn" type="submit">
-                  <span class="btn-text"><i data-lucide="log-in"></i> Secure Cloud Login</span>
-                  <span class="shimmer-wave"></span>
-                </button>
-                <div class="login-status error full" id="login-error"></div>
-                
-                <div class="auth-inline-actions full">
-                  <a class="btn btn-soft" href="signup.html"><i data-lucide="user-plus"></i> Create Account</a>
-                  <a class="btn btn-ghost" href="track-application.html"><i data-lucide="search"></i> Track App</a>
-                </div>
-              </div>
-
-              <div class="auth-card-footer">
-                <a class="footer-link" href="forgot-password.html"><i data-lucide="key-round"></i> Forgot Password?</a>
-                <span class="dot-sep">&bull;</span>
-                <a class="footer-link" href="contact.html"><i data-lucide="help-circle"></i> Help & Support</a>
-              </div>
-            </form>
-
-            <!-- CARD 2: Mobile OTP Login Card (Normal visitors) -->
-            <form class="elite-auth-card" id="otp-login-card" data-auth-otp data-otp-purpose="login">
-              <div class="auth-card-header">
-                <h2>OTP <span class="h2-gold">Authentication</span></h2>
-                <p>Enter your mobile number first. We will show the verification step after sending the code.</p>
-              </div>
-
-              <div class="auth-stepper" aria-label="Mobile OTP login progress">
-                <span class="auth-step active" data-step="phone"><b>1</b><small>Mobile</small></span>
-                <span class="auth-step-line" aria-hidden="true"></span>
-                <span class="auth-step" data-step="code"><b>2</b><small>Verify OTP</small></span>
-              </div>
-
-              <div class="form-grid elite-form-grid">
-                <div class="form-field full">
-                  <label for="otp-phone">Mobile Number <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="smartphone"></i>
-                    <input class="input" id="otp-phone" name="phone" type="tel" inputmode="numeric" placeholder="10-digit mobile number" required autocomplete="tel">
-                  </div>
-                </div>
-
-                <div class="form-field full" data-otp-panel hidden>
-                  <label for="otp-code">One-Time Password <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="shield-check"></i>
-                    <input class="input" id="otp-code" name="otp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code">
-                  </div>
-                </div>
-
-                <!-- Button 1: Send OTP -->
-                <button class="btn btn-primary full elite-shimmer-btn" type="button" data-send-otp>
-                  <span data-auth-submit-text><i data-lucide="send"></i> Send Verification OTP</span>
-                  <span class="shimmer-wave"></span>
-                </button>
-
-                <!-- Button 2: Verify OTP -->
-                <button class="btn btn-success full" type="button" data-verify-otp hidden>
-                  <span data-auth-verify-text><i data-lucide="check-circle-2"></i> Verify & Login</span>
-                </button>
-
-                <button class="auth-resend-link full" type="button" data-resend-otp hidden>
-                  <i data-lucide="refresh-cw"></i> Didn&rsquo;t receive it? Resend OTP
-                </button>
-
-                <div class="login-status full" data-auth-status></div>
-                
-                <div class="auth-inline-actions full">
-                  <a class="btn btn-soft" href="signup.html"><i data-lucide="user-plus"></i> Create Account</a>
-                  <a class="btn btn-ghost" href="track-application.html"><i data-lucide="search"></i> Track App</a>
-                </div>
-              </div>
-
-              <div class="auth-card-footer">
-                <a class="footer-link" href="contact.html"><i data-lucide="help-circle"></i> Help & Support</a>
-              </div>
-            </form>
-
-            <!-- CARD 3: Google / Microsoft OpenID Connect Login -->
-            <form class="elite-auth-card google-auth-card auth-card-hidden" id="gmail-login-card" data-auth-google>
-              <div class="auth-card-header google-auth-title">
-                <span class="auth-eyebrow"><i data-lucide="sparkles"></i> One-click secure access</span>
-                <h2>Continue with <span class="h2-gold">Google or Microsoft</span></h2>
-                <p>No form filling. Choose your trusted account provider to sign in.</p>
-              </div>
-
-              <div class="social-login-actions">
-                <button class="google-signin-card" type="button" data-login-provider="google">
-                  <span class="google-provider-mark" aria-hidden="true">G</span>
-                  <span class="google-provider-copy" data-auth-submit-text>
-                    <strong>Continue with Google</strong>
-                    <small>Choose your Google account to sign in</small>
-                  </span>
-                  <i class="google-card-arrow" data-lucide="arrow-right"></i>
-                </button>
-
-                <button class="google-signin-card" type="button" data-login-provider="microsoft">
-                  <span class="google-provider-mark microsoft-provider-mark" aria-hidden="true">
-                    <span></span><span></span><span></span><span></span>
-                  </span>
-                  <span class="google-provider-copy" data-auth-submit-text>
-                    <strong>Continue with Microsoft</strong>
-                    <small>Use Outlook, Hotmail, work or school account</small>
-                  </span>
-                  <i class="google-card-arrow" data-lucide="arrow-right"></i>
-                </button>
-              </div>
-
-              <div class="google-assurance-grid" aria-label="Social login benefits">
-                <span><i data-lucide="badge-check"></i> Verified email</span>
-                <span><i data-lucide="shield-check"></i> Secure OAuth</span>
-                <span><i data-lucide="key-round"></i> No password shared</span>
-              </div>
-
-              <p class="google-privacy-note">
-                Your provider shares your name and verified email only. You can add a mobile number later to match phone-based orders.
-              </p>
-              <div class="login-status" data-auth-status></div>
-            </form>
-
-            <!-- CARD 4: Dedicated Onboarding OTP Verification Card -->
-            <form class="elite-auth-card auth-card-hidden" id="onboarding-login-card" data-auth-otp data-otp-purpose="login">
-              <div class="auth-card-header">
-                <h2>Verify Your <span class="h2-gold">Mobile</span></h2>
-                <p>Almost done! Authenticate your registered mobile number to open your secure dashboard.</p>
-              </div>
-
-              <div class="form-grid elite-form-grid">
-                <div class="form-field full">
-                  <label for="onboarding-phone">Registered Mobile Number</label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="smartphone"></i>
-                    <input class="input" id="onboarding-phone" name="phone" inputmode="numeric" readonly placeholder="10-digit mobile number">
-                  </div>
-                </div>
-
-                <div class="form-field full" data-otp-panel hidden>
-                  <label for="onboarding-otp">One-Time Password <span aria-hidden="true">*</span></label>
-                  <div class="elite-input-wrapper">
-                    <i data-lucide="lock-keyhole"></i>
-                    <input class="input" id="onboarding-otp" name="otp" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" autocomplete="one-time-code">
-                  </div>
-                </div>
-
-                <!-- Button 1: Send OTP -->
-                <button class="btn btn-primary full elite-shimmer-btn" type="button" data-send-otp>
-                  <span data-auth-submit-text><i data-lucide="send"></i> Send Verification OTP</span>
-                  <span class="shimmer-wave"></span>
-                </button>
-
-                <!-- Button 2: Verify OTP -->
-                <button class="btn btn-success full" type="button" data-verify-otp>
-                  <i data-lucide="check-check"></i> Verify & Open Dashboard
-                </button>
-
-                <div class="login-status full" data-auth-status></div>
-              </div>
-
-              <div class="auth-card-footer">
-                <span>
-                  <i data-lucide="shield"></i> Secured by One Point Cloud OS
+            <div class="lp-field" data-otp-panel hidden>
+              <label class="lp-label" for="otp-code">6-Digit One-Time Password <span class="lp-label-req" aria-hidden="true">*</span></label>
+              <div class="lp-input-box">
+                <span class="lp-input-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
                 </span>
+                <input
+                  class="lp-input lp-otp-input"
+                  id="otp-code"
+                  name="otp"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  placeholder="6-digit code"
+                  autocomplete="one-time-code"
+                >
               </div>
-            </form>
+            </div>
 
+            <button class="lp-btn-primary" type="button" data-send-otp>
+              <span data-auth-submit-text>Send Verification OTP →</span>
+            </button>
+
+            <button class="lp-btn-success" type="button" data-verify-otp hidden>
+              <span data-auth-verify-text>Verify &amp; Open My Account →</span>
+            </button>
+
+            <button class="lp-resend-btn" type="button" data-resend-otp hidden>
+              <span>Didn’t receive the code? Resend OTP</span>
+            </button>
+
+            <div class="login-status" data-auth-status></div>
+          </form>
+
+          <!-- ═══ CARD B: CUSTOMER PASSWORD LOGIN ═══ -->
+          <form class="lp-card-form auth-card-hidden" id="password-login-card">
+            <div class="lp-head">
+              <h2 class="lp-head-title">Welcome <span class="lp-head-accent">Back</span></h2>
+              <p class="lp-head-sub">Sign in with your registered mobile number or email address and password.</p>
+            </div>
+
+            <div class="lp-field">
+              <label class="lp-label" for="login-user">Mobile Number or Email <span class="lp-label-req" aria-hidden="true">*</span></label>
+              <div class="lp-input-box">
+                <span class="lp-input-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <input
+                  class="lp-input"
+                  id="login-user"
+                  name="user_id"
+                  type="text"
+                  placeholder="Enter 10-digit mobile or email"
+                  required
+                  autocomplete="username"
+                >
+              </div>
+            </div>
+
+            <div class="lp-field">
+              <div class="lp-label-row">
+                <label class="lp-label" for="login-pass">Password <span class="lp-label-req" aria-hidden="true">*</span></label>
+                <button type="button" class="lp-inline-link" id="open-reset-btn">Forgot Password?</button>
+              </div>
+              <div class="lp-input-box">
+                <span class="lp-input-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input
+                  class="lp-input"
+                  id="login-pass"
+                  name="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  required
+                  autocomplete="current-password"
+                >
+                <button type="button" class="lp-eye-btn" data-toggle-pass="login-pass" aria-label="Show password" title="Show/Hide password">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="lp-btn-primary" type="submit" id="customer-pass-submit">
+              <span class="btn-text">Sign In to Customer Portal →</span>
+            </button>
+
+            <div class="login-status error" id="login-error"></div>
+          </form>
+
+          <!-- ═══ CARD B2: BUILT-IN CUSTOMER PASSWORD RESET VIA OTP ═══ -->
+          <form class="lp-card-form auth-card-hidden" id="reset-password-card">
+            <div class="lp-head">
+              <div class="lp-label-row">
+                <h2 class="lp-head-title">Reset <span class="lp-head-accent">Password</span></h2>
+                <button type="button" class="lp-inline-link" id="back-to-pass-btn">← Back to Sign In</button>
+              </div>
+              <p class="lp-head-sub">Verify your registered mobile number with OTP to set a new password immediately.</p>
+            </div>
+
+            <div class="lp-field">
+              <label class="lp-label" for="reset-phone">Registered Mobile Number <span class="lp-label-req" aria-hidden="true">*</span></label>
+              <div class="lp-input-box">
+                <span class="lp-phone-prefix lp-mono" aria-hidden="true">+91</span>
+                <input
+                  class="lp-input lp-mono"
+                  id="reset-phone"
+                  type="tel"
+                  inputmode="numeric"
+                  maxlength="10"
+                  placeholder="9876543210"
+                  required
+                  autocomplete="tel-national"
+                >
+              </div>
+            </div>
+
+            <div class="lp-field" id="reset-step2-otp" hidden>
+              <label class="lp-label" for="reset-otp">6-Digit OTP <span class="lp-label-req" aria-hidden="true">*</span></label>
+              <div class="lp-input-box">
+                <span class="lp-input-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                </span>
+                <input
+                  class="lp-input lp-otp-input"
+                  id="reset-otp"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  placeholder="6-digit code"
+                  autocomplete="one-time-code"
+                >
+              </div>
+            </div>
+
+            <div class="lp-field" id="reset-step2-pass" hidden>
+              <label class="lp-label" for="reset-new-pass">New Password (min 8 characters) <span class="lp-label-req" aria-hidden="true">*</span></label>
+              <div class="lp-input-box">
+                <span class="lp-input-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input
+                  class="lp-input"
+                  id="reset-new-pass"
+                  type="password"
+                  minlength="8"
+                  placeholder="Create strong password"
+                  autocomplete="new-password"
+                >
+                <button type="button" class="lp-eye-btn" data-toggle-pass="reset-new-pass" aria-label="Show password">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="lp-btn-primary" type="button" id="reset-send-otp-btn">
+              <span>Send Password Reset OTP →</span>
+            </button>
+
+            <button class="lp-btn-success" type="submit" id="reset-confirm-btn" hidden>
+              <span>Update Password &amp; Sign In →</span>
+            </button>
+
+            <div class="login-status" id="reset-status"></div>
+          </form>
+
+          <!-- ═══ CARD C: SOCIAL LOGIN (GOOGLE & MICROSOFT) ═══ -->
+          <form class="lp-card-form auth-card-hidden" id="gmail-login-card" data-auth-google>
+            <div class="lp-head">
+              <h2 class="lp-head-title">One-Click <span class="lp-head-accent">Social Access</span></h2>
+              <p class="lp-head-sub">Sign in securely with your verified Google or Microsoft account — no separate password needed.</p>
+            </div>
+
+            <div class="lp-social-stack">
+              <button class="lp-provider-btn" type="button" data-login-provider="google">
+                <span class="lp-provider-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.6 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"/><path fill="#34A853" d="M3.3 7.3l3.2 2.4c.9-2.2 3-3.8 5.5-3.8 1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 8.2 2.2 4.9 4.3 3.3 7.3z"/><path fill="#FBBC05" d="M12 21.8c2.5 0 4.7-.8 6.3-2.3l-2.9-2.4c-.8.6-1.9 1-3.4 1-3.8 0-5.2-2.5-5.5-3.8l-3.2 2.5c1.6 3 4.9 5 8.7 5z"/><path fill="#4285F4" d="M21.4 12.2c0-.6-.1-1.1-.2-1.6H12v3.9h5.5c-.3 1.4-1.1 2.4-2.1 3l2.9 2.4c1.7-1.6 3.1-4.1 3.1-7.7z"/></svg>
+                </span>
+                <span class="lp-provider-copy" data-auth-submit-text>
+                  <strong>Continue with Google</strong>
+                  <small>Gmail &amp; Google Workspace accounts</small>
+                </span>
+                <svg class="lp-provider-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+
+              <button class="lp-provider-btn" type="button" data-login-provider="microsoft">
+                <span class="lp-provider-icon" aria-hidden="true">
+                  <svg width="19" height="19" viewBox="0 0 21 21"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+                </span>
+                <span class="lp-provider-copy" data-auth-submit-text>
+                  <strong>Continue with Microsoft</strong>
+                  <small>Outlook, Hotmail, Live &amp; Office 365</small>
+                </span>
+                <svg class="lp-provider-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+            </div>
+
+            <div class="lp-oauth-pills" aria-label="OAuth security highlights">
+              <span class="lp-oauth-pill">✓ Verified Email</span>
+              <span class="lp-oauth-pill">✓ OAuth 2.0</span>
+              <span class="lp-oauth-pill">✓ Zero Password Shared</span>
+            </div>
+
+            <div class="login-status" data-auth-status></div>
+          </form>
+
+          <!-- ═══ CARD D: DEDICATED ADMIN & OPERATOR CONSOLE LOGIN ═══ -->
+          <form class="lp-card-form auth-card-hidden" id="admin-login-card">
+            <div class="lp-head">
+              <h2 class="lp-head-title">Service OS <span class="lp-head-gold">Admin Console</span></h2>
+              <p class="lp-head-sub">Authenticate with your authorized Operator User ID and administrative password.</p>
+            </div>
+
+            <div class="lp-field">
+              <label class="lp-label" for="admin-user">Operator User ID <span class="lp-label-req" aria-hidden="true">*</span></label>
+              <div class="lp-input-box">
+                <span class="lp-input-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                </span>
+                <input
+                  class="lp-input lp-mono"
+                  id="admin-user"
+                  name="admin_user_id"
+                  type="text"
+                  placeholder="e.g. bisenasif0001"
+                  required
+                  autocomplete="username"
+                >
+              </div>
+            </div>
+
+            <div class="lp-field">
+              <div class="lp-label-row">
+                <label class="lp-label" for="admin-pass">Admin Password <span class="lp-label-req" aria-hidden="true">*</span></label>
+                <a class="lp-inline-link" href="/admin-change-password.html">Change Credentials</a>
+              </div>
+              <div class="lp-input-box">
+                <span class="lp-input-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <input
+                  class="lp-input"
+                  id="admin-pass"
+                  name="admin_password"
+                  type="password"
+                  placeholder="Enter administrative password"
+                  required
+                  autocomplete="current-password"
+                >
+                <button type="button" class="lp-eye-btn" data-toggle-pass="admin-pass" aria-label="Show password" title="Show/Hide password">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button class="lp-btn-primary lp-btn-admin" type="submit" id="admin-submit-btn">
+              <span class="btn-text">Launch Service OS Dashboard →</span>
+            </button>
+
+            <div class="login-status error" id="admin-login-error"></div>
+          </form>
+
+          <!-- ═══ CARD E: POST-APPLICATION ONBOARDING OTP (?flow=onboarding) ═══ -->
+          <form class="lp-card-form auth-card-hidden" id="onboarding-login-card" data-auth-otp data-otp-purpose="login">
+            <div class="lp-head">
+              <h2 class="lp-head-title">Verify Your <span class="lp-head-gold">Mobile</span></h2>
+              <p class="lp-head-sub">Authenticate your registered mobile number to open your live tracking dashboard.</p>
+            </div>
+
+            <div class="lp-field">
+              <label class="lp-label" for="onboarding-phone">Registered Mobile Number</label>
+              <div class="lp-input-box">
+                <span class="lp-phone-prefix lp-mono" aria-hidden="true">+91</span>
+                <input
+                  class="lp-input lp-mono"
+                  id="onboarding-phone"
+                  name="phone"
+                  type="tel"
+                  inputmode="numeric"
+                  readonly
+                  placeholder="10-digit mobile number"
+                >
+              </div>
+            </div>
+
+            <div class="lp-field" data-otp-panel hidden>
+              <label class="lp-label" for="onboarding-otp">6-Digit One-Time Password <span class="lp-label-req" aria-hidden="true">*</span></label>
+              <div class="lp-input-box">
+                <input
+                  class="lp-input lp-otp-input"
+                  id="onboarding-otp"
+                  name="otp"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="6"
+                  placeholder="6-digit code"
+                  autocomplete="one-time-code"
+                >
+              </div>
+            </div>
+
+            <button class="lp-btn-primary" type="button" data-send-otp>
+              <span data-auth-submit-text>Send Verification OTP →</span>
+            </button>
+
+            <button class="lp-btn-success" type="button" data-verify-otp hidden>
+              <span data-auth-verify-text>Verify &amp; Open Dashboard →</span>
+            </button>
+
+            <button class="lp-resend-btn" type="button" data-resend-otp hidden>
+              <span>Didn’t receive it? Resend OTP</span>
+            </button>
+
+            <div class="login-status" data-auth-status></div>
+          </form>
+
+          <!-- Customer Secondary Actions (Create Account + Track Application) -->
+          <div class="lp-secondary-grid" id="lp-customer-actions">
+            <a href="/signup.html" class="lp-sec-btn" id="lp-create-account-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+              <span>Create Account</span>
+            </a>
+            <a href="/track-application" class="lp-sec-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Track Order</span>
+            </a>
+          </div>
+
+          <div class="lp-form-foot">
+            <a class="lp-foot-link" href="/contact">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+              <span>Help &amp; Desk Support</span>
+            </a>
+            <a class="lp-foot-link" href="/privacy-policy">Privacy &amp; Security</a>
           </div>
         </div>
-      </div>
-    </main>
+      </section>
+    </div>
+  </main>
 
-    <script src="https://unpkg.com/lucide@1.57.0/dist/umd/lucide.min.js" defer></script>
-    <script src="assets/pilot-metrics.js?v=release-107" defer></script>
-    <script src="assets/app.js?v=desktop-fix-114" defer></script>
-    <script src="assets/auth.js?v=auth_v5" defer></script>
-    
-    <script>
-      document.addEventListener("DOMContentLoaded", () => {
-        // Live system ticker messages
-        const tickerText = document.getElementById("ticker-text");
-        const tickerMessages = [
-          "All secure payment gateways operational...",
-          "256-Bit SSL active on all endpoints...",
-          "Razorpay & PhonePe fallback standby ready...",
-          "Instant OTP login available for customers..."
-        ];
-        let tickerIdx = 0;
-        setInterval(() => {
-          tickerIdx = (tickerIdx + 1) % tickerMessages.length;
-          if (tickerText) tickerText.textContent = tickerMessages[tickerIdx];
-        }, 4000);
+  <script src="/assets/auth.js?v=auth_v6" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // ── 1. Theme Switcher (Synced with global opds-theme) ─────────────────
+      const themeBtn = document.getElementById('lp-theme-toggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          const next = cur === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('opds-theme', next); } catch (_) {}
+        });
+      }
 
-        // UI references
-        const mainTabSwitcher = document.getElementById("main-tab-switcher");
-        const tabs = mainTabSwitcher.querySelectorAll(".segment-item");
-        const passwordCard = document.getElementById("password-login-card");
-        const otpCard = document.getElementById("otp-login-card");
-        const gmailCard = document.getElementById("gmail-login-card");
-        const onboardingCard = document.getElementById("onboarding-login-card");
+      // ── 2. Forward ?returnUrl=... to Create Account link ──────────────────
+      const urlParams = new URLSearchParams(window.location.search);
+      const returnUrlParam = urlParams.get('returnUrl') || urlParams.get('return_url') || '';
+      const createAccLink = document.getElementById('lp-create-account-link');
+      if (createAccLink && returnUrlParam && returnUrlParam.startsWith('/')) {
+        createAccLink.href = '/signup.html?returnUrl=' + encodeURIComponent(returnUrlParam);
+      }
 
-        // Tab selection change logic
-        tabs.forEach(tab => {
-          tab.setAttribute('aria-pressed', String(tab.classList.contains('active')));
-          tab.setAttribute('aria-controls', tab.dataset.tab === 'password' ? 'password-login-card' : tab.dataset.tab === 'otp' ? 'otp-login-card' : 'gmail-login-card');
-          tab.addEventListener("click", () => {
-            const targetTab = tab.dataset.tab;
-            mainTabSwitcher.setAttribute("data-active", targetTab);
-            tabs.forEach(t => { t.classList.remove("active"); t.setAttribute('aria-pressed', 'false'); });
-            tab.classList.add("active");
-            tab.setAttribute('aria-pressed', 'true');
+      // ── 3. Auto-clean 10-digit Indian mobile inputs ───────────────────────
+      ['otp-phone', 'reset-phone'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          let digits = el.value.replace(/\D/g, '');
+          if (digits.length > 10 && digits.startsWith('91')) digits = digits.slice(2);
+          el.value = digits.slice(0, 10);
+        });
+      });
 
-            // Hide all standard cards
-            passwordCard.classList.add("auth-card-hidden");
-            otpCard.classList.add("auth-card-hidden");
-            gmailCard.classList.add("auth-card-hidden");
+      // ── 4. Show / Hide Password Eye Toggles ───────────────────────────────
+      const EYE_OPEN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      const EYE_OFF_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
 
-            // Show active card
-            if (targetTab === "password") {
-              passwordCard.classList.remove("auth-card-hidden");
-            } else if (targetTab === "otp") {
-              otpCard.classList.remove("auth-card-hidden");
-            } else if (targetTab === "gmail") {
-              gmailCard.classList.remove("auth-card-hidden");
-            }
-          });
+      document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.getAttribute('data-toggle-pass'));
+          if (!input) return;
+          const makeVisible = input.type === 'password';
+          input.type = makeVisible ? 'text' : 'password';
+          btn.innerHTML = makeVisible ? EYE_OFF_SVG : EYE_OPEN_SVG;
+          btn.setAttribute('aria-label', makeVisible ? 'Hide password' : 'Show password');
+        });
+      });
+
+      // ── 5. Workspace Role & Customer Method Tab Switching ─────────────────
+      const brandPane = document.getElementById('lp-brand-pane');
+      const brandCustomerHero = document.getElementById('brand-customer-hero');
+      const brandAdminHero = document.getElementById('brand-admin-hero');
+      const brandOnboardingHero = document.getElementById('brand-onboarding-hero');
+      const statusText = document.getElementById('lp-status-text');
+
+      const roleBar = document.getElementById('lp-role-bar');
+      const roleBtns = document.querySelectorAll('[data-role]');
+      const methodSwitcher = document.getElementById('main-tab-switcher');
+      const methodTabs = methodSwitcher.querySelectorAll('[data-tab]');
+      const customerActions = document.getElementById('lp-customer-actions');
+
+      const otpCard = document.getElementById('otp-login-card');
+      const passwordCard = document.getElementById('password-login-card');
+      const resetCard = document.getElementById('reset-password-card');
+      const gmailCard = document.getElementById('gmail-login-card');
+      const adminCard = document.getElementById('admin-login-card');
+      const onboardingCard = document.getElementById('onboarding-login-card');
+
+      let currentRole = 'customer';
+      let currentCustomerTab = 'otp';
+
+      function hideAllCards() {
+        [otpCard, passwordCard, resetCard, gmailCard, adminCard, onboardingCard].forEach((c) => {
+          if (c) c.classList.add('auth-card-hidden');
+        });
+      }
+
+      function applyCustomerTab(tabKey) {
+        currentCustomerTab = tabKey;
+        methodSwitcher.setAttribute('data-active', tabKey);
+        methodTabs.forEach((t) => {
+          const active = t.dataset.tab === tabKey;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        hideAllCards();
+        if (tabKey === 'password') passwordCard.classList.remove('auth-card-hidden');
+        else if (tabKey === 'gmail') gmailCard.classList.remove('auth-card-hidden');
+        else otpCard.classList.remove('auth-card-hidden');
+      }
+
+      function applyRole(role) {
+        currentRole = role;
+        roleBtns.forEach((b) => {
+          const active = b.dataset.role === role;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
         });
 
-        // Admin/Customer Segment control inside Password card
-        const segAdmin = document.getElementById("seg-admin");
-        const segCustomer = document.getElementById("seg-customer");
-        const segHighlight = document.getElementById("seg-highlight");
-        const radios = document.querySelectorAll('input[name="portal_type"]');
-        const userField = document.getElementById("login-user");
-        const passField = document.getElementById("login-pass");
-        const errorDiv = document.getElementById("login-error");
-
-        function updateSegment(value) {
-          if (value === "admin") {
-            segAdmin.classList.add("active");
-            segCustomer.classList.remove("active");
-            if (segHighlight) segHighlight.style.transform = "translateX(0%)";
-            if (userField) userField.placeholder = "Enter User ID (e.g. bisenasif0001)";
-          } else {
-            segCustomer.classList.add("active");
-            segAdmin.classList.remove("active");
-            if (segHighlight) segHighlight.style.transform = "translateX(calc(100% + 2px))";
-            if (userField) userField.placeholder = "Enter mobile number or email";
-          }
-        }
-
-        radios.forEach(radio => {
-          radio.addEventListener("change", (e) => updateSegment(e.target.value));
-        });
-        updateSegment("customer");
-
-        // Busy status helper for Password form
-        function setLoginBusy(isBusy) {
-          passwordCard.setAttribute('aria-busy', String(Boolean(isBusy)));
-          const submitText = passwordCard.querySelector('button[type="submit"] .btn-text');
-          const button = passwordCard.querySelector('button[type="submit"]');
-          if (button) button.disabled = Boolean(isBusy);
-          if (!submitText) return;
-          if (isBusy) {
-            submitText.dataset.originalText = submitText.dataset.originalText || submitText.innerHTML;
-            submitText.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Authenticating Session...';
-          } else if (submitText.dataset.originalText) {
-            submitText.innerHTML = submitText.dataset.originalText;
-          }
-          if (window.lucide) window.lucide.createIcons();
-        }
-
-        // Form Submit for Password Login
-        passwordCard.addEventListener("submit", async (e) => {
-          e.preventDefault();
-          errorDiv.style.display = "none";
-          const user = userField.value.trim();
-          const pass = passField.value.trim();
-          const portalType = document.querySelector('input[name="portal_type"]:checked').value;
-
-          if (portalType === "admin") {
-            try {
-              setLoginBusy(true);
-              const data = await window.OPDSAuth.api("/api/auth/admin/login", { user_id: user, password: pass });
-              localStorage.setItem("opds_admin_token", data.token);
-              window.location.href = "dashboard/index.html?portal=admin&panel=home";
-            } catch (error) {
-              errorDiv.textContent = error.message || "Invalid admin User ID or Password.";
-              errorDiv.style.display = "block";
-              setLoginBusy(false);
-            }
-          } else if (portalType === "customer") {
-            try {
-              setLoginBusy(true);
-              const data = await window.OPDSAuth.loginCustomer({ identifier: user, password: pass });
-              const returnUrl = window.OPDSAuth.getReturnUrl();
-              window.location.href = returnUrl || window.OPDSAuth.accountOverviewUrl();
-            } catch (error) {
-              errorDiv.textContent = error.message || "Customer login failed. Use mobile/email and password, or login with OTP.";
-              errorDiv.style.display = "block";
-              setLoginBusy(false);
-            }
-          }
-        });
-
-        // URL Query Parameters Handling for User Onboarding Flow
-        const urlParams = new URLSearchParams(window.location.search);
-        const flow = urlParams.get('flow');
-        const phone = urlParams.get('phone');
-        const name = urlParams.get('name');
-        const trackingId = urlParams.get('tracking_id');
-
-        if (flow === 'onboarding') {
-          // 1. Hide the standard login/OTP/Google tab switcher
-          if (mainTabSwitcher) mainTabSwitcher.style.display = 'none';
-
-          // 2. Hide all normal login forms
-          passwordCard.classList.add("auth-card-hidden");
-          otpCard.classList.add("auth-card-hidden");
-          gmailCard.classList.add("auth-card-hidden");
-
-          // 3. Show dedicated onboarding OTP form
-          onboardingCard.classList.remove("auth-card-hidden");
-
-          // 4. Toggle Welcome Panel Content on Left side
-          const defaultHero = document.getElementById("brand-default-hero");
-          const onboardingHero = document.getElementById("brand-onboarding-hero");
-          if (defaultHero) defaultHero.style.display = 'none';
-          if (onboardingHero) onboardingHero.style.display = 'block';
-
-          // Set user onboarding metadata
-          if (name) {
-            const nameSpan = document.getElementById("onboarding-user-name");
-            if (nameSpan) nameSpan.textContent = name;
-          }
-          if (trackingId) {
-            const trackingSpan = document.getElementById("onboarding-tracking-id");
-            if (trackingSpan) trackingSpan.textContent = trackingId;
-          }
-
-          // Pre-fill phone parameter in onboarding OTP form
-          const onboardingPhoneInput = document.getElementById("onboarding-phone");
-          if (onboardingPhoneInput && phone) {
-            onboardingPhoneInput.value = phone;
-          }
+        if (role === 'admin') {
+          brandPane.setAttribute('data-portal-theme', 'admin');
+          brandCustomerHero.classList.add('auth-card-hidden');
+          brandAdminHero.classList.remove('auth-card-hidden');
+          if (statusText) statusText.textContent = 'Service OS · Operator Gateway';
+          methodSwitcher.classList.add('auth-card-hidden');
+          customerActions.classList.add('auth-card-hidden');
+          hideAllCards();
+          adminCard.classList.remove('auth-card-hidden');
         } else {
-          // Hide onboarding form in normal visitor mode
-          onboardingCard.classList.add("auth-card-hidden");
+          brandPane.setAttribute('data-portal-theme', 'customer');
+          brandAdminHero.classList.add('auth-card-hidden');
+          brandCustomerHero.classList.remove('auth-card-hidden');
+          if (statusText) statusText.textContent = 'Milan Tower Desk · Live';
+          methodSwitcher.classList.remove('auth-card-hidden');
+          customerActions.classList.remove('auth-card-hidden');
+          applyCustomerTab(currentCustomerTab);
+        }
+      }
 
-          // Detect tab parameter on load (if not in onboarding flow)
-          const activeTabParam = urlParams.get('tab');
-          if (activeTabParam && ['password', 'otp', 'gmail'].includes(activeTabParam)) {
-            const targetTab = mainTabSwitcher.querySelector(`[data-tab="${activeTabParam}"]`);
-            if (targetTab) targetTab.click();
-          }
+      roleBtns.forEach((btn) => {
+        btn.addEventListener('click', () => applyRole(btn.dataset.role));
+      });
 
-          // ?portal=admin → directly open Admin Console on Password tab
-          if (urlParams.get('portal') === 'admin') {
-            const passwordTab = mainTabSwitcher.querySelector('[data-tab="password"]');
-            if (passwordTab && !passwordTab.classList.contains('active')) passwordTab.click();
-            const adminRadio = document.querySelector('input[name="portal_type"][value="admin"]');
-            if (adminRadio) { adminRadio.checked = true; adminRadio.dispatchEvent(new Event('change')); }
+      methodTabs.forEach((tab) => {
+        tab.addEventListener('click', () => applyCustomerTab(tab.dataset.tab));
+      });
+
+      // ── 6. OTP "Change Number" Unlock Helper ──────────────────────────────
+      const editPhoneBtn = document.getElementById('otp-edit-phone');
+      if (otpCard && editPhoneBtn) {
+        const obs = new MutationObserver(() => {
+          editPhoneBtn.hidden = !otpCard.classList.contains('is-code-stage');
+        });
+        obs.observe(otpCard, { attributes: true, attributeFilter: ['class'] });
+
+        editPhoneBtn.addEventListener('click', () => {
+          otpCard.classList.remove('is-code-stage');
+          const phoneInput = document.getElementById('otp-phone');
+          const codeInput = document.getElementById('otp-code');
+          const otpPanel = otpCard.querySelector('[data-otp-panel]');
+          const sendBtn = otpCard.querySelector('[data-send-otp]');
+          const verifyBtn = otpCard.querySelector('[data-verify-otp]');
+          const resendBtn = otpCard.querySelector('[data-resend-otp]');
+          const statusEl = otpCard.querySelector('[data-auth-status]');
+          if (otpPanel) otpPanel.hidden = true;
+          if (verifyBtn) verifyBtn.hidden = true;
+          if (resendBtn) resendBtn.hidden = true;
+          if (sendBtn) sendBtn.hidden = false;
+          if (statusEl) statusEl.style.display = 'none';
+          if (codeInput) codeInput.value = '';
+          if (phoneInput) {
+            phoneInput.readOnly = false;
+            phoneInput.focus();
           }
+          editPhoneBtn.hidden = true;
+        });
+      }
+
+      // ── 7. Customer Password Login Submit ─────────────────────────────────
+      const custErr = document.getElementById('login-error');
+      const custSubmitBtn = document.getElementById('customer-pass-submit');
+
+      passwordCard.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        custErr.style.display = 'none';
+        const identifier = document.getElementById('login-user').value.trim();
+        const password = document.getElementById('login-pass').value;
+        const txt = custSubmitBtn.querySelector('.btn-text');
+        const orig = txt.textContent;
+
+        try {
+          custSubmitBtn.disabled = true;
+          txt.textContent = 'Signing in...';
+          await window.OPDSAuth.loginCustomer({ identifier, password });
+          const returnUrl = window.OPDSAuth.getReturnUrl();
+          window.location.href = returnUrl || window.OPDSAuth.accountOverviewUrl();
+        } catch (err) {
+          custErr.textContent = err.message || 'Invalid mobile/email or password. You can also sign in with Mobile OTP.';
+          custErr.style.display = 'block';
+          custSubmitBtn.disabled = false;
+          txt.textContent = orig;
         }
       });
-    </script>
+
+      // ── 8. Built-In Customer Password Reset via Mobile OTP ────────────────
+      const openResetBtn = document.getElementById('open-reset-btn');
+      const backToPassBtn = document.getElementById('back-to-pass-btn');
+      const resetSendBtn = document.getElementById('reset-send-otp-btn');
+      const resetConfirmBtn = document.getElementById('reset-confirm-btn');
+      const resetStep2Otp = document.getElementById('reset-step2-otp');
+      const resetStep2Pass = document.getElementById('reset-step2-pass');
+      const resetStatus = document.getElementById('reset-status');
+
+      function showResetStatus(msg, type) {
+        resetStatus.textContent = msg || '';
+        resetStatus.className = 'login-status ' + (type || '');
+        resetStatus.style.display = msg ? 'block' : 'none';
+      }
+
+      if (openResetBtn) {
+        openResetBtn.addEventListener('click', () => {
+          const typed = document.getElementById('login-user').value.replace(/\D/g, '');
+          if (typed.length === 10) {
+            document.getElementById('reset-phone').value = typed;
+          }
+          showResetStatus('', '');
+          hideAllCards();
+          resetCard.classList.remove('auth-card-hidden');
+        });
+      }
+
+      if (backToPassBtn) {
+        backToPassBtn.addEventListener('click', () => {
+          applyCustomerTab('password');
+        });
+      }
+
+      if (resetSendBtn) {
+        resetSendBtn.addEventListener('click', async () => {
+          showResetStatus('', '');
+          const phone = document.getElementById('reset-phone').value.trim();
+          if (!/^\d{10}$/.test(phone)) {
+            showResetStatus('Please enter a valid 10-digit registered mobile number.', 'error');
+            return;
+          }
+          try {
+            resetSendBtn.disabled = true;
+            resetSendBtn.textContent = 'Sending OTP...';
+            const data = await window.OPDSAuth.api('/api/auth/otp/request', { phone, purpose: 'reset' });
+            resetStep2Otp.hidden = false;
+            resetStep2Pass.hidden = false;
+            resetSendBtn.hidden = true;
+            resetConfirmBtn.hidden = false;
+            const devNote = data.devOtp ? ' (Dev OTP: ' + data.devOtp + ')' : '';
+            showResetStatus('OTP sent to +91 ' + data.phone + '.' + devNote, 'success');
+            document.getElementById('reset-otp').focus();
+          } catch (err) {
+            showResetStatus(err.message || 'Could not send reset OTP.', 'error');
+          } finally {
+            resetSendBtn.disabled = false;
+            resetSendBtn.textContent = 'Send Password Reset OTP →';
+          }
+        });
+      }
+
+      if (resetCard) {
+        resetCard.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (resetConfirmBtn.hidden) {
+            resetSendBtn.click();
+            return;
+          }
+          showResetStatus('', '');
+          const phone = document.getElementById('reset-phone').value.trim();
+          const otp = document.getElementById('reset-otp').value.trim();
+          const password = document.getElementById('reset-new-pass').value;
+          if (!/^\d{6}$/.test(otp)) {
+            showResetStatus('Please enter the 6-digit OTP.', 'error');
+            return;
+          }
+          if (password.length < 8) {
+            showResetStatus('New password must be at least 8 characters.', 'error');
+            return;
+          }
+          try {
+            resetConfirmBtn.disabled = true;
+            resetConfirmBtn.textContent = 'Updating password...';
+            await window.OPDSAuth.api('/api/auth/password/reset', { phone, otp, password });
+            showResetStatus('Password updated! Signing you in...', 'success');
+            await window.OPDSAuth.loginCustomer({ identifier: phone, password });
+            const returnUrl = window.OPDSAuth.getReturnUrl();
+            window.location.href = returnUrl || window.OPDSAuth.accountOverviewUrl();
+          } catch (err) {
+            showResetStatus(err.message || 'Password reset failed. Please verify your OTP.', 'error');
+            resetConfirmBtn.disabled = false;
+            resetConfirmBtn.textContent = 'Update Password & Sign In →';
+          }
+        });
+      }
+
+      // ── 9. Dedicated Admin Console Login Submit ───────────────────────────
+      const adminErr = document.getElementById('admin-login-error');
+      const adminSubmitBtn = document.getElementById('admin-submit-btn');
+
+      adminCard.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        adminErr.style.display = 'none';
+        const user_id = document.getElementById('admin-user').value.trim();
+        const password = document.getElementById('admin-pass').value;
+        const txt = adminSubmitBtn.querySelector('.btn-text');
+        const orig = txt.textContent;
+
+        try {
+          adminSubmitBtn.disabled = true;
+          txt.textContent = 'Authenticating Operator...';
+          const data = await window.OPDSAuth.api('/api/auth/admin/login', { user_id, password });
+          localStorage.setItem('opds_admin_token', data.token);
+          window.location.href = '/dashboard/?portal=admin&panel=home';
+        } catch (err) {
+          adminErr.textContent = err.message || 'Invalid Operator User ID or Password.';
+          adminErr.style.display = 'block';
+          adminSubmitBtn.disabled = false;
+          txt.textContent = orig;
+        }
+      });
+
+      // ── 10. URL Query Parameters (?flow=onboarding, ?portal=admin, ?tab=..., OAuth callbacks) ──
+      const flow = urlParams.get('flow');
+      const phoneParam = urlParams.get('phone');
+      const nameParam = urlParams.get('name');
+      const trackingParam = urlParams.get('tracking_id');
+      const hasOAuthReturn = ['google', 'microsoft'].some(
+        (p) => urlParams.get(p) === 'success' || urlParams.get(p + '_error')
+      );
+
+      if (flow === 'onboarding') {
+        if (roleBar) roleBar.classList.add('auth-card-hidden');
+        methodSwitcher.classList.add('auth-card-hidden');
+        customerActions.classList.add('auth-card-hidden');
+        brandCustomerHero.classList.add('auth-card-hidden');
+        brandAdminHero.classList.add('auth-card-hidden');
+        brandOnboardingHero.style.display = 'flex';
+        hideAllCards();
+        onboardingCard.classList.remove('auth-card-hidden');
+
+        if (nameParam) {
+          const el = document.getElementById('onboarding-user-name');
+          if (el) el.textContent = nameParam;
+        }
+        if (trackingParam) {
+          const el = document.getElementById('onboarding-tracking-id');
+          if (el) el.textContent = trackingParam;
+        }
+        if (phoneParam) {
+          const el = document.getElementById('onboarding-phone');
+          if (el) el.value = phoneParam.replace(/\D/g, '').slice(-10);
+        }
+      } else if (urlParams.get('portal') === 'admin') {
+        applyRole('admin');
+      } else if (hasOAuthReturn) {
+        applyRole('customer');
+        applyCustomerTab('gmail');
+      } else {
+        applyRole('customer');
+        const tabParam = urlParams.get('tab');
+        if (tabParam && ['otp', 'password', 'gmail'].includes(tabParam)) {
+          applyCustomerTab(tabParam);
+        }
+      }
+    });
+  </script>
 </body>
 </html>

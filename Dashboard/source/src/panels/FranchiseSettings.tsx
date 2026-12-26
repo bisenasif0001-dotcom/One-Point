@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { PanelHeader, Card, Badge, Icon } from '../Shared';
+import { Card, Badge, Icon } from '../Shared';
+import { PageHeader, KpiCard, EmptyState, ModalShell } from '../components/ui';
 import { useApp } from '../AppContext';
 import { getCsrfToken, getStoredAdminToken, setStoredAdminToken } from '../security/adminSession';
 
@@ -139,17 +140,17 @@ export const FranchisePanel: React.FC = () => {
 
   return (
     <div className="panel active">
-      <PanelHeader
-        title="Franchise Network"
-        sub="Governed partner registry · Metadata only · No wallet automation"
-        actions={(
-          <button className="btn btn-primary btn-sm" onClick={openAdd}>
-            <Icon name="plus" size={13} /> Add Franchise
-          </button>
-        )}
-      />
-
       <div className="panels">
+        <PageHeader
+          eyebrow="Partner Registry"
+          title="Franchise Network"
+          subtitle="Governed partner registry · Metadata only · No wallet automation"
+          actions={
+            <button className="btn btn-primary btn-sm" onClick={openAdd}>
+              <Icon name="plus" size={14} /> Add Franchise
+            </button>
+          }
+        />
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', background: 'var(--blue-dim)', border: '1px solid var(--border-1)', borderRadius: 10 }}>
           <Icon name="shield-check" size={16} style={{ color: 'var(--blue)', flexShrink: 0 }} />
           <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-2)' }}>
@@ -157,21 +158,11 @@ export const FranchisePanel: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid-4">
-          {[
-            { l: 'Total Partners', v: String(franchises.length), icon: 'store', color: 'var(--blue)', cls: 'info' },
-            { l: 'Active Centers', v: String(activeCount), icon: 'check-circle', color: 'var(--emerald)', cls: 'positive' },
-            { l: 'Linked To Parent', v: String(linkedCount), icon: 'git-branch', color: 'var(--violet)', cls: 'info' },
-            { l: 'Archived', v: String(archivedCount), icon: 'archive', color: 'var(--amber)', cls: archivedCount ? 'warning' : 'positive' },
-          ].map((card, index) => (
-            <div key={index} className={`insight-card ${card.cls}`} style={{ padding: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>{card.l}</div>
-                <Icon name={card.icon} size={14} style={{ color: card.color }} />
-              </div>
-              <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-semibold)' }}>{card.v}</div>
-            </div>
-          ))}
+        <div className="kpi-grid">
+          <KpiCard label="Total Partners" value={franchises.length} icon="store" tone="brand" />
+          <KpiCard label="Active Centers" value={activeCount} icon="check-circle" tone="success" />
+          <KpiCard label="Linked To Parent" value={linkedCount} icon="git-branch" tone="info" />
+          <KpiCard label="Archived" value={archivedCount} icon="archive" tone={archivedCount ? 'warning' : 'success'} />
         </div>
 
         <Card title="Partner Centers" sub={`${filtered.length} governed franchise records`}>
@@ -184,10 +175,11 @@ export const FranchisePanel: React.FC = () => {
               <div>Loading governed franchise records...</div>
             </div>
           ) : filtered.length === 0 ? (
-            <div style={{ padding: 48, textAlign: 'center', color: 'var(--text-3)' }}>
-              <div style={{ fontSize: 'var(--fs-md)', fontWeight: 600, marginBottom: 8 }}>No franchise records yet</div>
-              <div style={{ fontSize: 'var(--fs-sm)' }}>Create the first governed franchise center.</div>
-            </div>
+            <EmptyState
+              icon="store"
+              title="No franchise records yet"
+              description="Create the first governed franchise center."
+            />
           ) : (
             <table className="data-table">
               <thead>
@@ -285,59 +277,61 @@ export const FranchisePanel: React.FC = () => {
       </div>
 
       {showForm ? (
-        <div className="modal-overlay" onClick={() => setShowForm(false)}>
-          <div className="modal-content" onClick={(e: any) => e.stopPropagation()} style={{ width: 560 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <div><div style={{ fontSize: 'var(--fs-lg)', fontWeight: 'var(--fw-semibold)' }}>{editTarget ? 'Edit Franchise' : 'Add New Franchise'}</div></div>
-              <button className="icon-btn" onClick={() => setShowForm(false)}><Icon name="x" size={16} /></button>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              {[
-                { l: 'Center Name *', k: 'branchName', ph: 'Sharma Suvidha Kendra' },
-                { l: 'Owner Name *', k: 'ownerName', ph: 'Rajesh Sharma' },
-                { l: 'Phone *', k: 'contactPhone', ph: '9876543210' },
-                { l: 'Email', k: 'contactEmail', ph: 'franchise@example.com' },
-                { l: 'Location', k: 'locationText', ph: 'City, District' },
-              ].map((field) => (
-                <div key={field.k}>
-                  <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>{field.l}</label>
-                  <input className="form-input" placeholder={field.ph} value={form[field.k] || ''} onChange={(e) => setForm((p: any) => ({ ...p, [field.k]: e.target.value }))} />
-                </div>
-              ))}
-              <div>
-                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Tier</label>
-                <select className="form-input" value={form.tier || 'Silver'} onChange={(e) => setForm((p: any) => ({ ...p, tier: e.target.value }))}>
-                  {TIERS.map((tier) => <option key={tier}>{tier}</option>)}
-                </select>
-              </div>
-              <div>
-                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Commission Metadata (%)</label>
-                <input type="number" className="form-input" min={0} max={30} value={form.commissionRate || 0} onChange={(e) => setForm((p: any) => ({ ...p, commissionRate: Number(e.target.value) }))} />
-              </div>
-              <div>
-                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Operational Status</label>
-                <select className="form-input" value={form.operationalStatus || 'Active'} onChange={(e) => setForm((p: any) => ({ ...p, operationalStatus: e.target.value }))}>
-                  {STATUS_OPTIONS.map((status) => <option key={status}>{status}</option>)}
-                </select>
-              </div>
-              <div>
-                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Parent Branch (Optional)</label>
-                <select className="form-input" value={form.parentBranchUuid || ''} onChange={(e) => setForm((p: any) => ({ ...p, parentBranchUuid: e.target.value }))}>
-                  <option value="">Standalone</option>
-                  {parentOptions.map((branch) => (
-                    <option key={branch.branchUuid} value={branch.branchUuid}>{branch.branchName} ({branch.branchType})</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 }}>
+        <ModalShell
+          title={editTarget ? 'Edit Franchise' : 'Add New Franchise'}
+          subtitle="Governed partner center metadata"
+          icon="store"
+          width={560}
+          onClose={() => setShowForm(false)}
+          footer={
+            <>
               <button className="btn btn-ghost" onClick={() => setShowForm(false)}>Cancel</button>
               <button className="btn btn-primary" disabled={!form.branchName || !form.ownerName || !form.contactPhone} onClick={saveForm}>
                 <Icon name="save" size={13} /> {editTarget ? 'Save Changes' : 'Add Franchise'}
               </button>
+            </>
+          }
+        >
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            {[
+              { l: 'Center Name *', k: 'branchName', ph: 'Sharma Suvidha Kendra' },
+              { l: 'Owner Name *', k: 'ownerName', ph: 'Rajesh Sharma' },
+              { l: 'Phone *', k: 'contactPhone', ph: '9876543210' },
+              { l: 'Email', k: 'contactEmail', ph: 'franchise@example.com' },
+              { l: 'Location', k: 'locationText', ph: 'City, District' },
+            ].map((field) => (
+              <div key={field.k}>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>{field.l}</label>
+                <input className="form-input" placeholder={field.ph} value={form[field.k] || ''} onChange={(e) => setForm((p: any) => ({ ...p, [field.k]: e.target.value }))} />
+              </div>
+            ))}
+            <div>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Tier</label>
+              <select className="form-input" value={form.tier || 'Silver'} onChange={(e) => setForm((p: any) => ({ ...p, tier: e.target.value }))}>
+                {TIERS.map((tier) => <option key={tier}>{tier}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Commission Metadata (%)</label>
+              <input type="number" className="form-input" min={0} max={30} value={form.commissionRate || 0} onChange={(e) => setForm((p: any) => ({ ...p, commissionRate: Number(e.target.value) }))} />
+            </div>
+            <div>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Operational Status</label>
+              <select className="form-input" value={form.operationalStatus || 'Active'} onChange={(e) => setForm((p: any) => ({ ...p, operationalStatus: e.target.value }))}>
+                {STATUS_OPTIONS.map((status) => <option key={status}>{status}</option>)}
+              </select>
+            </div>
+            <div>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', display: 'block', marginBottom: 5 }}>Parent Branch (Optional)</label>
+              <select className="form-input" value={form.parentBranchUuid || ''} onChange={(e) => setForm((p: any) => ({ ...p, parentBranchUuid: e.target.value }))}>
+                <option value="">Standalone</option>
+                {parentOptions.map((branch) => (
+                  <option key={branch.branchUuid} value={branch.branchUuid}>{branch.branchName} ({branch.branchType})</option>
+                ))}
+              </select>
             </div>
           </div>
-        </div>
+        </ModalShell>
       ) : null}
     </div>
   );
@@ -479,52 +473,27 @@ export const SettingsPanel: React.FC = () => {
 
   return (
     <div className="panel active" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 24px', overflowY: 'auto', opacity: loading ? 0.75 : 1, transition: 'opacity 0.15s' }}>
-      
-      {/* Header bar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14,
-        background: '#ffffff', padding: '16px 20px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)'
-      }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--blue)', background: 'var(--blue-dim)', padding: '2px 8px', borderRadius: 6 }}>
-              Platform & Center Operations
-            </span>
-          </div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', letterSpacing: '-0.02em', margin: 0 }}>
-            Center Settings & API Configuration
-          </h1>
-          <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0 }}>
-            Configure Payment Gateways, WhatsApp Webhooks, Center Profile & Automatic Verification Rules
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <PageHeader
+        eyebrow="Platform & Center Operations"
+        title="Center Settings & API Configuration"
+        subtitle="Configure payment gateways, WhatsApp webhooks, center profile, and automatic verification rules"
+        actions={
           <button
             type="button"
             className="btn btn-primary btn-sm"
             onClick={handleSave}
             disabled={loading}
-            style={{
-              background: saved ? 'var(--emerald)' : 'var(--blue)',
-              borderColor: saved ? 'var(--emerald)' : 'var(--blue)',
-              borderRadius: 10,
-              fontWeight: 600
-            }}
+            style={saved ? { background: 'var(--emerald)', borderColor: 'var(--emerald)' } : undefined}
           >
-            <Icon name={saved ? 'check' : 'save'} size={14} /> {saved ? '✓ Changes Saved!' : loading ? 'Saving…' : 'Save Settings'}
+            <Icon name={saved ? 'check' : 'save'} size={14} /> {saved ? 'Changes Saved' : loading ? 'Saving…' : 'Save Settings'}
           </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Main Settings Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: '240px 1fr', gap: 18, alignItems: 'flex-start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(200px, 240px) 1fr', gap: 18, alignItems: 'flex-start' }}>
         {/* Settings Navigation */}
-        <div style={{
-          background: '#ffffff', padding: 8, borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)',
-          boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)', display: 'flex', flexDirection: 'column', gap: 4
-        }}>
+        <div className="card" style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
           {SECTIONS.map((sectionItem) => {
             const isActive = section === sectionItem.id;
             return (
@@ -548,10 +517,7 @@ export const SettingsPanel: React.FC = () => {
         </div>
 
         {/* Section Content */}
-        <div style={{
-          background: '#ffffff', padding: '20px 24px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-          boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)'
-        }}>
+        <div className="card" style={{ padding: '20px 24px' }}>
           {section === 'general' && (
             <div>
               <div style={{ marginBottom: 18 }}>
@@ -600,7 +566,7 @@ export const SettingsPanel: React.FC = () => {
                 ].map((field) => {
                   const isSecret = field.k === 'adminToken' || field.k === 'razorpaySecret';
                   return (
-                    <div key={field.k} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: 14, background: '#f8fafc', borderRadius: 12, border: '1px solid rgba(8, 47, 97, 0.06)' }}>
+                    <div key={field.k} style={{ display: 'flex', gap: 14, alignItems: 'flex-start', padding: 14, background: 'var(--bg-3)', borderRadius: 12, border: '1px solid var(--border-1)' }}>
                       <div style={{ width: 38, height: 38, borderRadius: 10, background: `${field.color}15`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                         <Icon name={field.icon} size={18} style={{ color: field.color }} />
                       </div>
@@ -661,7 +627,7 @@ export const SettingsPanel: React.FC = () => {
               </div>
               <div style={{ padding: '0 4px' }}>
                 <Toggle field="twoFA" label="Two-Factor Authentication (2FA)" sub="Require authenticator TOTP token on every admin and operator sign-in" />
-                <div style={{ padding: '14px 0', borderBottom: '1px solid rgba(8, 47, 97, 0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ padding: '14px 0', borderBottom: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
                     <div style={{ fontSize: 13, fontWeight: 600 }}>Session Inactivity Timeout</div>
                     <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>Auto-logout admin & desk staff after inactivity</div>

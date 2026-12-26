@@ -1,29 +1,15 @@
-import { useState, useEffect} from 'react';
-import { PanelHeader, Card, Icon} from '../Shared';
-import { adminTokenHeader} from '../security/adminSession';
+import { useState, useEffect } from 'react';
+import { Icon } from '../Shared';
+import { adminTokenHeader } from '../security/adminSession';
+import { PageHeader, KpiCard, SectionCard, SegmentedControl, EmptyState, StatusBadge } from '../components/ui';
 
 const money = (v: any) => `₹${Number(v / 100 || 0).toLocaleString('en-IN')}`;
 
-const priorityColor: Record<string, string> = {
-  critical: 'var(--rose)',
-  high:     'var(--amber)',
-  normal:   'var(--blue)',
-  low:      'var(--text-3)',
-};
-
-const priorityBg: Record<string, string> = {
-  critical: 'var(--rose-dim)',
-  high:     'var(--amber-dim)',
-  normal:   'var(--blue-dim)',
-  low:      'var(--bg-2)',
-};
-
-const statusColor: Record<string, string> = {
-  assigned:  'var(--amber)',
-  accepted:  'var(--blue)',
-  working:   'var(--violet)',
-  done:      'var(--emerald)',
-  cancelled: 'var(--rose)',
+const priorityTone: Record<string, string> = {
+  critical: 'var(--status-danger)',
+  high: 'var(--accent-gold)',
+  normal: 'var(--accent-primary)',
+  low: 'var(--text-muted)',
 };
 
 const AssignmentCard = ({ a, staff, onUpdate }: any) => {
@@ -32,13 +18,13 @@ const AssignmentCard = ({ a, staff, onUpdate }: any) => {
   const nextStatus: Record<string, string> = {
     assigned: 'accepted',
     accepted: 'working',
-    working:  'done',
+    working: 'done',
   };
 
   const nextLabel: Record<string, string> = {
     assigned: 'Accept Task',
     accepted: 'Start Working',
-    working:  'Mark Complete',
+    working: 'Mark Complete',
   };
 
   const handleUpdate = async (newStatus: string) => {
@@ -50,62 +36,68 @@ const AssignmentCard = ({ a, staff, onUpdate }: any) => {
   const staffMember = staff.find((s: any) => s.id === a.staff_id);
 
   return (
-    <div style={{
-      background: 'var(--bg-1)', border: '1px solid var(--border-1)', borderRadius: 12,
-      padding: 16, display: 'flex', flexDirection: 'column', gap: 12,
-      borderLeft: `3px solid ${priorityColor[a.priority] || 'var(--blue)'}`,
-    }}>
+    <div
+      className="card"
+      style={{
+        padding: 15,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 12,
+        borderLeft: `3px solid ${priorityTone[a.priority] || 'var(--accent-primary)'}`,
+      }}
+    >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{
-              fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', padding: '2px 8px', borderRadius: 20,
-              background: priorityBg[a.priority], color: priorityColor[a.priority],
-              textTransform: 'uppercase', letterSpacing: 1,
-            }}>{a.priority}</span>
-            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>{a.order_id}</span>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 4 }}>
+            <span className={`badge ${a.priority === 'critical' ? 'badge-danger' : a.priority === 'high' ? 'badge-warning' : 'badge-info'}`}>
+              {a.priority}
+            </span>
+            <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{a.order_id}</span>
           </div>
-          <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)' }}>{a.customer_name}</div>
-          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginTop: 2 }}>
-            {a.customer_phone} • {a.order_type} • {money(a.total_paise)}
+          <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-primary)' }}>{a.customer_name}</div>
+          <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
+            {a.customer_phone} · {a.order_type} · {money(a.total_paise)}
           </div>
         </div>
-        <div style={{
-          fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', padding: '4px 10px', borderRadius: 20, whiteSpace: 'nowrap',
-          background: `${statusColor[a.status]}22`, color: statusColor[a.status],
-        }}>
-          {a.status.charAt(0).toUpperCase() + a.status.slice(1)}
-        </div>
+        <StatusBadge status={a.status.charAt(0).toUpperCase() + a.status.slice(1)} />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: 'var(--bg-2)', borderRadius: 8 }}>
-        <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: '#fff', flexShrink: 0 }}>
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        padding: '8px 10px',
+        background: 'var(--surface-subtle)',
+        borderRadius: 8,
+        border: '1px solid var(--border-subtle)',
+      }}>
+        <div className="cust-avatar" style={{ width: 28, height: 28, background: 'var(--accent-primary)', fontSize: 10.5 }}>
           {(staffMember?.name || a.staff_name || 'S').split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase()}
         </div>
-        <div>
-          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)' }}>{a.staff_name}</div>
-          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>{a.staff_phone} • {a.staff_role}</div>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>{a.staff_name}</div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{a.staff_phone} · {a.staff_role}</div>
         </div>
       </div>
 
       {a.notes && (
-        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', padding: '6px 8px', background: 'var(--bg-2)', borderRadius: 6 }}>
+        <div style={{ fontSize: 12, color: 'var(--text-secondary)', padding: '6px 9px', background: 'var(--surface-subtle)', borderRadius: 6 }}>
           {a.notes}
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-4)' }}>
-          Assigned {new Date(a.assigned_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
-        </div>
+      <div style={{ display: 'flex', gap: 8, justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto' }}>
+        <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          {new Date(a.assigned_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+        </span>
         {nextStatus[a.status] && (
           <button
-            className="btn btn-sm"
-            style={{ background: priorityColor[a.priority], color: '#fff', border: 'none', opacity: updating ? 0.6 : 1 }}
+            type="button"
+            className="btn btn-primary btn-xs"
             disabled={updating}
             onClick={() => handleUpdate(nextStatus[a.status])}
           >
-            {updating ? <Icon name="loader-2" size={13} className="spin" /> : null}
+            {updating && <Icon name="loader-2" size={12} className="spin" />}
             {nextLabel[a.status]}
           </button>
         )}
@@ -128,27 +120,32 @@ const IncomingQueueCard = ({ order, staff, onAssign }: any) => {
   const availableStaff = staff.filter((s: any) => s.available);
 
   return (
-    <div style={{
-      background: 'var(--bg-1)', border: '1px solid var(--amber-border)', borderRadius: 12,
-      padding: 16, borderLeft: '3px solid var(--amber)',
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+    <div
+      className="card"
+      style={{
+        padding: 14,
+        borderLeft: '3px solid var(--accent-gold)',
+      }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
         <div>
-          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--amber)', textTransform: 'uppercase', marginBottom: 4 }}>Needs Assignment</div>
-          <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)' }}>{order.customer_name || 'Customer'}</div>
-          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginTop: 2 }}>{order.order_id} • {money(order.total_paise)}</div>
+          <span className="badge badge-warning" style={{ marginBottom: 5 }}>Needs Assignment</span>
+          <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--text-primary)' }}>{order.customer_name || 'Customer'}</div>
+          <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
+            {order.order_id} · {money(order.total_paise)}
+          </div>
         </div>
-        <Icon name="alert-circle" size={20} style={{ color: 'var(--amber)' }} />
+        <Icon name="alert-circle" size={18} style={{ color: 'var(--accent-gold)' }} />
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+      <div style={{ display: 'flex', gap: 8 }}>
         <select
-          className="input"
-          style={{ flex: 1, fontSize: 'var(--fs-xs)', height: 34 }}
+          className="form-input"
+          style={{ flex: 1, height: 34, padding: '5px 9px', fontSize: 12 }}
           value={selectedStaff}
           onChange={e => setSelectedStaff(e.target.value)}
         >
-          <option value="">Select Agent...</option>
+          <option value="">Select Operator...</option>
           {availableStaff.map((s: any) => (
             <option key={s.id} value={s.id}>
               {s.name} ({s.currentLoad}/{s.max_tasks} tasks)
@@ -156,8 +153,8 @@ const IncomingQueueCard = ({ order, staff, onAssign }: any) => {
           ))}
         </select>
         <button
-          className="btn btn-sm"
-          style={{ background: 'var(--amber)', color: '#fff', border: 'none', whiteSpace: 'nowrap', opacity: (!selectedStaff || assigning) ? 0.5 : 1 }}
+          type="button"
+          className="btn btn-primary btn-sm"
           disabled={!selectedStaff || assigning}
           onClick={handleAssign}
         >
@@ -168,39 +165,48 @@ const IncomingQueueCard = ({ order, staff, onAssign }: any) => {
   );
 };
 
-const StaffLoadBar = ({ staff }: any) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', background: 'var(--bg-1)', border: '1px solid var(--border-1)', borderRadius: 10 }}>
-    <div style={{ width: 32, height: 32, borderRadius: '50%', background: staff.available ? 'var(--emerald)' : 'var(--rose)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: '#fff', flexShrink: 0 }}>
-      {staff.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase()}
-    </div>
-    <div style={{ flex: 1, minWidth: 0 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{staff.name}</div>
-        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', flexShrink: 0, marginLeft: 8 }}>{staff.currentLoad}/{staff.max_tasks}</div>
-      </div>
-      <div style={{ height: 4, background: 'var(--bg-3)', borderRadius: 2, overflow: 'hidden' }}>
-        <div style={{
-          height: '100%', borderRadius: 2,
-          width: `${Math.min(100, (staff.currentLoad / staff.max_tasks) * 100)}%`,
-          background: staff.currentLoad >= staff.max_tasks ? 'var(--rose)' : staff.currentLoad >= staff.max_tasks * 0.8 ? 'var(--amber)' : 'var(--emerald)',
-          transition: 'width 0.3s',
-        }} />
-      </div>
-    </div>
-    <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', padding: '2px 8px', borderRadius: 20, flexShrink: 0,
-      background: staff.available ? 'var(--emerald-dim)' : 'var(--rose-dim)',
-      color: staff.available ? 'var(--emerald)' : 'var(--rose)',
+const StaffLoadBar = ({ staff }: any) => {
+  const ratio = Math.min(100, (staff.currentLoad / Math.max(1, staff.max_tasks)) * 100);
+  const barColor = staff.currentLoad >= staff.max_tasks
+    ? 'var(--status-danger)'
+    : staff.currentLoad >= staff.max_tasks * 0.8
+      ? 'var(--accent-gold)'
+      : 'var(--status-success)';
+
+  return (
+    <div style={{
+      display: 'flex',
+      alignItems: 'center',
+      gap: 10,
+      padding: '10px 12px',
+      background: 'var(--surface-subtle)',
+      border: '1px solid var(--border-subtle)',
+      borderRadius: 9,
     }}>
-      {staff.available ? 'Available' : 'Full'}
+      <div className="cust-avatar" style={{ width: 30, height: 30, background: staff.available ? 'var(--status-success)' : 'var(--status-danger)', fontSize: 10.5 }}>
+        {staff.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase()}
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{staff.name}</span>
+          <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{staff.currentLoad}/{staff.max_tasks}</span>
+        </div>
+        <div className="progress">
+          <div className="progress-fill" style={{ width: `${ratio}%`, background: barColor }} />
+        </div>
+      </div>
+      <span className={`badge ${staff.available ? 'badge-success' : 'badge-danger'}`}>
+        {staff.available ? 'Ready' : 'Full'}
+      </span>
     </div>
-  </div>
-);
+  );
+};
 
 export const AssignmentPanel = () => {
   const [assignments, setAssignments] = useState<any[]>([]);
   const [queue, setQueue] = useState<any[]>([]);
   const [staff, setStaff] = useState<any[]>([]);
-  const [filter, setFilter] = useState('active'); // 'active' | 'done' | 'all'
+  const [filter, setFilter] = useState('active');
   const [loading, setLoading] = useState(true);
   const [autoAssigning, setAutoAssigning] = useState(false);
 
@@ -256,144 +262,107 @@ export const AssignmentPanel = () => {
 
   const filtered = assignments.filter(a => {
     if (filter === 'active') return ['assigned', 'accepted', 'working'].includes(a.status);
-    if (filter === 'done')   return ['done', 'cancelled'].includes(a.status);
+    if (filter === 'done') return ['done', 'cancelled'].includes(a.status);
     return true;
   });
 
   const activeCount = assignments.filter(a => ['assigned', 'accepted', 'working'].includes(a.status)).length;
-  const doneCount   = assignments.filter(a => a.status === 'done').length;
+  const doneCount = assignments.filter(a => a.status === 'done').length;
+  const availableStaffCount = staff.filter((s: any) => s.available).length;
 
   return (
-    <div className="panel-container">
-      <PanelHeader
-        title="Assignment Control"
-        sub={`${activeCount} active • ${queue.length} waiting • ${staff.filter((s: any) => s.available).length} staff available`}
-        icon="user-check"
-      >
-        <button
-          className="btn btn-sm"
-          style={{ background: 'var(--amber)', color: '#fff', border: 'none', opacity: autoAssigning ? 0.6 : 1 }}
-          disabled={autoAssigning || queue.length === 0}
-          onClick={handleAutoAssignAll}
-        >
-          {autoAssigning ? <Icon name="loader-2" size={13} className="spin" /> : <Icon name="zap" size={13} />}
-          Auto-Assign All ({queue.length})
-        </button>
-        <button className="btn btn-ghost btn-sm" onClick={load}>
-          <Icon name={loading ? 'loader-2' : 'refresh-cw'} size={13} className={loading ? 'spin' : ''} />
-          Refresh
-        </button>
-      </PanelHeader>
+    <div className="panel active" style={{ overflowY: 'auto', padding: '20px 24px 32px', gap: 18 }}>
+      <PageHeader
+        eyebrow="Workforce Dispatch"
+        title="Desk Assignments & Load Control"
+        subtitle={`${activeCount} active assignments · ${queue.length} waiting in queue · ${availableStaffCount} operators ready`}
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn btn-amber btn-sm"
+              disabled={autoAssigning || queue.length === 0}
+              onClick={handleAutoAssignAll}
+            >
+              <Icon name={autoAssigning ? 'loader-2' : 'zap'} size={13} className={autoAssigning ? 'spin' : ''} />
+              Auto-Assign ({queue.length})
+            </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={load}>
+              <Icon name={loading ? 'loader-2' : 'refresh-cw'} size={13} className={loading ? 'spin' : ''} />
+              Refresh
+            </button>
+          </>
+        }
+      />
 
-      <div className="panel-body" style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 24, alignItems: 'start', padding: '14px 20px 100px 20px', overflowY: 'auto' }}>
+      <div className="kpi-grid">
+        <KpiCard label="Active Tasks" value={activeCount} icon="user-check" tone="brand" />
+        <KpiCard label="Waiting Queue" value={queue.length} icon="inbox" tone="warning" />
+        <KpiCard label="Completed" value={doneCount} icon="check-circle-2" tone="success" />
+        <KpiCard label="Ready Operators" value={availableStaffCount} meta={`of ${staff.length} staff`} icon="users" tone="info" />
+      </div>
 
-        {/* Left: Main content */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-
-          {/* Incoming Queue */}
+      <div className="dash-split-grid">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {queue.length > 0 && (
-            <Card>
-              <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Icon name="inbox" size={16} style={{ color: 'var(--amber)' }} />
-                Incoming Queue — Needs Human Assignment
-                <span style={{ marginLeft: 'auto', fontSize: 'var(--fs-xs)', background: 'var(--amber-dim)', color: 'var(--amber)', borderRadius: 20, padding: '2px 8px', fontWeight: 'var(--fw-semibold)' }}>
-                  {queue.length}
-                </span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <SectionCard
+              title="Incoming Queue — Needs Assignment"
+              icon="inbox"
+              actions={<span className="badge badge-warning">{queue.length} waiting</span>}
+            >
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 10 }}>
                 {queue.map((order: any) => (
                   <IncomingQueueCard key={order.id} order={order} staff={staff} onAssign={handleManualAssign} />
                 ))}
               </div>
-            </Card>
+            </SectionCard>
           )}
 
-          {/* Active Assignments */}
-          <Card>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
-              <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)', flex: 1 }}>Assignments</div>
-              {[
-                { id: 'active', label: `Active (${activeCount})` },
-                { id: 'done',   label: `Done (${doneCount})` },
-                { id: 'all',    label: 'All' },
-              ].map(f => (
-                <button
-                  key={f.id}
-                  className="btn btn-sm"
-                  style={{
-                    background: filter === f.id ? 'var(--blue)' : 'var(--bg-2)',
-                    color: filter === f.id ? '#fff' : 'var(--text-2)',
-                    border: '1px solid var(--border-1)',
-                  }}
-                  onClick={() => setFilter(f.id)}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-
+          <SectionCard
+            title="Desk Assignments"
+            icon="clipboard-list"
+            actions={
+              <SegmentedControl
+                value={filter}
+                onChange={setFilter}
+                options={[
+                  { id: 'active', label: 'Active', count: activeCount },
+                  { id: 'done', label: 'Done', count: doneCount },
+                  { id: 'all', label: 'All', count: assignments.length },
+                ]}
+              />
+            }
+          >
             {loading ? (
-              <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-3)' }}>
-                <Icon name="loader-2" size={24} className="spin" style={{ marginBottom: 8 }} />
-                <div>Loading assignments...</div>
-              </div>
+              <EmptyState icon="loader-2" title="Loading assignments..." />
             ) : filtered.length === 0 ? (
-              <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-3)' }}>
-                <Icon name="check-circle" size={32} style={{ marginBottom: 8, opacity: 0.4 }} />
-                <div style={{ fontWeight: 'var(--fw-semibold)' }}>No assignments here</div>
-                <div style={{ fontSize: 'var(--fs-xs)', marginTop: 4 }}>
-                  {filter === 'active' ? 'All tasks are completed or no active assignments.' : 'Nothing to show.'}
-                </div>
-              </div>
+              <EmptyState
+                icon="check-circle-2"
+                title="No assignments in this view"
+                description={filter === 'active' ? 'All active tasks have been completed.' : 'No assignment records found.'}
+              />
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 12 }}>
                 {filtered.map((a: any) => (
                   <AssignmentCard key={a.id} a={a} staff={staff} onUpdate={handleUpdateStatus} />
                 ))}
               </div>
             )}
-          </Card>
+          </SectionCard>
         </div>
 
-        {/* Right: Staff Load */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <Card>
-            <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Icon name="users" size={16} style={{ color: 'var(--blue)' }} />
-              Staff Load
+        <SectionCard title="Operator Capacity" subtitle="Live task load per agent" icon="users">
+          {staff.length === 0 ? (
+            <EmptyState icon="users" title="No staff profiles" description="Add operators from the Staff & Workforce panel." />
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {staff.map((s: any) => (
+                <StaffLoadBar key={s.id} staff={s} />
+              ))}
             </div>
-            {staff.length === 0 ? (
-              <div style={{ padding: 16, textAlign: 'center', color: 'var(--text-3)', fontSize: 'var(--fs-xs)' }}>
-                No staff added yet. Go to Staff Panel to add agents.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {staff.map((s: any) => (
-                  <StaffLoadBar key={s.id} staff={s} />
-                ))}
-              </div>
-            )}
-          </Card>
-
-          <Card style={{ padding: '14px 16px' }}>
-            <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)', marginBottom: 12 }}>Summary</div>
-            {[
-              { label: 'Total Assignments', value: assignments.length, color: 'var(--blue)' },
-              { label: 'Active', value: activeCount, color: 'var(--amber)' },
-              { label: 'Completed', value: doneCount, color: 'var(--emerald)' },
-              { label: 'Waiting Queue', value: queue.length, color: 'var(--rose)' },
-              { label: 'Available Staff', value: staff.filter((s: any) => s.available).length, color: 'var(--emerald)' },
-            ].map(item => (
-              <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--border-1)' }}>
-                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>{item.label}</span>
-                <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: item.color }}>{item.value}</span>
-              </div>
-            ))}
-          </Card>
-        </div>
+          )}
+        </SectionCard>
       </div>
-      {/* Bottom spacer for clean scrolling */}
-      <div style={{ height: 60, flexShrink: 0 }} />
     </div>
   );
 };

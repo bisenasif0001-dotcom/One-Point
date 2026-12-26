@@ -5,7 +5,8 @@ import { SmsPanel } from './SmsPanel';
 import { SupportTicketsPanel, VerificationQueuePanel, RefundsPanel, FinancePanel } from './ServiceOSModules';
 import { AnalyticsPanel } from './AnalyticsPanel';
 import { FranchisePanel, SettingsPanel } from './FranchiseSettings';
-import { Icon, Badge, PanelHeader } from '../Shared';
+import { Icon, Badge } from '../Shared';
+import { PageHeader, KpiCard } from '../components/ui';
 import AICommandCenterPanel from './AICommandCenterPanel';
 import { adminTokenHeader, getCsrfToken } from '../security/adminSession';
 
@@ -89,40 +90,28 @@ const SanaPanel = ({ onBack }: { onBack: () => void }) => {
 
   return (
     <div className="panel active">
-      <div className="page-header" style={{ cursor: 'pointer' }} onClick={onBack}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <Icon name="arrow-left" size={20} />
-          <div>
-            <div className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              👩‍💻 Sana <span className="chip" style={{ fontSize: 'var(--fs-xs)', padding: '2px 6px', background: 'var(--blue-dim)', color: 'var(--blue)' }}>EMP-AI-109</span>
-              <span style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px', borderRadius: 20, background: 'var(--emerald-dim)', color: 'var(--emerald)', border: '1px solid var(--emerald-border)' }}>
-                🟢 Auto-Refresh ON (30s)
-              </span>
-            </div>
-            <div className="page-sub">Notification Dispatcher Bot · {lastRefresh ? `Updated: ${lastRefresh.toLocaleTimeString('en-IN')}` : 'Loading...'}</div>
-          </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }} onClick={e => e.stopPropagation()}>
-            <button className="btn btn-ghost btn-sm" onClick={fetchLogs}>
-              <Icon name="refresh-cw" size={13} /> Refresh Now
-            </button>
-          </div>
-        </div>
-      </div>
       <div className="panels">
-        {/* Quick Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
-          {[
-            { label: 'Delivery Rate', value: `${deliveryRate}%`, color: deliveryRate > 80 ? 'var(--emerald)' : 'var(--amber)' },
-            { label: 'Total Sent',    value: sentCount,                    color: 'var(--emerald)' },
-            { label: 'Queued',        value: logs.filter(l => l.status === 'queued').length,  color: 'var(--amber)' },
-            { label: 'Logged Only',   value: logs.filter(l => l.status === 'logged').length,  color: 'var(--text-3)' },
-            { label: 'Failed',        value: logs.filter(l => l.status === 'failed').length,  color: 'var(--rose)' },
-          ].map(s => (
-            <div key={s.label} className="insight-card" style={{ padding: 14, border: '1px solid var(--border-1)', background: 'var(--bg-2)' }}>
-              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginBottom: 6 }}>{s.label}</div>
-              <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-semibold)', color: s.color }}>{s.value}</div>
+        <PageHeader
+          eyebrow="Notification Dispatcher · EMP-AI-109"
+          title="Sana — Notification Automation"
+          subtitle={lastRefresh ? `Auto-refresh active (30s) · Updated ${lastRefresh.toLocaleTimeString('en-IN')}` : 'Loading notification telemetry...'}
+          actions={
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-ghost btn-sm" onClick={onBack}>
+                <Icon name="arrow-left" size={14} /> Back
+              </button>
+              <button className="btn btn-primary btn-sm" onClick={fetchLogs}>
+                <Icon name="refresh-cw" size={13} /> Refresh Now
+              </button>
             </div>
-          ))}
+          }
+        />
+        <div className="kpi-grid">
+          <KpiCard label="Delivery Rate" value={`${deliveryRate}%`} icon="send" tone={deliveryRate > 80 ? 'success' : 'warning'} />
+          <KpiCard label="Total Sent" value={sentCount} icon="check-circle" tone="success" />
+          <KpiCard label="Queued" value={logs.filter(l => l.status === 'queued').length} icon="clock" tone="warning" />
+          <KpiCard label="Logged Only" value={logs.filter(l => l.status === 'logged').length} icon="file-text" tone="neutral" />
+          <KpiCard label="Failed" value={logs.filter(l => l.status === 'failed').length} icon="alert-circle" tone="danger" />
         </div>
 
         {/* Send Test Message */}
@@ -289,55 +278,40 @@ const KabirPanel = ({ onBack }: { onBack: () => void }) => {
 
   return (
     <div className="panel active">
-      <div className="page-header" style={{ cursor: 'pointer' }} onClick={onBack}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <Icon name="arrow-left" size={20} />
-          <div>
-            <div className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              👨‍💻 Kabir <span className="chip" style={{ fontSize: 'var(--fs-xs)', padding: '2px 6px', background: 'var(--violet-dim)', color: 'var(--violet)' }}>EMP-AI-108</span>
-              <span style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px', borderRadius: 20,
-                background: autoMode ? 'var(--emerald-dim)' : 'var(--bg-3)',
-                color: autoMode ? 'var(--emerald)' : 'var(--text-3)',
-                border: autoMode ? '1px solid var(--emerald-border)' : '1px solid var(--border-1)',
-              }}>
-                {autoMode ? (botRunning ? '⚡ Running...' : `🟢 Auto — next in ${countdown}s`) : '⏸ Manual Mode'}
-              </span>
-            </div>
-            <div className="page-sub">Assignment Processor Bot · {lastRan ? `Last ran: ${lastRan.toLocaleTimeString('en-IN')}` : 'Never ran yet'}</div>
-          </div>
-          <div style={{ marginLeft: 'auto', display: 'flex', gap: 8, flexWrap: 'wrap' }} onClick={e => e.stopPropagation()}>
-            <button
-              className="btn btn-sm"
-              style={{ background: autoMode ? 'var(--rose)' : 'var(--emerald)', color: '#fff', border: 'none' }}
-              onClick={() => setAutoMode(m => !m)}
-            >
-              <Icon name={autoMode ? 'pause-circle' : 'play-circle'} size={13} />
-              {autoMode ? 'Stop Auto Mode' : 'Start Auto Mode'}
-            </button>
-            <button className="btn btn-ghost btn-sm" onClick={() => { setLoading(true); loadTasks(); }}><Icon name="refresh-cw" size={13} /> Refresh</button>
-            <button className="btn btn-primary btn-sm" disabled={botRunning} onClick={runBotCheckOnce} style={{ opacity: botRunning ? 0.6 : 1 }}>
-              {botRunning ? <Icon name="loader-2" size={13} className="spin" /> : <Icon name="zap" size={13} />} Run Now
-            </button>
-          </div>
-        </div>
-      </div>
-
       <div className="panels">
+        <PageHeader
+          eyebrow="Assignment Processor Bot · EMP-AI-108"
+          title="Kabir — Assignment Automation"
+          subtitle={`${autoMode ? (botRunning ? 'Running cycle...' : `Auto mode · next cycle in ${countdown}s`) : 'Manual mode'} · ${lastRan ? `Last ran: ${lastRan.toLocaleTimeString('en-IN')}` : 'Not run yet'}`}
+          actions={
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button className="btn btn-ghost btn-sm" onClick={onBack}>
+                <Icon name="arrow-left" size={14} /> Back
+              </button>
+              <button
+                className="btn btn-sm"
+                style={{ background: autoMode ? 'var(--rose)' : 'var(--emerald)', color: '#fff', border: 'none' }}
+                onClick={() => setAutoMode(m => !m)}
+              >
+                <Icon name={autoMode ? 'pause-circle' : 'play-circle'} size={13} />
+                {autoMode ? 'Stop Auto Mode' : 'Start Auto Mode'}
+              </button>
+              <button className="btn btn-ghost btn-sm" onClick={() => { setLoading(true); loadTasks(); }}>
+                <Icon name="refresh-cw" size={13} /> Refresh
+              </button>
+              <button className="btn btn-primary btn-sm" disabled={botRunning} onClick={runBotCheckOnce} style={{ opacity: botRunning ? 0.6 : 1 }}>
+                {botRunning ? <Icon name="loader-2" size={13} className="spin" /> : <Icon name="zap" size={13} />} Run Now
+              </button>
+            </div>
+          }
+        />
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 20, alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* Stats */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
-              {[
-                { label: 'Total Tasks', value: total, color: 'var(--blue)' },
-                { label: 'Completed', value: completed, color: 'var(--emerald)' },
-                { label: 'Pending Review', value: pendingReview, color: 'var(--amber)' },
-                { label: 'Auto Assigned', value: autoAssigned, color: 'var(--violet)' },
-              ].map(s => (
-                <div key={s.label} className="insight-card" style={{ padding: 14, border: '1px solid var(--border-1)' }}>
-                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginBottom: 6 }}>{s.label}</div>
-                  <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 'var(--fw-semibold)', color: s.color }}>{s.value}</div>
-                </div>
-              ))}
+            <div className="kpi-grid">
+              <KpiCard label="Total Tasks" value={total} icon="list-checks" tone="brand" />
+              <KpiCard label="Completed" value={completed} icon="check-circle" tone="success" />
+              <KpiCard label="Pending Review" value={pendingReview} icon="clock" tone="warning" />
+              <KpiCard label="Auto Assigned" value={autoAssigned} icon="bot" tone="info" />
             </div>
 
             {/* Task Queue Table */}
@@ -497,22 +471,18 @@ const AIAgentsPanel = () => {
 
   return (
     <div className="panel active">
-      <div className="page-header">
-        <div>
-          <div className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 24 }}>🤖</span> Digital Workforce & AI Agents
-          </div>
-          <div className="page-sub">Current automation readiness and future governed AI workforce roles</div>
-        </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ padding: '6px 14px', borderRadius: 20, background: 'var(--emerald-dim)', border: '1px solid var(--emerald-border)', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--emerald)', display: 'inline-block', animation: 'pulse 2s infinite' }} />
-            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--emerald)', fontWeight: 'var(--fw-semibold)' }}>2 Automations Available</span>
-          </div>
-        </div>
-      </div>
-
       <div className="panels">
+        <PageHeader
+          eyebrow="Automation & Future AI Workforce"
+          title="Digital Workforce & AI Agents"
+          subtitle="Current automation readiness and future governed AI workforce roles"
+          actions={
+            <div style={{ padding: '5px 12px', borderRadius: 20, background: 'var(--emerald-dim)', border: '1px solid var(--emerald-border)', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--emerald)', display: 'inline-block' }} />
+              <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--emerald)', fontWeight: 'var(--fw-semibold)' }}>2 Automations Available</span>
+            </div>
+          }
+        />
         {/* Info Banner */}
         <div style={{ background: 'linear-gradient(135deg, rgba(18,86,150,0.06) 0%, rgba(201,146,26,0.06) 100%)', border: '1px solid var(--border-1)', borderRadius: 12, padding: '16px 20px', display: 'flex', gap: 16, alignItems: 'flex-start' }}>
           <span style={{ fontSize: 28, flexShrink: 0 }}>💡</span>
@@ -692,19 +662,20 @@ const DigiPayPanel = () => {
 
   return (
     <div className="panel active">
-      <PanelHeader
-        title="DigiPay & AEPS Financial Core"
-        sub="Monitor Religare integration readiness, AEPS cashout pathways, BBPS biller status, and recharge/insurance micro-services."
-        icon="wallet"
-      />
-      <div style={{ margin: '0 0 16px', padding: '14px 18px', background: 'var(--amber-dim, rgba(245,158,11,0.08))', border: '1px solid var(--amber-border, rgba(245,158,11,0.3))', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
-        <Icon name="clock" size={18} style={{ color: 'var(--amber)', flexShrink: 0 }} />
-        <div>
-          <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)', color: 'var(--amber)' }}>Coming Soon — Integration Under Development</div>
-          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginTop: 2 }}>DigiPay / AEPS / BBPS integration is currently in planning. The panel below shows the planned architecture for preview only — no real transactions can be processed yet.</div>
+      <div className="panels">
+        <PageHeader
+          eyebrow="Payment & Banking Integrations"
+          title="DigiPay & AEPS Financial Core"
+          subtitle="Monitor Religare integration readiness, AEPS cashout pathways, BBPS biller status, and recharge/insurance micro-services."
+        />
+        <div style={{ padding: '14px 18px', background: 'var(--amber-dim)', border: '1px solid var(--amber-border)', borderRadius: 10, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Icon name="clock" size={18} style={{ color: 'var(--amber)', flexShrink: 0 }} />
+          <div>
+            <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)', color: 'var(--amber)' }}>Coming Soon — Integration Under Development</div>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)', marginTop: 2 }}>DigiPay / AEPS / BBPS integration is currently in planning. The panel below shows the planned architecture for preview only — no real transactions can be processed yet.</div>
+          </div>
         </div>
-      </div>
-      <div className="panels" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
 
         {/* Left: Architecture Diagram & Status */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -801,6 +772,7 @@ const DigiPayPanel = () => {
           </pre>
         </div>
 
+        </div>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
    Single source of truth. No override layers. Brand theme preserved.
    Sections are authored fresh and verified against the live design.
    ============================================================================ */
+@import "enterprise-design-system.css";
 
 /* Shared responsive tokens: match the enterprise design-system foundation.
    Public pages also use these without loading enterprise component styles. */
@@ -37,7 +38,6 @@
 /* ---------------------------------------------------------------------------
    1. TOKENS
    --------------------------------------------------------------------------- */
-@import "enterprise-design-system.css";
 
 :root {
   /* Brand */

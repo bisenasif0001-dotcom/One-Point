@@ -71,6 +71,10 @@ function serviceDnaPricingConfig(input = {}) {
 function withServiceDnaPricingInput(input = {}) {
   const pricing = serviceDnaPricingConfig(input);
   if (!pricing) return input;
+  const hasRowPricing = Number(input.price_paise ?? input.pricePaise ?? 0) > 0
+    || Number(input.government_fee_paise ?? input.governmentFeePaise ?? 0) > 0
+    || Number(input.operator_fee_paise ?? input.operatorFeePaise ?? 0) > 0;
+  if (hasRowPricing) return input;
   return {
     ...input,
     pricingModel: pricing.pricingModel ?? input.pricingModel,
@@ -153,7 +157,7 @@ function noteForModel(model, customNote = "") {
 function defaultPricingForService(service = {}) {
   const category = service.category || "";
   const base = {
-    subCategory: category,
+    subCategory: service.subCategory || category,
     variant: "Standard",
     pricingModel: PRICING_MODELS.ALL_INCLUSIVE,
     governmentFee: 0,
@@ -173,9 +177,6 @@ function defaultPricingForService(service = {}) {
 
   if (service.slug === "insurance") {
     base.pricingModel = PRICING_MODELS.SERVICE_PLUS_ACTUAL;
-  }
-  if (category === "Documentation") {
-    base.pricingModel = PRICING_MODELS.STARTING_FROM;
   }
   return base;
 }
@@ -535,30 +536,6 @@ const SERVICE_PRICING = Object.freeze({
     requiredDocs: ["Identity proof", "Service details"],
     description: "Jan Seva and utility assistance."
   },
-  typing: {
-    subCategory: "Documentation",
-    pricingModel: PRICING_MODELS.STARTING_FROM,
-    operatorFee: 30,
-    timeline: "Instant",
-    requiredDocs: ["Draft content", "Language preference"],
-    description: "Typing service with page based pricing."
-  },
-  affidavit: {
-    subCategory: "Documentation",
-    pricingModel: PRICING_MODELS.STARTING_FROM,
-    operatorFee: 100,
-    timeline: "Same day",
-    requiredDocs: ["Aadhaar", "Draft matter", "Stamp requirement"],
-    description: "Affidavit drafting and print support."
-  },
-  certificates: {
-    subCategory: "Documentation",
-    pricingModel: PRICING_MODELS.STARTING_FROM,
-    operatorFee: 100,
-    timeline: "1-3 days",
-    requiredDocs: ["Identity proof", "Certificate details"],
-    description: "Certificate support with quote based pricing."
-  },
 });
 
 function makeVariant(parentSlug, variantName, label, pricingModel, operatorFee, options = {}) {
@@ -640,9 +617,7 @@ const SERVICE_VARIANTS = Object.freeze([
   makeVariant("trademark", "Trademark Reply", "TM Reply", PRICING_MODELS.STARTING_FROM, 799),
   makeVariant("company-registration", "Private Limited", "Pvt. Limited", PRICING_MODELS.STARTING_FROM, 1999),
   makeVariant("company-registration", "LLP Registration", "LLP", PRICING_MODELS.STARTING_FROM, 1499),
-  makeVariant("company-registration", "OPC Registration", "OPC", PRICING_MODELS.STARTING_FROM, 1999),
-
-  makeVariant("photocopy-printing", "BW Photocopy", "B&W Copies", PRICING_MODELS.STARTING_FROM, 1, { displayPrice: "Starting from Rs. 1/page" })
+  makeVariant("company-registration", "OPC Registration", "OPC", PRICING_MODELS.STARTING_FROM, 1999)
 ]);
 
 function normalizeServicePricing(service = {}) {
@@ -657,8 +632,13 @@ function normalizeServicePricing(service = {}) {
     serviceId: canonical,
     serviceName: service.name || "",
     category: service.category || "",
-    variant: "Standard",
-    pricingModel: override.pricingModel || PRICING_MODELS.ALL_INCLUSIVE,
+    subCategory: service.subCategory || override.subCategory || service.category || "",
+    popular: Boolean(service.popular || override.popular),
+    featured: Boolean(service.featured || override.featured),
+    homepageVisibility: Boolean(service.homepageVisibility || override.homepageVisibility),
+    variant: service.variant || override.variant || "Standard",
+    pricingModel: override.pricingModel || service.pricingModel || PRICING_MODELS.ALL_INCLUSIVE,
+    customerPriceNote: override.customerPriceNote || service.customerPriceNote || "",
     governmentFee: govFee,
     operatorFee: opFee,
     displayPrice: `Rs. ${effectivePrice}`
@@ -739,6 +719,15 @@ function publicPricingPayload(row = {}) {
     displayPrice,
     payableAmount: fromPaise(row.price_paise ?? row.pricePaise ?? pricing.payablePricePaise),
     payableAmountPaise: Number(row.price_paise ?? row.pricePaise ?? pricing.payablePricePaise),
+    governmentFee: fromPaise(pricing.governmentFeePaise),
+    operatorFee: fromPaise(pricing.operatorFeePaise),
+    convenienceFee: fromPaise(pricing.convenienceFeePaise),
+    serviceCharge: fromPaise(pricing.operatorFeePaise + pricing.convenienceFeePaise),
+    gstRate: pricing.gstRate,
+    gstAmount: fromPaise(pricing.gstPaise),
+    offerPrice: pricing.offerPricePaise !== null && pricing.offerPricePaise !== undefined
+      ? fromPaise(pricing.offerPricePaise)
+      : null,
     customerPriceNote: row.customer_price_note || row.customerPriceNote || noteForModel(pricing.model),
     includesGovernmentFee: pricing.model === PRICING_MODELS.ALL_INCLUSIVE && pricing.governmentFeePaise > 0,
     calculationMode: pricing.model === PRICING_MODELS.ALL_INCLUSIVE ? "fixed_final_price" : pricing.model

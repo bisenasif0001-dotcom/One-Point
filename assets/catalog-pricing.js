@@ -1549,58 +1549,6 @@
       "Bank details"
     ]
   },
-  "affidavit": {
-    "slug": "affidavit",
-    "name": "Affidavit",
-    "category": "Documentation",
-    "price": 100,
-    "pricePaise": 10000,
-    "officialFee": 0,
-    "serviceCharge": 100,
-    "displayPrice": "₹100",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "Same day",
-    "requiredDocs": [
-      "Aadhaar",
-      "Draft matter",
-      "Stamp requirement"
-    ]
-  },
-  "certificates": {
-    "slug": "certificates",
-    "name": "Certificates",
-    "category": "Documentation",
-    "price": 200,
-    "pricePaise": 20000,
-    "officialFee": 0,
-    "serviceCharge": 200,
-    "displayPrice": "₹200",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 days",
-    "requiredDocs": [
-      "Identity proof",
-      "Certificate details"
-    ]
-  },
-  "typing": {
-    "slug": "typing",
-    "name": "Typing",
-    "category": "Documentation",
-    "price": 30,
-    "pricePaise": 3000,
-    "officialFee": 0,
-    "serviceCharge": 30,
-    "displayPrice": "₹30",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "Instant",
-    "requiredDocs": [
-      "Draft content",
-      "Language preference"
-    ]
-  },
   "ayushman-card": {
     "slug": "ayushman-card",
     "name": "Ayushman Card Assistance",
@@ -2393,40 +2341,6 @@
       "Mobile number"
     ]
   },
-  "bus-ticket-one-way": {
-    "slug": "bus-ticket-one-way",
-    "name": "Bus Ticket One Way",
-    "category": "Travel Services",
-    "price": 49,
-    "pricePaise": 4900,
-    "officialFee": 0,
-    "serviceCharge": 49,
-    "displayPrice": "₹49",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "bus-ticket-round": {
-    "slug": "bus-ticket-round",
-    "name": "Bus Ticket Round",
-    "category": "Travel Services",
-    "price": 79,
-    "pricePaise": 7900,
-    "officialFee": 0,
-    "serviceCharge": 79,
-    "displayPrice": "₹79",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
   "caste-renewal": {
     "slug": "caste-renewal",
     "name": "Caste Renewal",
@@ -2436,40 +2350,6 @@
     "officialFee": 0,
     "serviceCharge": 49,
     "displayPrice": "₹49",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "color-copies": {
-    "slug": "color-copies",
-    "name": "Color Copies",
-    "category": "Documentation",
-    "price": 5,
-    "pricePaise": 500,
-    "officialFee": 0,
-    "serviceCharge": 5,
-    "displayPrice": "₹5",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "photo-print": {
-    "slug": "photo-print",
-    "name": "Photo Print",
-    "category": "Documentation",
-    "price": 20,
-    "pricePaise": 2000,
-    "officialFee": 0,
-    "serviceCharge": 20,
-    "displayPrice": "₹20",
     "pricingModel": "all_inclusive",
     "priceNote": "Service charges and assistance included. No hidden fee.",
     "duration": "1-3 Days",
@@ -2580,40 +2460,6 @@
       "Mobile number"
     ]
   },
-  "document-scan": {
-    "slug": "document-scan",
-    "name": "Document Scan",
-    "category": "Documentation",
-    "price": 10,
-    "pricePaise": 1000,
-    "officialFee": 0,
-    "serviceCharge": 10,
-    "displayPrice": "₹10",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "photo-scan": {
-    "slug": "photo-scan",
-    "name": "Photo Scan",
-    "category": "Documentation",
-    "price": 15,
-    "pricePaise": 1500,
-    "officialFee": 0,
-    "serviceCharge": 15,
-    "displayPrice": "₹15",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
   "domicile-renewal": {
     "slug": "domicile-renewal",
     "name": "Domicile Renewal",
@@ -2623,40 +2469,6 @@
     "officialFee": 0,
     "serviceCharge": 49,
     "displayPrice": "₹49",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "domestic-flight": {
-    "slug": "domestic-flight",
-    "name": "Domestic Flight",
-    "category": "Travel Services",
-    "price": 149,
-    "pricePaise": 14900,
-    "officialFee": 0,
-    "serviceCharge": 149,
-    "displayPrice": "₹149",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "international-flight": {
-    "slug": "international-flight",
-    "name": "International Flight",
-    "category": "Travel Services",
-    "price": 299,
-    "pricePaise": 29900,
-    "officialFee": 0,
-    "serviceCharge": 299,
-    "displayPrice": "₹299",
     "pricingModel": "all_inclusive",
     "priceNote": "Service charges and assistance included. No hidden fee.",
     "duration": "1-3 Days",
@@ -2759,40 +2571,6 @@
     "officialFee": 0,
     "serviceCharge": 399,
     "displayPrice": "₹399",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "hotel-budget-stay": {
-    "slug": "hotel-budget-stay",
-    "name": "Hotel Budget Stay",
-    "category": "Travel Services",
-    "price": 99,
-    "pricePaise": 9900,
-    "officialFee": 0,
-    "serviceCharge": 99,
-    "displayPrice": "₹99",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "hotel-premium-stay": {
-    "slug": "hotel-premium-stay",
-    "name": "Hotel Premium Stay",
-    "category": "Travel Services",
-    "price": 149,
-    "pricePaise": 14900,
-    "officialFee": 0,
-    "serviceCharge": 149,
-    "displayPrice": "₹149",
     "pricingModel": "all_inclusive",
     "priceNote": "Service charges and assistance included. No hidden fee.",
     "duration": "1-3 Days",
@@ -3022,57 +2800,6 @@
       "Mobile number"
     ]
   },
-  "beach-package": {
-    "slug": "beach-package",
-    "name": "Beach Package",
-    "category": "Travel Services",
-    "price": 499,
-    "pricePaise": 49900,
-    "officialFee": 0,
-    "serviceCharge": 499,
-    "displayPrice": "₹499",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "hill-station-package": {
-    "slug": "hill-station-package",
-    "name": "Hill Station Package",
-    "category": "Travel Services",
-    "price": 399,
-    "pricePaise": 39900,
-    "officialFee": 0,
-    "serviceCharge": 399,
-    "displayPrice": "₹399",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "pilgrimage-package": {
-    "slug": "pilgrimage-package",
-    "name": "Pilgrimage Package",
-    "category": "Travel Services",
-    "price": 299,
-    "pricePaise": 29900,
-    "officialFee": 0,
-    "serviceCharge": 299,
-    "displayPrice": "₹299",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
   "trademark-filing": {
     "slug": "trademark-filing",
     "name": "Trademark Filing",
@@ -3116,57 +2843,6 @@
     "officialFee": 0,
     "serviceCharge": 799,
     "displayPrice": "₹799",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "train-general-ticket": {
-    "slug": "train-general-ticket",
-    "name": "Train General Ticket",
-    "category": "Travel Services",
-    "price": 99,
-    "pricePaise": 9900,
-    "officialFee": 0,
-    "serviceCharge": 99,
-    "displayPrice": "₹99",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "train-premium-tatkal": {
-    "slug": "train-premium-tatkal",
-    "name": "Train Premium Tatkal",
-    "category": "Travel Services",
-    "price": 199,
-    "pricePaise": 19900,
-    "officialFee": 0,
-    "serviceCharge": 199,
-    "displayPrice": "₹199",
-    "pricingModel": "all_inclusive",
-    "priceNote": "Service charges and assistance included. No hidden fee.",
-    "duration": "1-3 Days",
-    "requiredDocs": [
-      "Identity proof",
-      "Mobile number"
-    ]
-  },
-  "train-tatkal-ticket": {
-    "slug": "train-tatkal-ticket",
-    "name": "Train Tatkal Ticket",
-    "category": "Travel Services",
-    "price": 149,
-    "pricePaise": 14900,
-    "officialFee": 0,
-    "serviceCharge": 149,
-    "displayPrice": "₹149",
     "pricingModel": "all_inclusive",
     "priceNote": "Service charges and assistance included. No hidden fee.",
     "duration": "1-3 Days",

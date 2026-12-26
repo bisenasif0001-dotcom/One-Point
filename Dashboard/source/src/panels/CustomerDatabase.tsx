@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Badge, Icon } from '../Shared';
+import { PageHeader, KpiCard, SegmentedControl, EmptyState, ModalShell } from '../components/ui';
 import { useApp } from '../AppContext';
 import { adminTokenHeader, getCsrfToken } from '../security/adminSession';
 
@@ -152,92 +153,58 @@ export const CustomerDatabase: React.FC = () => {
 
   return (
     <div className="panel active" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 24px', overflowY: 'auto' }}>
-      
-      {/* Header bar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14,
-        background: '#ffffff', padding: '16px 20px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)'
-      }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+      <PageHeader
+        eyebrow="Citizen Registry & CRM 360"
+        title="Citizen Database & Profile 360"
+        subtitle={`Manage ${customers.length} registered citizens, inspect verification dossiers, and broadcast WhatsApp communications.`}
+        meta={exportMsg ? <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--emerald)', fontWeight: 600 }}>{exportMsg}</span> : undefined}
+        actions={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--blue)', background: 'var(--blue-dim)', padding: '2px 8px', borderRadius: 6 }}>
-              Citizen Registry & CRM 360
-            </span>
-            {exportMsg && (
-              <span style={{ fontSize: 11, color: 'var(--emerald)', fontWeight: 600 }}>{exportMsg}</span>
-            )}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={exportCSV}>
+              <Icon name="download" size={14} /> Export CSV
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              style={selected.size > 0 ? { background: 'var(--emerald)', borderColor: 'var(--emerald)' } : undefined}
+              disabled={selected.size === 0}
+              onClick={() => { setWaModal(true); setWaResult(''); }}
+            >
+              <Icon name="message-circle" size={14} /> WhatsApp Selected ({selected.size})
+            </button>
           </div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', letterSpacing: '-0.02em', margin: 0 }}>
-            Citizen Database & Profile 360
-          </h1>
-          <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0 }}>
-            Manage {customers.length} registered citizens, inspect verification dossiers, and broadcast WhatsApp communications.
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={exportCSV}
-            style={{ borderRadius: 10, fontWeight: 600 }}
-          >
-            <Icon name="download" size={14} /> Export CSV
-          </button>
-
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            style={{
-              background: selected.size > 0 ? 'var(--emerald)' : 'var(--blue)',
-              borderColor: selected.size > 0 ? 'var(--emerald)' : 'var(--blue)',
-              borderRadius: 10,
-              fontWeight: 600
-            }}
-            disabled={selected.size === 0}
-            onClick={() => { setWaModal(true); setWaResult(''); }}
-          >
-            <Icon name="message-circle" size={14} /> WhatsApp Selected ({selected.size})
-          </button>
-        </div>
-      </div>
+        }
+      />
 
       {/* KPI Stats Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--blue)', textTransform: 'uppercase' }}>Total Citizens</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{customers.length}</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--emerald)', textTransform: 'uppercase' }}>KYC Verified</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--emerald)', marginTop: 2 }}>
-            {verifiedCount} <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-4)' }}>({customers.length ? Math.round((verifiedCount / customers.length) * 100) : 0}%)</span>
-          </div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--amber)', textTransform: 'uppercase' }}>Premium Tier</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{premiumCount}</div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--text-2)', textTransform: 'uppercase' }}>Lifetime Revenue</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--emerald)', marginTop: 2 }}>₹{totalRevenue.toLocaleString('en-IN')}</div>
-        </div>
+      <div className="kpi-grid">
+        <KpiCard label="Total Citizens" value={customers.length} icon="users" tone="brand" />
+        <KpiCard
+          label="KYC Verified"
+          value={verifiedCount}
+          meta={`${customers.length ? Math.round((verifiedCount / customers.length) * 100) : 0}% of registry`}
+          icon="shield-check"
+          tone="success"
+        />
+        <KpiCard label="Premium Tier" value={premiumCount} icon="star" tone="warning" />
+        <KpiCard label="Lifetime Revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} icon="wallet" tone="success" />
       </div>
 
       {/* Search & Segment Toolbar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12,
-        background: '#ffffff', padding: '12px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)'
-      }}>
-        {/* Search */}
+      <div
+        className="card"
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+          padding: '12px 16px',
+        }}
+      >
         <div style={{
           display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px',
-          background: 'var(--bg-3)', border: '1px solid var(--border-1)', borderRadius: 10, minWidth: 260, flex: 1
+          background: 'var(--bg-3)', border: '1px solid var(--border-1)', borderRadius: 10, minWidth: 240, flex: 1
         }}>
           <Icon name="search" size={14} style={{ color: 'var(--text-4)' }} />
           <input
@@ -245,42 +212,23 @@ export const CustomerDatabase: React.FC = () => {
             placeholder="Search citizen by name, phone, email, city..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={{ width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 12.5, color: 'var(--text-1)' }}
+            style={{ width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 'var(--fs-sm)', color: 'var(--text-1)' }}
           />
         </div>
 
-        {/* Segment Tabs */}
-        <div style={{ display: 'flex', gap: 4, background: 'var(--bg-3)', padding: 4, borderRadius: 10 }}>
-          {SEGMENTS.map(s => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setSegment(s.id)}
-              style={{
-                border: 'none',
-                background: segment === s.id ? 'var(--blue)' : 'transparent',
-                color: segment === s.id ? '#ffffff' : 'var(--text-2)',
-                fontWeight: segment === s.id ? 700 : 500,
-                fontSize: 12,
-                padding: '5px 12px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                transition: 'all 0.15s'
-              }}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          options={SEGMENTS}
+          value={segment}
+          onChange={setSegment}
+        />
 
-        {/* Sort */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 11.5, color: 'var(--text-3)', fontWeight: 600 }}>Sort:</span>
           <select
             value={sortBy}
             onChange={e => setSortBy(e.target.value as any)}
             className="form-input"
-            style={{ width: 140, fontSize: 12, padding: '5px 8px', borderRadius: 8 }}
+            style={{ width: 148, fontSize: 12, height: 34 }}
           >
             <option value="spent">By Revenue ↓</option>
             <option value="orders">By Orders ↓</option>
@@ -291,15 +239,12 @@ export const CustomerDatabase: React.FC = () => {
       </div>
 
       {/* Main Citizens Table */}
-      <div style={{
-        background: '#ffffff', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)', overflow: 'hidden'
-      }}>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13, minWidth: 980 }}>
+      <div className="card" style={{ overflow: 'hidden' }}>
+        <div className="table-wrap">
+          <table className="data-table" style={{ minWidth: 960 }}>
             <thead>
-              <tr style={{ background: 'var(--bg-3)', color: 'var(--text-3)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                <th style={{ width: 42, padding: '12px 14px', textAlign: 'center' }}>
+              <tr>
+                <th style={{ width: 42, textAlign: 'center' }}>
                   <input
                     type="checkbox"
                     checked={selected.size === filtered.length && filtered.length > 0}
@@ -307,15 +252,15 @@ export const CustomerDatabase: React.FC = () => {
                     style={{ cursor: 'pointer' }}
                   />
                 </th>
-                <th style={{ padding: '12px 14px' }}>Citizen</th>
-                <th style={{ padding: '12px 14px' }}>Phone</th>
-                <th style={{ padding: '12px 14px' }}>City / Address</th>
-                <th style={{ padding: '12px 14px' }}>Tier</th>
-                <th style={{ padding: '12px 14px' }}>Spent</th>
-                <th style={{ padding: '12px 14px' }}>Orders</th>
-                <th style={{ padding: '12px 14px' }}>Trust</th>
-                <th style={{ padding: '12px 14px' }}>Joined</th>
-                <th style={{ padding: '12px 18px', textAlign: 'right' }}>Actions</th>
+                <th>Citizen</th>
+                <th>Phone</th>
+                <th>City / Address</th>
+                <th>Tier</th>
+                <th>Spent</th>
+                <th>Orders</th>
+                <th>Trust</th>
+                <th>Joined</th>
+                <th style={{ textAlign: 'right' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -324,15 +269,9 @@ export const CustomerDatabase: React.FC = () => {
                 return (
                   <tr
                     key={c.id}
-                    style={{
-                      borderBottom: '1px solid var(--border-1)',
-                      background: isSelected ? 'rgba(18, 86, 150, 0.04)' : 'transparent',
-                      transition: 'background 0.15s'
-                    }}
-                    onMouseEnter={e => !isSelected && (e.currentTarget.style.background = 'rgba(18, 86, 150, 0.02)')}
-                    onMouseLeave={e => !isSelected && (e.currentTarget.style.background = 'transparent')}
+                    style={isSelected ? { background: 'var(--blue-dim)' } : undefined}
                   >
-                    <td style={{ textAlign: 'center', padding: '12px 14px' }}>
+                    <td style={{ textAlign: 'center' }}>
                       <input
                         type="checkbox"
                         checked={isSelected}
@@ -341,7 +280,7 @@ export const CustomerDatabase: React.FC = () => {
                       />
                     </td>
 
-                    <td style={{ padding: '12px 14px' }}>
+                    <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <div style={{
                           width: 34, height: 34, borderRadius: '50%', background: c.color || 'var(--blue)',
@@ -439,10 +378,12 @@ export const CustomerDatabase: React.FC = () => {
 
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={10} style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-3)' }}>
-                    <Icon name="users" size={32} style={{ opacity: 0.3, marginBottom: 8 }} />
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>No Citizens Found</div>
-                    <div style={{ fontSize: 12, marginTop: 4 }}>Try adjusting your search query or segment filters.</div>
+                  <td colSpan={10}>
+                    <EmptyState
+                      icon="users"
+                      title="No Citizens Found"
+                      description="Try adjusting your search query or segment filters."
+                    />
                   </td>
                 </tr>
               )}
@@ -465,83 +406,73 @@ export const CustomerDatabase: React.FC = () => {
 
       {/* WhatsApp Broadcast Modal */}
       {waModal && (
-        <div className="modal-overlay" onClick={() => setWaModal(false)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 540, borderRadius: 18, padding: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--emerald-dim)', color: 'var(--emerald)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="message-circle" size={20} />
-                </div>
-                <div>
-                  <h3 style={{ fontSize: 16, fontWeight: 800, margin: 0, color: 'var(--text-1)' }}>WhatsApp Broadcast Desk</h3>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Dispatching to {selectedCustomers.length} selected citizens</div>
-                </div>
-              </div>
-              <button className="icon-btn" onClick={() => setWaModal(false)}><Icon name="x" size={16} /></button>
-            </div>
-
-            {/* Quick Templates */}
-            <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-4)', textTransform: 'uppercase', marginBottom: 6 }}>Quick Templates</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                {[
-                  { label: '🚀 New Service Launch', msg: 'Namaste! One Point Digital Services mein naya service shuru hua hai. Aaj hi apply karein. Details: ' + window.location.origin + '/services.html' },
-                  { label: '🎉 Special Offer', msg: 'Iss mahine One Point Digital Services par special discount. PAN Card, GST, Passport par 20% off. Apply now!' },
-                  { label: '📄 Document Reminder', msg: 'Aapka application pending hai — kripya zaroori documents upload karein: ' + window.location.origin + '/customer-account-overview.html' },
-                  { label: '🤝 Application Follow-up', msg: 'Namaste! One Point se follow up — kya aapko kisi sarkari ya digital form mein help chahiye?' },
-                ].map(t => (
-                  <button
-                    key={t.label}
-                    type="button"
-                    className="btn btn-ghost btn-xs"
-                    style={{ textAlign: 'left', padding: '6px 10px', fontSize: 11, whiteSpace: 'normal', borderRadius: 8 }}
-                    onClick={() => setWaMessage(t.msg)}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Message Area */}
-            <div style={{ marginBottom: 14 }}>
-              <label style={{ fontSize: 11.5, fontWeight: 600, display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                <span>Message Text *</span>
-                <span style={{ color: 'var(--text-4)' }}>{waMessage.length} chars</span>
-              </label>
-              <textarea
-                className="form-input"
-                rows={4}
-                placeholder="Type your WhatsApp notification message here..."
-                value={waMessage}
-                onChange={e => setWaMessage(e.target.value)}
-                style={{ width: '100%', resize: 'vertical', borderRadius: 10, fontSize: 12.5 }}
-              />
-            </div>
-
-            {waResult && (
-              <div style={{
-                padding: '8px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600, marginBottom: 14,
-                background: waResult.startsWith('✓') ? 'var(--emerald-dim)' : 'var(--rose-dim)',
-                color: waResult.startsWith('✓') ? 'var(--emerald)' : 'var(--rose)',
-              }}>
-                {waResult}
-              </div>
-            )}
-
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <ModalShell
+          title="WhatsApp Broadcast Desk"
+          subtitle={`Dispatching to ${selectedCustomers.length} selected citizens`}
+          icon="message-circle"
+          width={540}
+          onClose={() => setWaModal(false)}
+          footer={
+            <>
               <button className="btn btn-ghost" onClick={() => setWaModal(false)}>Cancel</button>
               <button
                 className="btn btn-primary"
-                style={{ background: 'var(--emerald)', borderColor: 'var(--emerald)', fontWeight: 600 }}
+                style={{ background: 'var(--emerald)', borderColor: 'var(--emerald)' }}
                 disabled={!waMessage.trim() || waSending}
                 onClick={sendBroadcast}
               >
                 {waSending ? <><Icon name="loader-2" size={14} className="spin" /> Sending…</> : <><Icon name="send" size={14} /> Send Broadcast</>}
               </button>
+            </>
+          }
+        >
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-4)', textTransform: 'uppercase', marginBottom: 6 }}>Quick Templates</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+              {[
+                { label: 'New Service Launch', msg: 'Namaste! One Point Digital Services mein naya service shuru hua hai. Aaj hi apply karein. Details: ' + window.location.origin + '/services.html' },
+                { label: 'Special Offer', msg: 'Iss mahine One Point Digital Services par special discount. PAN Card, GST, Passport par 20% off. Apply now!' },
+                { label: 'Document Reminder', msg: 'Aapka application pending hai — kripya zaroori documents upload karein: ' + window.location.origin + '/customer-account-overview.html' },
+                { label: 'Application Follow-up', msg: 'Namaste! One Point se follow up — kya aapko kisi sarkari ya digital form mein help chahiye?' },
+              ].map(t => (
+                <button
+                  key={t.label}
+                  type="button"
+                  className="btn btn-ghost btn-xs"
+                  style={{ textAlign: 'left', padding: '6px 10px', fontSize: 11, whiteSpace: 'normal', borderRadius: 8 }}
+                  onClick={() => setWaMessage(t.msg)}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
           </div>
-        </div>
+
+          <div style={{ marginBottom: 14 }}>
+            <label style={{ fontSize: 11.5, fontWeight: 600, display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+              <span>Message Text *</span>
+              <span style={{ color: 'var(--text-4)' }}>{waMessage.length} chars</span>
+            </label>
+            <textarea
+              className="form-input"
+              rows={4}
+              placeholder="Type your WhatsApp notification message here..."
+              value={waMessage}
+              onChange={e => setWaMessage(e.target.value)}
+              style={{ width: '100%', resize: 'vertical', fontSize: 12.5 }}
+            />
+          </div>
+
+          {waResult && (
+            <div style={{
+              padding: '8px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
+              background: waResult.startsWith('✓') ? 'var(--emerald-dim)' : 'var(--rose-dim)',
+              color: waResult.startsWith('✓') ? 'var(--emerald)' : 'var(--rose)',
+            }}>
+              {waResult}
+            </div>
+          )}
+        </ModalShell>
       )}
 
       {/* Citizen 360 Profile Dossier Modal */}

@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { PanelHeader, Card, Badge, Icon} from '../Shared';
-import { useApp} from '../AppContext';
-import { OrderPipelinePanel} from './OrderPipeline';
-import { AddCustomerModal} from '../Modals';
-import { getCsrfToken} from '../security/adminSession';
+import React, { useState, useEffect } from 'react';
+import { PanelHeader, Card, Badge, Icon } from '../Shared';
+import { useApp } from '../AppContext';
+import { OrderPipelinePanel } from './OrderPipeline';
+import { AddCustomerModal } from '../Modals';
+import { getCsrfToken } from '../security/adminSession';
+import { PageHeader, KpiCard, SegmentedControl, EmptyState, StatusBadge } from '../components/ui';
 
 const BOT_STATUS_MAP: Record<string, { icon: string; color: string; label: string }> = {
   passed:        { icon: 'check-circle', color: 'var(--emerald)', label: 'Ready' },
@@ -54,29 +55,16 @@ const BotStatusBadge = ({ orderId }: { orderId: string }) => {
   );
 };
 
-const AssignedBadge = ({ orderId, onAssignClick }: { orderId: string; onAssignClick: () => void }) => {
-  const [assignee, setAssignee] = useState<string | null>(null);
-  const TOKEN = localStorage.getItem('opds_admin_token') || '';
-
-  useEffect(() => {
-    fetch(`/api/admin/assignments?status=assigned`, { headers: { 'X-Admin-Token': TOKEN } })
-      .then(r => r.json())
-      .then(d => {
-        const match = (d.assignments || []).find((a: any) => a.order_id === orderId || a.order_id === String(orderId));
-        if (match) setAssignee(match.staff_name);
-      })
-      .catch(() => {});
-  }, [orderId]);
-
+const AssignedBadge = ({ assignee, onAssignClick }: { assignee?: string | null; onAssignClick: () => void }) => {
   if (!assignee) {
     return (
-      <button className="btn btn-ghost btn-xs" style={{ color: 'var(--amber)', padding: '2px 6px' }} onClick={onAssignClick}>
+      <button type="button" className="btn btn-ghost btn-xs" style={{ color: 'var(--accent-gold)', padding: '3px 7px' }} onClick={onAssignClick}>
         <Icon name="user-plus" size={12} /> Assign
       </button>
     );
   }
   return (
-    <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--blue)', fontWeight: 'var(--fw-semibold)', display: 'flex', alignItems: 'center', gap: 4 }}>
+    <span style={{ fontSize: 12, color: 'var(--accent-primary)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
       <Icon name="user-check" size={12} /> {assignee}
     </span>
   );
@@ -773,7 +761,24 @@ export const OrdersCrmPanels = ({ activePanel }: any) => {
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [ordersSearch, setOrdersSearch] = useState('');
   const [ordersStatusTab, setOrdersStatusTab] = useState('all');
+  const [assignmentsMap, setAssignmentsMap] = useState<Record<string, string>>({});
   const isCustomer = role === 'customer';
+
+  useEffect(() => {
+    if (isCustomer || activePanel !== 'orders') return;
+    const token = localStorage.getItem('opds_admin_token') || '';
+    if (!token) return;
+    fetch('/api/admin/assignments?status=assigned', { headers: { 'X-Admin-Token': token } })
+      .then(r => r.json())
+      .then(d => {
+        const map: Record<string, string> = {};
+        (d.assignments || []).forEach((a: any) => {
+          if (a.order_id && a.staff_name) map[String(a.order_id)] = a.staff_name;
+        });
+        setAssignmentsMap(map);
+      })
+      .catch(() => {});
+  }, [isCustomer, activePanel]);
 
   // Detect auth failures for customer portal
   const customerAuthFailed = isCustomer && backendSync.status === 'offline' && (
@@ -1062,137 +1067,70 @@ export const OrdersCrmPanels = ({ activePanel }: any) => {
         const completedCount = ALL_ORDERS.filter((o: any) => String(o.status).toLowerCase().includes('complete')).length;
 
         return (
-          <div className="panel active" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '16px 20px 100px 20px', overflowY: 'auto', boxSizing: 'border-box', minHeight: '100%', width: '100%' }}>
-            
-            {/* Header bar */}
-            <div style={{
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14,
-              background: '#ffffff', padding: '16px 20px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)', flexShrink: 0
-            }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--blue)', background: 'var(--blue-dim)', padding: '2px 8px', borderRadius: 6 }}>
-                    Live Applications Registry
-                  </span>
-                  <span style={{ fontSize: 11.5, color: 'var(--emerald)', fontWeight: 600 }}>● Live Gateway Sync</span>
-                </div>
-                <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', letterSpacing: '-0.02em', margin: 0 }}>
-                  Citizen Applications & Orders
-                </h1>
-                <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0 }}>
-                  Master register to track status transitions, document inspections, operator assignments, and invoices.
-                </p>
-              </div>
-
-              {/* Search bar */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{
-                  display: 'flex', alignItems: 'center', gap: 8, padding: '7px 12px',
-                  background: 'var(--bg-3)', border: '1px solid var(--border-1)', borderRadius: 10, width: 280
-                }}>
-                  <Icon name="search" size={14} style={{ color: 'var(--text-4)' }} />
+          <div className="panel active" style={{ padding: '20px 24px 36px', overflowY: 'auto', gap: 18 }}>
+            <PageHeader
+              eyebrow="Applications Registry"
+              meta={<Badge type="success" dot>Live Gateway Sync</Badge>}
+              title="Citizen Applications & Orders"
+              subtitle="Track lifecycle transitions, document inspections, operator assignments, and billing invoices."
+              actions={
+                <div style={{ position: 'relative', width: 280 }}>
+                  <Icon name="search" size={14} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                   <input
                     type="text"
-                    placeholder="Search order, citizen, phone..."
+                    className="form-input"
+                    placeholder="Search order ID, citizen, phone..."
                     value={ordersSearch}
                     onChange={e => setOrdersSearch(e.target.value)}
-                    style={{ width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 12.5, color: 'var(--text-1)' }}
+                    style={{ paddingLeft: 34, paddingRight: ordersSearch ? 30 : 12, height: 36 }}
                   />
                   {ordersSearch && (
                     <button
                       type="button"
                       onClick={() => setOrdersSearch('')}
-                      style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-4)', padding: 0 }}
+                      aria-label="Clear search"
+                      style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', border: 'none', background: 'transparent', color: 'var(--text-muted)', display: 'flex' }}
                     >
                       <Icon name="x" size={13} />
                     </button>
                   )}
                 </div>
-              </div>
+              }
+            />
+
+            <div className="kpi-grid">
+              <KpiCard label="Total Applications" value={ALL_ORDERS.length} icon="list-ordered" tone="brand" />
+              <KpiCard label="Pending Review" value={pendingReviewCount} icon="clock-3" tone="warning" />
+              <KpiCard label="In Processing" value={processingCount} icon="loader" tone="info" />
+              <KpiCard label="Collected Revenue" value={`Rs. ${totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`} icon="indian-rupee" tone="success" />
             </div>
 
-            {/* Quick KPI Strip */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, flexShrink: 0 }}>
-              <div style={{ background: '#ffffff', padding: '12px 16px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--blue)', textTransform: 'uppercase' }}>Total Applications</div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{ALL_ORDERS.length}</div>
-              </div>
-              <div style={{ background: '#ffffff', padding: '12px 16px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--amber)', textTransform: 'uppercase' }}>Pending Review</div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{pendingReviewCount}</div>
-              </div>
-              <div style={{ background: '#ffffff', padding: '12px 16px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--violet)', textTransform: 'uppercase' }}>In Processing</div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{processingCount}</div>
-              </div>
-              <div style={{ background: '#ffffff', padding: '12px 16px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--emerald)', textTransform: 'uppercase' }}>Collected Revenue</div>
-                <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--emerald)', marginTop: 2 }}>Rs. {totalRevenue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-              </div>
-            </div>
-
-            {/* Filter Tabs */}
-            <div style={{ display: 'flex', gap: 6, background: '#ffffff', padding: '5px 8px', borderRadius: 12, border: '1px solid rgba(8, 47, 97, 0.08)', width: 'fit-content', flexWrap: 'wrap', flexShrink: 0 }}>
-              {[
+            <SegmentedControl
+              value={ordersStatusTab}
+              onChange={setOrdersStatusTab}
+              options={[
                 { id: 'all', label: 'All Applications', count: ALL_ORDERS.length },
                 { id: 'pending', label: 'Pending Review', count: pendingReviewCount },
                 { id: 'verified', label: 'Verified', count: ALL_ORDERS.filter((o: any) => String(o.status).toLowerCase().includes('verified')).length },
                 { id: 'processing', label: 'In Processing', count: processingCount },
                 { id: 'completed', label: 'Completed', count: completedCount },
                 { id: 'paid', label: 'Paid Only', count: ALL_ORDERS.filter((o: any) => String(o.payStatus).toLowerCase() === 'paid').length },
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setOrdersStatusTab(tab.id)}
-                  style={{
-                    border: 'none',
-                    background: ordersStatusTab === tab.id ? 'var(--blue)' : 'transparent',
-                    color: ordersStatusTab === tab.id ? '#ffffff' : 'var(--text-2)',
-                    fontWeight: ordersStatusTab === tab.id ? 700 : 500,
-                    fontSize: 11.5,
-                    padding: '5px 12px',
-                    borderRadius: 8,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    transition: 'all 0.15s'
-                  }}
-                >
-                  {tab.label}
-                  <span style={{
-                    fontSize: 10,
-                    padding: '1px 5px',
-                    borderRadius: 10,
-                    background: ordersStatusTab === tab.id ? 'rgba(255,255,255,0.25)' : 'var(--bg-3)',
-                    color: ordersStatusTab === tab.id ? '#ffffff' : 'var(--text-3)',
-                    fontWeight: 600
-                  }}>
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
-            </div>
+              ]}
+            />
 
-            {/* Table Card */}
-            <div style={{
-              background: '#ffffff', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-              boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)', overflow: 'hidden', flexShrink: 0
-            }}>
-              <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 12.5 }}>
+            <div className="card">
+              <div className="card-body-flush">
+                <table className="data-table" style={{ fontSize: 12.5 }}>
                   <thead>
-                    <tr style={{ background: 'var(--bg-3)', color: 'var(--text-3)', fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1.5px solid var(--border-1)' }}>
-                      <th style={{ padding: '12px 14px' }}>Citizen</th>
-                      <th style={{ padding: '12px 10px' }}>Order & Date</th>
-                      <th style={{ padding: '12px 10px' }}>Service</th>
-                      <th style={{ padding: '12px 10px' }}>Amount & Pay</th>
-                      <th style={{ padding: '12px 10px' }}>Status</th>
-                      <th style={{ padding: '12px 10px' }}>Assigned</th>
-                      <th style={{ padding: '12px 10px' }}>Invoice</th>
-                      <th style={{ padding: '12px 14px', textAlign: 'right' }}>Quick Actions</th>
+                    <tr>
+                      <th style={{ padding: '10px 9px' }}>Citizen</th>
+                      <th style={{ padding: '10px 9px' }}>Order &amp; Date</th>
+                      <th style={{ padding: '10px 9px' }}>Service</th>
+                      <th style={{ padding: '10px 9px' }}>Payment</th>
+                      <th style={{ padding: '10px 9px' }}>Status</th>
+                      <th style={{ padding: '10px 9px' }}>Assigned</th>
+                      <th style={{ padding: '10px 9px' }}>Invoice</th>
+                      <th style={{ padding: '10px 9px', textAlign: 'right' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1204,151 +1142,108 @@ export const OrdersCrmPanels = ({ activePanel }: any) => {
                       const isVerified = st.includes('verified');
 
                       return (
-                        <tr
-                          key={o.id || i}
-                          style={{ borderBottom: '1px solid var(--border-1)', transition: 'background 0.15s' }}
-                          onMouseEnter={e => (e.currentTarget.style.background = 'rgba(18, 86, 150, 0.025)')}
-                          onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                        >
-                          {/* Citizen Column */}
-                          <td style={{ padding: '12px 14px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                              <div style={{
-                                width: 32, height: 32, borderRadius: '50%', background: o.customer?.color || 'var(--blue)',
-                                color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                fontWeight: 700, fontSize: 11, flexShrink: 0, boxShadow: '0 1px 3px rgba(0,0,0,0.1)'
-                              }}>
-                                {o.customer?.initials || (o.customer?.name ? o.customer.name.substring(0, 2).toUpperCase() : 'AB')}
+                        <tr key={o.id || i}>
+                          <td style={{ padding: '10px 9px', maxWidth: 170 }}>
+                            <div className="cust-cell" style={{ gap: 8 }}>
+                              <div className="cust-avatar" style={{ background: o.customer?.color || 'var(--accent-primary)', width: 28, height: 28, fontSize: 10 }}>
+                                {o.customer?.initials || (o.customer?.name ? o.customer.name.substring(0, 2).toUpperCase() : 'OP')}
                               </div>
-                              <div>
-                                <div style={{ fontWeight: 700, color: 'var(--text-1)', fontSize: 13 }}>{o.customer?.name || 'asif bisen'}</div>
-                                <div style={{ fontSize: 11, color: 'var(--text-3)', display: 'flex', alignItems: 'center', gap: 5, marginTop: 1 }}>
-                                  <span>{o.customer?.phone || '9473946181'}</span>
-                                  <a
-                                    href={`https://wa.me/${(o.customer?.phone || '9473946181').replace(/\D/g, '')}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    title="Open WhatsApp Chat"
-                                    style={{ color: '#25D366', display: 'inline-flex', alignItems: 'center' }}
-                                  >
-                                    <Icon name="message-circle" size={12} />
-                                  </a>
+                              <div style={{ minWidth: 0 }}>
+                                <div className="cust-name" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.customer?.name || 'Citizen'}</div>
+                                <div className="cust-id" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                                  <span>{o.customer?.phone || 'N/A'}</span>
+                                  {o.customer?.phone && (
+                                    <a
+                                      href={`https://wa.me/${String(o.customer.phone).replace(/\D/g, '')}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                      title="Open WhatsApp Chat"
+                                      style={{ color: 'var(--status-success)', display: 'inline-flex' }}
+                                    >
+                                      <Icon name="message-circle" size={12} />
+                                    </a>
+                                  )}
                                 </div>
                               </div>
                             </div>
                           </td>
 
-                          {/* Order ID & Date */}
-                          <td style={{ padding: '12px 10px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              <button
-                                type="button"
-                                className="btn btn-ghost btn-xs"
-                                style={{ color: 'var(--blue)', padding: '2px 6px', fontWeight: 700, borderRadius: 6, background: 'var(--blue-dim)', width: 'fit-content', fontSize: 11.5 }}
-                                onClick={() => setSelectedOrder(o)}
-                              >
-                                {o.id}
-                              </button>
-                              <span style={{ fontSize: 10.5, color: 'var(--text-4)' }}>{o.date || '2026-08-24'}</span>
+                          <td style={{ padding: '10px 9px' }}>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-xs mono"
+                              style={{ color: 'var(--accent-primary)', background: 'var(--accent-primary-soft)', borderColor: 'var(--accent-primary-border)' }}
+                              onClick={() => setSelectedOrder(o)}
+                            >
+                              {o.id}
+                            </button>
+                            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>{o.date || 'Today'}</div>
+                          </td>
+
+                          <td style={{ padding: '10px 9px', maxWidth: 155 }}>
+                            <div style={{ fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={o.service}>{o.service}</div>
+                            <div style={{ fontSize: 11.5, color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{o.category || 'CSC Service'}</div>
+                          </td>
+
+                          <td style={{ padding: '10px 9px' }}>
+                            <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>{money(o.amount)}</div>
+                            <div style={{ marginTop: 3 }}>
+                              <StatusBadge status={isPaid ? 'Paid' : (o.payStatus || 'Pending')} dot={false} />
                             </div>
                           </td>
 
-                          {/* Service Requested */}
-                          <td style={{ padding: '12px 10px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                              <span style={{ fontWeight: 700, color: 'var(--text-1)', fontSize: 12.5 }}>{o.service}</span>
-                              <span style={{ fontSize: 10.5, color: 'var(--text-4)' }}>CSC Service</span>
-                            </div>
+                          <td style={{ padding: '10px 9px' }}>
+                            <StatusBadge status={o.status || 'Created'} />
                           </td>
 
-                          {/* Amount & Payment Combined */}
-                          <td style={{ padding: '12px 10px' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                              <span style={{ fontWeight: 800, color: 'var(--text-1)', fontSize: 13 }}>{money(o.amount)}</span>
-                              <Badge type={isPaid ? 'success' : 'warning'}>
-                                {isPaid ? 'PAID ✓' : 'PENDING ⏳'}
-                              </Badge>
-                            </div>
+                          <td style={{ padding: '10px 9px' }}>
+                            <AssignedBadge assignee={assignmentsMap[String(o.id)]} onAssignClick={() => setActivePanel('assignments')} />
                           </td>
 
-                          {/* Lifecycle Status */}
-                          <td style={{ padding: '12px 10px' }}>
-                            <Badge type={statusBadgeType(o.status)} dot>
-                              {o.status || 'Created'}
-                            </Badge>
-                          </td>
-
-                          {/* Assigned Staff */}
-                          <td style={{ padding: '12px 10px' }}>
-                            <AssignedBadge orderId={o.id} onAssignClick={() => setActivePanel('assignments')} />
-                          </td>
-
-                          {/* Invoice Receipt */}
-                          <td style={{ padding: '12px 10px' }}>
+                          <td style={{ padding: '10px 9px' }}>
                             {o.invoiceNo && o.invoiceNo !== 'N/A' ? (
                               <button
                                 type="button"
-                                className="btn btn-ghost btn-xs"
-                                style={{ color: 'var(--blue)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4, padding: '3px 6px' }}
+                                className="btn btn-ghost btn-xs mono"
+                                style={{ color: 'var(--accent-primary)' }}
                                 onClick={() => downloadInvoice(o.invoiceNo, o.id)}
                               >
-                                <Icon name="download" size={11} /> {o.invoiceNo}
+                                <Icon name="download" size={12} /> {o.invoiceNo}
                               </button>
                             ) : (
-                              <span style={{ fontSize: 11, color: 'var(--text-4)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
+                              <span style={{ fontSize: 11.5, color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                                 <Icon name="clock" size={11} /> Pending
                               </span>
                             )}
                           </td>
 
-                          {/* Quick Actions */}
-                          <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                            <div style={{ display: 'inline-flex', gap: 5, alignItems: 'center', justifyContent: 'flex-end' }}>
-                              <button
-                                type="button"
-                                className="btn btn-ghost btn-xs"
-                                style={{ fontWeight: 600, padding: '4px 8px', borderRadius: 6 }}
-                                onClick={() => setSelectedOrder(o)}
-                              >
-                                <Icon name="eye" size={12} /> Details
+                          <td style={{ padding: '10px 9px', textAlign: 'right' }}>
+                            <div style={{ display: 'inline-flex', gap: 4, alignItems: 'center', justifyContent: 'flex-end', whiteSpace: 'nowrap' }}>
+                              <button type="button" className="btn btn-secondary btn-xs" onClick={() => setSelectedOrder(o)} title="View Order Details">
+                                <Icon name="eye" size={12} /> View
                               </button>
 
                               {!isVerified && !isProcessing && !isCompleted && (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm"
-                                  style={{ background: 'rgba(201, 146, 26, 0.12)', color: '#c9921a', border: '1px solid rgba(201, 146, 26, 0.3)', fontWeight: 700, padding: '3px 8px', borderRadius: 6, fontSize: 11 }}
-                                  onClick={() => updateOrderStatus(o.id, 'Verified')}
-                                >
-                                  Verify ✓
+                                <button type="button" className="btn btn-amber btn-xs" onClick={() => updateOrderStatus(o.id, 'Verified')}>
+                                  <Icon name="check" size={12} /> Verify
                                 </button>
                               )}
 
                               {isVerified && (
-                                <button
-                                  type="button"
-                                  className="btn btn-sm"
-                                  style={{ background: 'var(--blue-dim)', color: 'var(--blue)', border: '1px solid rgba(18, 86, 150, 0.3)', fontWeight: 700, padding: '3px 8px', borderRadius: 6, fontSize: 11 }}
-                                  onClick={() => updateOrderStatus(o.id, 'Processing')}
-                                >
-                                  Process ⚙️
+                                <button type="button" className="btn btn-ghost btn-xs" style={{ color: 'var(--accent-primary)', borderColor: 'var(--accent-primary-border)' }} onClick={() => updateOrderStatus(o.id, 'Processing')}>
+                                  <Icon name="play" size={11} /> Process
                                 </button>
                               )}
 
                               {isProcessing && (
-                                <button
-                                  type="button"
-                                  className="btn btn-primary btn-sm"
-                                  style={{ background: '#16a34a', borderColor: '#16a34a', fontWeight: 700, padding: '3px 10px', borderRadius: 6, fontSize: 11 }}
-                                  onClick={() => updateOrderStatus(o.id, 'Completed')}
-                                >
-                                  Done ✅
+                                <button type="button" className="btn btn-success btn-xs" onClick={() => updateOrderStatus(o.id, 'Completed')}>
+                                  <Icon name="check-circle-2" size={12} /> Complete
                                 </button>
                               )}
 
                               {isCompleted && (
-                                <span style={{ fontSize: 11, color: '#16a34a', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 3, padding: '3px 6px', background: 'rgba(22, 163, 74, 0.08)', borderRadius: 6 }}>
-                                  <Icon name="check-circle" size={12} /> Done
+                                <span className="badge badge-success">
+                                  <Icon name="check-circle-2" size={11} /> Done
                                 </span>
                               )}
                             </div>
@@ -1359,10 +1254,12 @@ export const OrdersCrmPanels = ({ activePanel }: any) => {
 
                     {filtered.length === 0 && (
                       <tr>
-                        <td colSpan={8} style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--text-3)' }}>
-                          <Icon name="inbox" size={30} style={{ opacity: 0.3, marginBottom: 8 }} />
-                          <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-1)' }}>No Applications Found</div>
-                          <div style={{ fontSize: 11.5, marginTop: 3, color: 'var(--text-4)' }}>No records matching current search or status filter.</div>
+                        <td colSpan={8}>
+                          <EmptyState
+                            icon="inbox"
+                            title="No Applications Found"
+                            description="No records match your current search or status filter."
+                          />
                         </td>
                       </tr>
                     )}
@@ -1370,10 +1267,6 @@ export const OrdersCrmPanels = ({ activePanel }: any) => {
                 </table>
               </div>
             </div>
-
-            {/* Bottom spacer for clean scrolling */}
-            <div style={{ height: 80, flexShrink: 0 }} />
-
           </div>
         );
       })()}

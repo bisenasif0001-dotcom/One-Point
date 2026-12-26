@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Icon } from './Shared';
 import { useApp } from './AppContext';
+import { ModalShell } from './components/ui';
 
-// ─── Color Picker Options ─────────────────────────────────────────────────────
-const AVATAR_COLORS = ['#125696', '#C9921A', '#16a34a', '#f59e0b', '#dc2626', '#0284c7'];
+const AVATAR_COLORS = ['#125696', '#b88314', '#16a34a', '#d97706', '#dc2626', '#0284c7'];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Add Customer Modal
@@ -18,9 +18,9 @@ export const AddCustomerModal: React.FC<{ onClose: () => void }> = ({ onClose })
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = 'Name zaroori hai';
-    if (!form.phone.trim() || !/^\d{10}$/.test(form.phone)) e.phone = '10-digit mobile number daalein';
-    if (!form.city.trim()) e.city = 'City zaroori hai';
+    if (!form.name.trim()) e.name = 'Full name is required.';
+    if (!form.phone.trim() || !/^\d{10}$/.test(form.phone)) e.phone = 'Enter a valid 10-digit mobile number.';
+    if (!form.city.trim()) e.city = 'City is required.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -39,8 +39,8 @@ export const AddCustomerModal: React.FC<{ onClose: () => void }> = ({ onClose })
   };
 
   const Field = ({ label, field, type = 'text', placeholder }: any) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-      <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>{label}</label>
+    <div className="form-group">
+      <label className="form-label">{label}</label>
       <input
         type={type}
         className="form-input"
@@ -48,80 +48,80 @@ export const AddCustomerModal: React.FC<{ onClose: () => void }> = ({ onClose })
         value={(form as any)[field]}
         onChange={e => { setForm(prev => ({ ...prev, [field]: e.target.value })); setErrors(prev => ({ ...prev, [field]: '' })); }}
       />
-      {errors[field] && <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--rose)' }}>{errors[field]}</span>}
+      {errors[field] && <span style={{ fontSize: 11.5, color: 'var(--status-danger)' }}>{errors[field]}</span>}
     </div>
   );
 
   return (
-    <div className="modal-overlay" style={{ justifyContent: 'center', alignItems: 'center' }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{
-        background: 'var(--bg-1)', border: '1px solid var(--border-2)',
-        borderRadius: 'var(--radius-xl)', width: 480, overflow: 'hidden',
-        boxShadow: '0 24px 80px rgba(0,0,0,0.5)',
-        animation: 'fadeIn 0.2s var(--ease)',
-      }}>
-        {/* Header */}
-        <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-2)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: '50%', background: form.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-sm)', fontWeight: 'var(--fw-semibold)', color: '#fff' }}>
-              {form.name ? form.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : 'NA'}
-            </div>
-            <div>
-              <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)' }}>Add New Customer</div>
-              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>CRM mein naya customer add karein</div>
-            </div>
-          </div>
-          <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
-        </div>
-
-        {/* Form */}
-        <div style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <Field label="Full Name *" field="name" placeholder="e.g. Rahul Kumar" />
-          <Field label="Mobile Number *" field="phone" placeholder="10-digit number" />
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <Field label="Email" field="email" type="email" placeholder="email@domain.com" />
-            <Field label="City *" field="city" placeholder="e.g. Lucknow, UP" />
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>Customer Tier</label>
-              <select className="form-input" value={form.tier} onChange={e => setForm(prev => ({ ...prev, tier: e.target.value }))}>
-                <option>New</option>
-                <option>Standard</option>
-                <option>Premium</option>
-              </select>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>Avatar Color</label>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', paddingTop: 4 }}>
-                {AVATAR_COLORS.map(c => (
-                  <button
-                    key={c}
-                    onClick={() => setForm(prev => ({ ...prev, color: c }))}
-                    style={{
-                      width: 24, height: 24, borderRadius: '50%', background: c, border: 'none',
-                      outline: form.color === c ? `2px solid white` : 'none',
-                      outlineOffset: 2, cursor: 'pointer',
-                      transform: form.color === c ? 'scale(1.2)' : 'scale(1)',
-                      transition: 'transform 0.15s',
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div style={{ padding: '14px 22px', borderTop: '1px solid var(--border-1)', display: 'flex', justifyContent: 'flex-end', gap: 8, background: 'var(--bg-2)' }}>
-          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" onClick={handleSubmit}>
-            <Icon name="user-plus" size={14} /> Add Customer
+    <ModalShell
+      title="Add New Citizen"
+      subtitle="Create a citizen profile in CRM"
+      icon="user-plus"
+      width={480}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-primary" onClick={handleSubmit}>
+            <Icon name="user-plus" size={14} /> Add Citizen
           </button>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--border-subtle)' }}>
+          <div style={{
+            width: 38, height: 38, borderRadius: '50%', background: form.color,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 13, fontWeight: 700, color: '#fff', flexShrink: 0,
+          }}>
+            {form.name ? form.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2) : 'NA'}
+          </div>
+          <div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--text-primary)' }}>{form.name || 'New Citizen Profile'}</div>
+            <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{form.phone || '10-digit mobile'} · {form.tier} Tier</div>
+          </div>
+        </div>
+
+        <Field label="Full Name *" field="name" placeholder="e.g. Rahul Kumar" />
+        <Field label="Mobile Number *" field="phone" placeholder="10-digit mobile number" />
+        <div className="form-grid">
+          <Field label="Email" field="email" type="email" placeholder="email@domain.com" />
+          <Field label="City *" field="city" placeholder="e.g. Lucknow, UP" />
+        </div>
+
+        <div className="form-grid">
+          <div className="form-group">
+            <label className="form-label">Customer Tier</label>
+            <select className="form-input" value={form.tier} onChange={e => setForm(prev => ({ ...prev, tier: e.target.value }))}>
+              <option>New</option>
+              <option>Standard</option>
+              <option>Premium</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Avatar Color</label>
+            <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', paddingTop: 6 }}>
+              {AVATAR_COLORS.map(c => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setForm(prev => ({ ...prev, color: c }))}
+                  aria-label={`Select color ${c}`}
+                  style={{
+                    width: 24, height: 24, borderRadius: '50%', background: c, border: 'none',
+                    outline: form.color === c ? '2px solid var(--accent-primary)' : 'none',
+                    outlineOffset: 2,
+                    transform: form.color === c ? 'scale(1.15)' : 'scale(1)',
+                    transition: 'transform 0.15s',
+                  }}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 };
 
@@ -129,7 +129,7 @@ export const AddCustomerModal: React.FC<{ onClose: () => void }> = ({ onClose })
 // Add Task Modal
 // ─────────────────────────────────────────────────────────────────────────────
 export const AddTaskModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const { addTask, customers } = useApp();
+  const { addTask } = useApp();
   const [form, setForm] = useState({
     title: '', sub: '', priority: 'Medium', owner: 'AS', dueDate: '', type: 'warning',
   });
@@ -141,7 +141,7 @@ export const AddTaskModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!form.title.trim()) e.title = 'Task title zaroori hai';
+    if (!form.title.trim()) e.title = 'Task title is required.';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -160,92 +160,76 @@ export const AddTaskModal: React.FC<{ onClose: () => void }> = ({ onClose }) => 
   };
 
   return (
-    <div className="modal-overlay" style={{ justifyContent: 'center', alignItems: 'center' }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{
-        background: 'var(--bg-1)', border: '1px solid var(--border-2)',
-        borderRadius: 'var(--radius-xl)', width: 460, overflow: 'hidden',
-        boxShadow: '0 24px 80px rgba(0,0,0,0.5)',
-        animation: 'fadeIn 0.2s var(--ease)',
-      }}>
-        {/* Header */}
-        <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-2)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--blue-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="check-square" size={18} style={{ color: 'var(--blue)' }} />
-            </div>
-            <div>
-              <div style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-sm)' }}>New Task</div>
-              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-3)' }}>Task board mein add karein</div>
-            </div>
-          </div>
-          <button className="icon-btn" onClick={onClose}><Icon name="x" size={16} /></button>
-        </div>
-
-        {/* Form */}
-        <div style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>Task Title *</label>
-            <input
-              className="form-input"
-              placeholder="e.g. Verify Aadhaar docs for customer"
-              value={form.title}
-              onChange={e => { setForm(prev => ({ ...prev, title: e.target.value })); setErrors({}); }}
-              autoFocus
-            />
-            {errors.title && <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--rose)' }}>{errors.title}</span>}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>Description / Sub-task</label>
-            <textarea
-              className="form-input"
-              rows={2}
-              placeholder="Short description ya linked order ID..."
-              value={form.sub}
-              onChange={e => setForm(prev => ({ ...prev, sub: e.target.value }))}
-              style={{ resize: 'vertical' }}
-            />
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>Priority</label>
-              <select className="form-input" value={form.priority} onChange={e => setForm(prev => ({ ...prev, priority: e.target.value }))}>
-                <option>High</option>
-                <option>Medium</option>
-                <option>Standard</option>
-              </select>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>Assignee</label>
-              <select className="form-input" value={form.owner} onChange={e => setForm(prev => ({ ...prev, owner: e.target.value }))}>
-                <option value="AS">Asif Bisen (AS)</option>
-                <option value="OP">Operator-2 (OP)</option>
-                <option value="AI">Kabir AI (EMP-AI-108)</option>
-              </select>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-            <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-semibold)', color: 'var(--text-2)' }}>Due Date</label>
-            <input
-              type="date"
-              className="form-input"
-              value={form.dueDate}
-              min={new Date().toISOString().split('T')[0]}
-              onChange={e => setForm(prev => ({ ...prev, dueDate: e.target.value }))}
-            />
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div style={{ padding: '14px 22px', borderTop: '1px solid var(--border-1)', display: 'flex', justifyContent: 'flex-end', gap: 8, background: 'var(--bg-2)' }}>
-          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" onClick={handleSubmit}>
+    <ModalShell
+      title="Create Task"
+      subtitle="Add a follow-up item to the operations board"
+      icon="check-square"
+      width={460}
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-primary" onClick={handleSubmit}>
             <Icon name="plus" size={14} /> Create Task
           </button>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="form-group">
+          <label className="form-label">Task Title *</label>
+          <input
+            className="form-input"
+            placeholder="e.g. Verify Aadhaar docs for applicant"
+            value={form.title}
+            onChange={e => { setForm(prev => ({ ...prev, title: e.target.value })); setErrors({}); }}
+            autoFocus
+          />
+          {errors.title && <span style={{ fontSize: 11.5, color: 'var(--status-danger)' }}>{errors.title}</span>}
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Description / Linked Order</label>
+          <textarea
+            className="form-input"
+            rows={2}
+            placeholder="Short description or linked OPDS order ID..."
+            value={form.sub}
+            onChange={e => setForm(prev => ({ ...prev, sub: e.target.value }))}
+            style={{ resize: 'vertical' }}
+          />
+        </div>
+
+        <div className="form-grid">
+          <div className="form-group">
+            <label className="form-label">Priority</label>
+            <select className="form-input" value={form.priority} onChange={e => setForm(prev => ({ ...prev, priority: e.target.value }))}>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Standard</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label className="form-label">Assignee</label>
+            <select className="form-input" value={form.owner} onChange={e => setForm(prev => ({ ...prev, owner: e.target.value }))}>
+              <option value="AS">Asif Bisen (AS)</option>
+              <option value="OP">Operator-2 (OP)</option>
+              <option value="AI">Kabir AI (EMP-AI-108)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Due Date</label>
+          <input
+            type="date"
+            className="form-input"
+            value={form.dueDate}
+            min={new Date().toISOString().split('T')[0]}
+            onChange={e => setForm(prev => ({ ...prev, dueDate: e.target.value }))}
+          />
         </div>
       </div>
-    </div>
+    </ModalShell>
   );
 };

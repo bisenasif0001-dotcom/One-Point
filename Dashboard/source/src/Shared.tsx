@@ -1,7 +1,7 @@
 import * as Icons from 'lucide-react';
 
 export const Icon = ({ name, size = 16, color, style, className, ...rest }: any) => {
-  const pascalName = name.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
+  const pascalName = String(name || 'circle').split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join('');
   const Comp = (Icons as any)[pascalName];
   const iconStyle = { ...style, color: color || style?.color, width: size, height: size };
   if (!Comp) return <span className={className} style={{ ...iconStyle, display: 'inline-block' }} {...rest} />;
@@ -11,8 +11,8 @@ export const Icon = ({ name, size = 16, color, style, className, ...rest }: any)
 export const PanelHeader = ({ title, sub, actions, className = '', style }: any) => (
   <div className={`page-header ${className}`.trim()} style={style}>
     <div>
-      <div className="page-title">{title}</div>
-      <div className="page-sub">{sub}</div>
+      <h1 className="page-title">{title}</h1>
+      {sub && <div className="page-sub">{sub}</div>}
     </div>
     {actions && <div className="header-actions">{actions}</div>}
   </div>

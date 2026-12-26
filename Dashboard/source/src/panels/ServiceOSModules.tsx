@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PanelHeader, Card, Icon, Badge } from '../Shared';
 import { useApp } from '../AppContext';
+import { PageHeader, KpiCard, SegmentedControl, EmptyState, StatusBadge } from '../components/ui';
 
 const money = (amount: any) => `Rs. ${Number(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -393,7 +394,7 @@ export const SupportTicketsPanel = () => {
 const VQ_TOKEN = () => localStorage.getItem('opds_admin_token') || '';
 
 export const VerificationQueuePanel = () => {
-  const { role, customers, addNotification } = useApp();
+  const { role, customers, addNotification, addActivity } = useApp();
   const isCustomer = role === 'customer';
   const customer = customers[0];
 
@@ -625,66 +626,33 @@ export const VerificationQueuePanel = () => {
   const removalCount = deletionRequests.filter(r => ['requested', 'under_review'].includes(r.status)).length;
 
   return (
-    <div className="panel active" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 24px 100px 24px', overflowY: 'auto', boxSizing: 'border-box', minHeight: '100%', width: '100%' }}>
-      {/* Header bar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14,
-        background: '#ffffff', padding: '16px 20px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)', flexShrink: 0
-      }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--amber)', background: 'var(--amber-dim)', padding: '2px 8px', borderRadius: 6 }}>
-              Document Vault & Verification
-            </span>
-            {scanMsg && (
-              <span style={{ fontSize: 11, color: 'var(--emerald)', fontWeight: 600 }}>
-                {scanMsg}
-              </span>
-            )}
-          </div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', letterSpacing: '-0.02em', margin: 0 }}>
-            Citizen Document Verification Desk
-          </h1>
-          <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0 }}>
-            Review KYC documents, verify certificates, check fraud flags, and manage removal requests.
-          </p>
-        </div>
+    <div className="panel active" style={{ padding: '20px 24px 36px', overflowY: 'auto', gap: 18 }}>
+      <PageHeader
+        eyebrow="Document Vault & Verification"
+        meta={scanMsg ? <Badge type="success" dot>{scanMsg}</Badge> : null}
+        title="Citizen Document Verification Desk"
+        subtitle="Review KYC documents, verify certificates, inspect fraud flags, and manage removal requests."
+        actions={
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={scanning}
+            onClick={loadDocuments}
+          >
+            <Icon name={scanning ? 'loader-2' : 'refresh-cw'} size={14} className={scanning ? 'spin' : ''} />
+            {scanning ? 'Refreshing...' : 'Refresh Queue'}
+          </button>
+        }
+      />
 
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
-          disabled={scanning}
-          onClick={loadDocuments}
-          style={{ borderRadius: 10, padding: '8px 16px', fontWeight: 600 }}
-        >
-          <Icon name={scanning ? 'loader-2' : 'refresh-cw'} size={14} className={scanning ? 'spin' : ''} />
-          {scanning ? 'Refreshing Queue…' : 'Refresh Queue'}
-        </button>
+      <div className="kpi-grid">
+        <KpiCard label="Pending Review" value={pendingCount} icon="clock-3" tone="warning" />
+        <KpiCard label="Human Verified" value={verifiedCount} icon="check-circle-2" tone="success" />
+        <KpiCard label="Rejected Documents" value={rejectedCount} icon="x-circle" tone="danger" />
+        <KpiCard label="Removal Requests" value={removalCount} icon="shield-alert" tone="brand" />
       </div>
 
-      {/* KPI Stats Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, flexShrink: 0 }}>
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--amber)', textTransform: 'uppercase' }}>Pending Review</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{pendingCount}</div>
-        </div>
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--emerald)', textTransform: 'uppercase' }}>Human Verified</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{verifiedCount}</div>
-        </div>
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--rose)', textTransform: 'uppercase' }}>Rejected Documents</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--rose)', marginTop: 2 }}>{rejectedCount}</div>
-        </div>
-        <div style={{ background: '#ffffff', padding: '14px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--blue)', textTransform: 'uppercase' }}>Removal Requests</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-1)', marginTop: 2 }}>{removalCount}</div>
-        </div>
-      </div>
-
-      {/* Main Documents Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: 14 }}>
         {queue.map((d, i) => {
           const isVerified = d.status === 'Verified';
           const isRejected = d.status === 'Rejected';
@@ -692,106 +660,79 @@ export const VerificationQueuePanel = () => {
           return (
             <div
               key={d.id || i}
+              className="card"
               style={{
-                background: '#ffffff',
-                borderRadius: 16,
-                padding: 18,
-                border: isRejected ? '1.5px solid rgba(220, 38, 38, 0.35)' : isVerified ? '1.5px solid rgba(22, 163, 74, 0.3)' : '1px solid rgba(8, 47, 97, 0.08)',
-                boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)',
+                padding: 16,
+                borderColor: isRejected ? 'var(--status-danger-border)' : isVerified ? 'var(--status-success-border)' : undefined,
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
-                transition: 'all 200ms ease'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-1)' }}>{d.cust}</div>
-                  <div style={{ fontSize: 11.5, color: 'var(--text-3)', marginTop: 2 }}>{d.docType}</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>{d.cust}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>{d.docType}</div>
                 </div>
-                <Badge type={isVerified ? 'success' : isRejected ? 'danger' : 'warning'}>
-                  {isVerified ? 'VERIFIED' : isRejected ? 'REJECTED' : 'PENDING'}
-                </Badge>
+                <StatusBadge status={isVerified ? 'Verified' : isRejected ? 'Rejected' : 'Pending'} />
               </div>
 
-              {/* Status Banner */}
               {isVerified && (
-                <div style={{ background: 'rgba(22, 163, 74, 0.08)', padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(22, 163, 74, 0.25)', fontSize: 11.5, color: '#16a34a', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
-                  <Icon name="check-circle" size={14} /> Passed Human Verification
+                <div className="badge badge-success" style={{ borderRadius: 8, padding: '6px 10px', justifyContent: 'flex-start' }}>
+                  <Icon name="check-circle-2" size={14} /> Passed Human Verification
                 </div>
               )}
               {isRejected && (
-                <div style={{ background: 'rgba(220, 38, 38, 0.08)', padding: '6px 10px', borderRadius: 8, border: '1px solid rgba(220, 38, 38, 0.25)', fontSize: 11.5, color: '#dc2626', display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
-                  <Icon name="alert-triangle" size={14} /> Rejected — Citizen re-upload alert active
+                <div className="badge badge-danger" style={{ borderRadius: 8, padding: '6px 10px', justifyContent: 'flex-start' }}>
+                  <Icon name="alert-triangle" size={14} /> Rejected — Re-upload alert active
                 </div>
               )}
 
-              {/* Click to preview box */}
               <div
                 className="hover-lift"
                 onClick={() => setSelectedDoc(d)}
                 style={{
-                  height: 100,
-                  background: isVerified ? 'rgba(22, 163, 74, 0.03)' : isRejected ? 'rgba(220, 38, 38, 0.03)' : 'var(--bg-3)',
+                  height: 96,
+                  background: isVerified ? 'var(--status-success-soft)' : isRejected ? 'var(--status-danger-soft)' : 'var(--surface-subtle)',
                   borderRadius: 10,
-                  border: isVerified ? '1px dashed rgba(22, 163, 74, 0.35)' : isRejected ? '1px dashed rgba(220, 38, 38, 0.35)' : '1px dashed var(--border-2)',
+                  border: `1.5px dashed ${isVerified ? 'var(--status-success-border)' : isRejected ? 'var(--status-danger-border)' : 'var(--border-default)'}`,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: 6,
-                  color: isVerified ? '#16a34a' : isRejected ? '#dc2626' : 'var(--text-3)',
-                  cursor: 'pointer'
+                  color: isVerified ? 'var(--status-success)' : isRejected ? 'var(--status-danger)' : 'var(--text-secondary)',
+                  cursor: 'pointer',
                 }}
               >
-                <Icon name={isVerified ? 'file-check-2' : isRejected ? 'file-x-2' : 'file-text'} size={24} style={{ color: isVerified ? '#16a34a' : isRejected ? '#dc2626' : 'var(--blue)' }} />
-                <span style={{ fontSize: 11.5, fontWeight: 600 }}>Click to Inspect Document</span>
+                <Icon name={isVerified ? 'file-check-2' : isRejected ? 'file-x-2' : 'file-text'} size={22} />
+                <span style={{ fontSize: 12, fontWeight: 600 }}>Click to Inspect Document</span>
               </div>
 
               {d.fraudFlags && d.fraudFlags.length > 0 && (
-                <div style={{ background: 'var(--rose-dim)', padding: '8px 10px', borderRadius: 8, border: '1px solid var(--rose-border)', fontSize: 11.5, color: 'var(--rose)' }}>
-                  <strong>⚠️ Flagged for review:</strong> {d.fraudFlags.join(', ')}
+                <div className="badge badge-danger" style={{ borderRadius: 8, padding: '7px 10px', whiteSpace: 'normal' }}>
+                  Flagged: {d.fraudFlags.join(', ')}
                 </div>
               )}
 
-              {/* Action Buttons */}
-              <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 8, borderTop: '1px solid var(--border-1)' }}>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  style={{ flex: 1, fontWeight: 600 }}
-                  onClick={() => setSelectedDoc(d)}
-                >
+              <div style={{ display: 'flex', gap: 8, marginTop: 'auto', paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+                <button type="button" className="btn btn-secondary btn-sm" style={{ flex: 1 }} onClick={() => setSelectedDoc(d)}>
                   <Icon name="eye" size={13} /> Inspect
                 </button>
-
                 <button
                   type="button"
-                  className="btn btn-sm"
-                  style={{
-                    flex: 1,
-                    fontWeight: 700,
-                    background: isVerified ? 'rgba(22, 163, 74, 0.15)' : '#c9921a',
-                    color: isVerified ? '#16a34a' : '#ffffff',
-                    border: isVerified ? '1px solid rgba(22, 163, 74, 0.3)' : 'none'
-                  }}
+                  className={`btn btn-sm ${isVerified ? 'btn-success' : 'btn-amber'}`}
+                  style={{ flex: 1 }}
                   onClick={() => handleAction(d.id, 'approve')}
                 >
-                  <Icon name="check" size={13} /> {isVerified ? 'Approved ✓' : 'Approve'}
+                  <Icon name="check" size={13} /> {isVerified ? 'Approved' : 'Approve'}
                 </button>
-
                 <button
                   type="button"
-                  className="btn btn-sm"
-                  style={{
-                    fontWeight: 600,
-                    background: isRejected ? 'rgba(220, 38, 38, 0.15)' : 'transparent',
-                    color: '#dc2626',
-                    border: '1px solid rgba(220, 38, 38, 0.3)'
-                  }}
+                  className="btn btn-danger btn-sm"
                   onClick={() => handleAction(d.id, 'reject')}
                 >
-                  <Icon name="x" size={13} /> {isRejected ? 'Rejected ✗' : 'Reject'}
+                  <Icon name="x" size={13} /> {isRejected ? 'Rejected' : 'Reject'}
                 </button>
               </div>
             </div>
@@ -799,63 +740,61 @@ export const VerificationQueuePanel = () => {
         })}
 
         {queue.length === 0 && (
-          <div style={{ gridColumn: '1 / -1', padding: '48px 20px', textAlign: 'center', background: '#ffffff', borderRadius: 16, border: '1px dashed var(--border-2)', color: 'var(--text-3)' }}>
-            <Icon name="check-circle-2" size={36} style={{ color: 'var(--emerald)', marginBottom: 10 }} />
-            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-1)' }}>Verification Queue is Empty</div>
-            <div style={{ fontSize: 12.5, marginTop: 4 }}>All citizen documents have been verified and processed.</div>
+          <div className="card" style={{ gridColumn: '1 / -1' }}>
+            <EmptyState
+              icon="check-circle-2"
+              title="Verification Queue is Empty"
+              description="All citizen documents have been verified and processed."
+            />
           </div>
         )}
       </div>
 
-      {/* Selected Doc Modal */}
       {selectedDoc && (
         <div className="modal-overlay" onClick={() => setSelectedDoc(null)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 750, maxWidth: '95vw', padding: 0, overflow: 'hidden', borderRadius: 18 }}>
-            <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-3)' }}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 740, maxWidth: '95vw', padding: 0, overflow: 'hidden' }}>
+            <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--surface-subtle)' }}>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-1)' }}>{selectedDoc.cust} — Document Inspection</div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-3)' }}>{selectedDoc.id} • {selectedDoc.docType}</div>
+                <div style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--text-primary)' }}>{selectedDoc.cust} — Document Inspection</div>
+                <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{selectedDoc.id} · {selectedDoc.docType}</div>
               </div>
-              <button className="icon-btn" onClick={() => setSelectedDoc(null)}><Icon name="x" size={18} /></button>
+              <button type="button" className="icon-btn" onClick={() => setSelectedDoc(null)}><Icon name="x" size={16} /></button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', minHeight: 380 }}>
-              {/* Preview */}
-              <div style={{ background: 'var(--bg-2)', padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid var(--border-1)' }}>
-                <div style={{ width: '90%', height: 260, border: '2px dashed var(--border-2)', borderRadius: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, background: '#ffffff' }}>
-                  <Icon name="file-image" size={42} style={{ color: 'var(--blue)' }} />
-                  <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-1)' }}>{selectedDoc.docType}</div>
-                  <span style={{ fontSize: 11, color: 'var(--text-4)' }}>Secure Vault Preview</span>
+            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', minHeight: 360 }}>
+              <div style={{ background: 'var(--surface-subtle)', padding: 20, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRight: '1px solid var(--border-subtle)' }}>
+                <div style={{ width: '92%', height: 250, border: '1.5px dashed var(--border-default)', borderRadius: 12, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10, background: 'var(--surface-card)' }}>
+                  <Icon name="file-image" size={40} style={{ color: 'var(--accent-primary)' }} />
+                  <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--text-primary)', textAlign: 'center', padding: '0 12px' }}>{selectedDoc.docType}</div>
+                  <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Secure Vault Preview</span>
                 </div>
               </div>
 
-              {/* Action and details */}
-              <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, background: '#ffffff' }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-1)' }}>Document Metadata</div>
-                
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 12 }}>
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', display: 'block', marginBottom: 2 }}>Citizen Name</label>
+              <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, background: 'var(--surface-card)' }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>Document Metadata</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="form-group">
+                    <label className="form-label">Citizen Name</label>
                     <input type="text" className="form-input" defaultValue={selectedDoc.extractedData?.name || selectedDoc.cust} />
                   </div>
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', display: 'block', marginBottom: 2 }}>Document ID / UUID</label>
-                    <input type="text" className="form-input" defaultValue={selectedDoc.extractedData?.idNo || selectedDoc.id} />
+                  <div className="form-group">
+                    <label className="form-label">Document ID / UUID</label>
+                    <input type="text" className="form-input mono" defaultValue={selectedDoc.extractedData?.idNo || selectedDoc.id} />
                   </div>
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-3)', display: 'block', marginBottom: 2 }}>Customer Phone</label>
+                  <div className="form-group">
+                    <label className="form-label">Customer Phone</label>
                     <input type="text" className="form-input" defaultValue={selectedDoc.phone} />
                   </div>
                 </div>
 
-                <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 14, borderTop: '1px solid var(--border-1)' }}>
-                  <button className="btn btn-primary" onClick={() => handleAction(selectedDoc.id, 'approve')}>
+                <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
+                  <button type="button" className="btn btn-primary" onClick={() => handleAction(selectedDoc.id, 'approve')}>
                     <Icon name="check" size={15} /> Approve Document
                   </button>
-                  <button className="btn btn-ghost" style={{ color: 'var(--amber)', borderColor: 'var(--amber-border)' }} onClick={() => handleAction(selectedDoc.id, 'request_reupload')}>
+                  <button type="button" className="btn btn-amber" onClick={() => handleAction(selectedDoc.id, 'request_reupload')}>
                     <Icon name="refresh-cw" size={15} /> Request Re-upload
                   </button>
-                  <button className="btn btn-danger" onClick={() => handleAction(selectedDoc.id, 'reject')}>
+                  <button type="button" className="btn btn-danger" onClick={() => handleAction(selectedDoc.id, 'reject')}>
                     <Icon name="slash" size={15} /> Reject Document
                   </button>
                 </div>
@@ -864,9 +803,6 @@ export const VerificationQueuePanel = () => {
           </div>
         </div>
       )}
-
-      {/* Bottom spacer for clean scrolling */}
-      <div style={{ height: 80, flexShrink: 0 }} />
     </div>
   );
 };
@@ -1070,200 +1006,124 @@ export const FinancePanel = () => {
   };
 
   return (
-    <div className="panel active" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 24px 100px 24px', overflowY: 'auto', boxSizing: 'border-box', minHeight: '100%', width: '100%' }}>
-      
-      {/* Header bar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14,
-        background: '#ffffff', padding: '16px 20px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)'
-      }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--blue)', background: 'var(--blue-dim)', padding: '2px 8px', borderRadius: 6 }}>
-              {isCustomer ? 'My Financial Desk' : 'Financial Ledger & Settlement'}
-            </span>
-          </div>
-          <h1 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-1)', letterSpacing: '-0.02em', margin: 0 }}>
-            {isCustomer ? 'My Wallet & Service Payments' : 'Payment Ledger & Collections'}
-          </h1>
-          <p style={{ fontSize: 12.5, color: 'var(--text-3)', margin: 0 }}>
-            {isCustomer
-              ? 'Real-time receipts and wallet balance for your citizen services.'
-              : `${visibleOrders.length} Transactions · ₹${totalPaid.toLocaleString('en-IN')} Total Realized · Gateway Analytics & PDF Receipts`}
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={exportCsv}
-            style={{ borderRadius: 10, fontWeight: 600 }}
-          >
+    <div className="panel active" style={{ padding: '20px 24px 36px', overflowY: 'auto', gap: 18 }}>
+      <PageHeader
+        eyebrow={isCustomer ? 'My Financial Desk' : 'Financial Ledger & Settlement'}
+        title={isCustomer ? 'My Wallet & Service Payments' : 'Payment Ledger & Collections'}
+        subtitle={
+          isCustomer
+            ? 'Real-time receipts and wallet balance for your citizen services.'
+            : `${visibleOrders.length} transactions · ₹${totalPaid.toLocaleString('en-IN')} total realized · Gateway breakdown & receipts`
+        }
+        actions={
+          <button type="button" className="btn btn-secondary btn-sm" onClick={exportCsv}>
             <Icon name="download" size={14} /> Export CSV Ledger
           </button>
-        </div>
+        }
+      />
+
+      <div className="kpi-grid">
+        <KpiCard
+          label={isCustomer ? 'Wallet Balance' : 'Realized Revenue'}
+          value={`₹${(isCustomer ? walletBalance : totalPaid).toLocaleString('en-IN')}`}
+          meta={isCustomer ? 'Available for new services' : `${paidOrders.length} paid orders`}
+          icon="check-circle-2"
+          tone="success"
+        />
+        <KpiCard
+          label="Pending Dues"
+          value={`₹${totalPending.toLocaleString('en-IN')}`}
+          meta={`${pendingOrders.length} awaiting payment`}
+          icon="clock-3"
+          tone="warning"
+        />
+        <KpiCard
+          label="Avg Ticket Value"
+          value={`₹${avgOrderValue.toLocaleString('en-IN')}`}
+          meta="Average realization per application"
+          icon="trending-up"
+          tone="brand"
+        />
+        <KpiCard
+          label="Total Transactions"
+          value={visibleOrders.length}
+          meta={`${failedOrders.length} failed / refunded`}
+          icon="credit-card"
+          tone="neutral"
+        />
       </div>
 
-      {/* Main KPI Stats Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--emerald)', textTransform: 'uppercase' }}>
-              {isCustomer ? 'Wallet Balance' : 'Realized Revenue'}
-            </div>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(22, 163, 74, 0.1)', color: 'var(--emerald)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="check-circle" size={14} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--emerald)', marginTop: 4 }}>
-            ₹{(isCustomer ? walletBalance : totalPaid).toLocaleString('en-IN')}
-          </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>
-            {isCustomer ? 'Available for new services' : `${paidOrders.length} Paid Orders`}
-          </div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--amber)', textTransform: 'uppercase' }}>Pending Dues</div>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(201, 146, 26, 0.1)', color: 'var(--amber)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="clock" size={14} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--amber)', marginTop: 4 }}>
-            ₹{totalPending.toLocaleString('en-IN')}
-          </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>
-            {pendingOrders.length} Transactions Awaiting Payment
-          </div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--blue)', textTransform: 'uppercase' }}>Avg Ticket Value</div>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'rgba(18, 86, 150, 0.1)', color: 'var(--blue)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="trending-up" size={14} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-1)', marginTop: 4 }}>
-            ₹{avgOrderValue.toLocaleString('en-IN')}
-          </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>
-            Average realization per application
-          </div>
-        </div>
-
-        <div style={{ background: '#ffffff', padding: '16px 20px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)', boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase' }}>Total Transactions</div>
-            <div style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--bg-3)', color: 'var(--text-2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="credit-card" size={14} />
-            </div>
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-1)', marginTop: 4 }}>
-            {visibleOrders.length}
-          </div>
-          <div style={{ fontSize: 11.5, color: 'var(--text-4)', marginTop: 4 }}>
-            {failedOrders.length} failed/refunded
-          </div>
-        </div>
-      </div>
-
-      {/* Gateway Breakdown Cards */}
       {!isCustomer && Object.keys(methodBreakdown).length > 0 && (
-        <div style={{
-          background: '#ffffff', padding: '16px 20px', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-          boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)'
-        }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-3)', textTransform: 'uppercase', marginBottom: 12, letterSpacing: '0.05em' }}>
-            Payment Channels & Gateway Volume
+        <div className="card">
+          <div className="card-header">
+            <div className="card-title">Payment Channels &amp; Gateway Volume</div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
-            {Object.entries(methodBreakdown).map(([gateway, data]) => (
-              <div key={gateway} style={{
-                background: 'var(--bg-2)', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--border-1)',
-                display: 'flex', flexDirection: 'column', gap: 4
-              }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-1)' }}>{gateway}</span>
-                  <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--blue)', background: 'var(--blue-dim)', padding: '1px 6px', borderRadius: 4 }}>
-                    {data.count} txns
-                  </span>
+          <div className="card-body">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+              {Object.entries(methodBreakdown).map(([gateway, data]) => (
+                <div
+                  key={gateway}
+                  style={{
+                    background: 'var(--surface-subtle)',
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    border: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>{gateway}</span>
+                    <span className="badge badge-info">{data.count} txns</span>
+                  </div>
+                  <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--status-success)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                    ₹{data.total.toLocaleString('en-IN')}
+                  </div>
                 </div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--emerald)', marginTop: 2 }}>
-                  ₹{data.total.toLocaleString('en-IN')}
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
       )}
 
-      {/* Filter and Search Bar */}
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12,
-        background: '#ffffff', padding: '12px 18px', borderRadius: 14, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 1px 4px rgba(15, 23, 42, 0.04)'
-      }}>
-        {/* Search */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px',
-          background: 'var(--bg-3)', border: '1px solid var(--border-1)', borderRadius: 10, minWidth: 260, flex: 1
-        }}>
-          <Icon name="search" size={14} style={{ color: 'var(--text-4)' }} />
+      <div className="card" style={{ padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ position: 'relative', minWidth: 240, flex: 1 }}>
+          <Icon name="search" size={14} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
           <input
             type="text"
-            placeholder="Search by Order ID, Citizen Name, or Service..."
+            className="form-input"
+            placeholder="Search by Order ID, citizen name, or service..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            style={{ width: '100%', border: 'none', outline: 'none', background: 'transparent', fontSize: 12.5, color: 'var(--text-1)' }}
+            style={{ paddingLeft: 34 }}
           />
         </div>
-
-        {/* Status Chips */}
-        <div style={{ display: 'flex', gap: 4, background: 'var(--bg-3)', padding: 4, borderRadius: 10 }}>
-          {(['All', 'Paid', 'Pending', 'Failed'] as const).map(tab => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setPaymentFilter(tab)}
-              style={{
-                border: 'none',
-                background: paymentFilter === tab ? 'var(--blue)' : 'transparent',
-                color: paymentFilter === tab ? '#ffffff' : 'var(--text-2)',
-                fontWeight: paymentFilter === tab ? 700 : 500,
-                fontSize: 12,
-                padding: '5px 14px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                transition: 'all 0.15s'
-              }}
-            >
-              {tab === 'All' ? 'All Transactions' : tab}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          value={paymentFilter}
+          onChange={v => setPaymentFilter(v as any)}
+          options={[
+            { id: 'All', label: 'All Transactions' },
+            { id: 'Paid', label: 'Paid' },
+            { id: 'Pending', label: 'Pending' },
+            { id: 'Failed', label: 'Failed' },
+          ]}
+        />
       </div>
 
-      {/* Main Ledger Table */}
-      <div style={{
-        background: '#ffffff', borderRadius: 16, border: '1px solid rgba(8, 47, 97, 0.08)',
-        boxShadow: '0 2px 8px rgba(15, 23, 42, 0.04)', overflow: 'hidden'
-      }}>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13, minWidth: 920 }}>
+      <div className="card">
+        <div className="card-body-flush">
+          <table className="data-table">
             <thead>
-              <tr style={{ background: 'var(--bg-3)', color: 'var(--text-3)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                <th style={{ padding: '12px 16px' }}>Txn / Order ID</th>
-                <th style={{ padding: '12px 16px' }}>Citizen</th>
-                <th style={{ padding: '12px 16px' }}>Service</th>
-                <th style={{ padding: '12px 16px' }}>Gateway</th>
-                <th style={{ padding: '12px 16px' }}>Amount</th>
-                <th style={{ padding: '12px 16px' }}>Payment Status</th>
-                <th style={{ padding: '12px 16px' }}>Workflow Stage</th>
-                <th style={{ padding: '12px 18px', textAlign: 'right' }}>Receipt</th>
+              <tr>
+                <th>Txn / Order ID</th>
+                <th>Citizen</th>
+                <th>Service</th>
+                <th>Gateway</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Workflow Stage</th>
+                <th style={{ textAlign: 'right' }}>Receipt</th>
               </tr>
             </thead>
             <tbody>
@@ -1272,66 +1132,22 @@ export const FinancePanel = () => {
                 const isPending = order.payStatus === 'Pending' || String(order.payStatus || '').toLowerCase() === 'unpaid';
 
                 return (
-                  <tr
-                    key={order.id}
-                    style={{ borderBottom: '1px solid var(--border-1)', transition: 'background 0.15s' }}
-                    onMouseEnter={e => (e.currentTarget.style.background = 'rgba(18, 86, 150, 0.02)')}
-                    onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-                  >
-                    <td style={{ padding: '12px 16px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--blue)', fontSize: 12 }}>
-                      {order.id}
+                  <tr key={order.id}>
+                    <td className="mono" style={{ fontWeight: 600, color: 'var(--accent-primary)' }}>{order.id}</td>
+                    <td>
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{order.customer?.name || currentCustomer?.name || 'Customer'}</div>
+                      {order.customer?.phone && <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>{order.customer.phone}</div>}
                     </td>
-
-                    <td style={{ padding: '12px 16px' }}>
-                      <div style={{ fontWeight: 600, color: 'var(--text-1)' }}>
-                        {order.customer?.name || currentCustomer?.name || 'Customer'}
-                      </div>
-                      {order.customer?.phone && (
-                        <div style={{ fontSize: 11, color: 'var(--text-4)', fontFamily: 'monospace' }}>
-                          {order.customer.phone}
-                        </div>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '12px 16px', fontWeight: 500, color: 'var(--text-2)' }}>
-                      {order.service || 'Service Order'}
-                    </td>
-
-                    <td style={{ padding: '12px 16px' }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-2)', background: 'var(--bg-3)', padding: '3px 8px', borderRadius: 6 }}>
-                        {order.gateway || 'UPI / QR'}
-                      </span>
-                    </td>
-
-                    <td style={{ padding: '12px 16px', fontWeight: 800, color: isPaid ? 'var(--emerald)' : isPending ? 'var(--amber)' : 'var(--rose)', fontSize: 14 }}>
+                    <td style={{ color: 'var(--text-secondary)' }}>{order.service || 'Service Order'}</td>
+                    <td><span className="chip">{order.gateway || 'UPI / QR'}</span></td>
+                    <td style={{ fontWeight: 700, color: isPaid ? 'var(--status-success)' : isPending ? 'var(--accent-gold)' : 'var(--status-danger)', fontVariantNumeric: 'tabular-nums' }}>
                       ₹{Number(order.amount || 0).toLocaleString('en-IN')}
                     </td>
-
-                    <td style={{ padding: '12px 16px' }}>
-                      <span style={{
-                        fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase',
-                        color: isPaid ? '#16a34a' : isPending ? '#c9921a' : '#dc2626',
-                        background: isPaid ? 'rgba(22, 163, 74, 0.1)' : isPending ? 'rgba(201, 146, 26, 0.12)' : 'rgba(220, 38, 38, 0.1)',
-                        padding: '3px 8px', borderRadius: 6
-                      }}>
-                        {order.payStatus || 'Pending'}
-                      </span>
-                    </td>
-
-                    <td style={{ padding: '12px 16px' }}>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-2)' }}>
-                        {order.status || 'Pending'}
-                      </span>
-                    </td>
-
-                    <td style={{ padding: '12px 18px', textAlign: 'right' }}>
-                      <button
-                        type="button"
-                        className="btn btn-ghost btn-xs"
-                        onClick={() => setSelectedReceiptOrder(order)}
-                        style={{ padding: '4px 8px', fontWeight: 600, color: 'var(--blue)' }}
-                      >
-                        <Icon name="file-text" size={13} /> View Receipt
+                    <td><StatusBadge status={order.payStatus || 'Pending'} dot={false} /></td>
+                    <td><StatusBadge status={order.status || 'Pending'} /></td>
+                    <td style={{ textAlign: 'right' }}>
+                      <button type="button" className="btn btn-secondary btn-xs" onClick={() => setSelectedReceiptOrder(order)}>
+                        <Icon name="file-text" size={12} /> Receipt
                       </button>
                     </td>
                   </tr>
@@ -1340,10 +1156,8 @@ export const FinancePanel = () => {
 
               {filteredOrders.length === 0 && (
                 <tr>
-                  <td colSpan={8} style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--text-3)' }}>
-                    <Icon name="credit-card" size={32} style={{ opacity: 0.3, marginBottom: 8 }} />
-                    <div style={{ fontSize: 14, fontWeight: 700 }}>No Transactions Found</div>
-                    <div style={{ fontSize: 12, marginTop: 4 }}>No payment entries match your active filters.</div>
+                  <td colSpan={8}>
+                    <EmptyState icon="credit-card" title="No Transactions Found" description="No payment entries match your active filters." />
                   </td>
                 </tr>
               )}
@@ -1353,123 +1167,95 @@ export const FinancePanel = () => {
 
         {filteredOrders.length > 0 && (
           <div style={{
-            padding: '10px 18px', fontSize: 11.5, color: 'var(--text-3)',
-            borderTop: '1px solid var(--border-1)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+            padding: '10px 16px',
+            fontSize: 12,
+            color: 'var(--text-muted)',
+            borderTop: '1px solid var(--border-subtle)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
           }}>
             <span>Showing {filteredOrders.length} of {visibleOrders.length} entries</span>
-            <span style={{ fontWeight: 700, color: 'var(--emerald)' }}>
+            <span style={{ fontWeight: 700, color: 'var(--status-success)', fontVariantNumeric: 'tabular-nums' }}>
               Filtered Total: ₹{filteredOrders.reduce((s: number, o: any) => s + Number(o.amount || 0), 0).toLocaleString('en-IN')}
             </span>
           </div>
         )}
       </div>
 
-      {/* Bottom spacer for clean scrolling */}
-      <div style={{ height: 80, flexShrink: 0 }} />
-
-      {/* Official Receipt Modal */}
       {selectedReceiptOrder && (
         <div className="modal-overlay" onClick={() => setSelectedReceiptOrder(null)}>
-          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 520, borderRadius: 18, padding: 0, overflow: 'hidden' }}>
-            
-            {/* Receipt Header */}
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{ width: 500, padding: 0, overflow: 'hidden' }}>
             <div style={{
               background: 'linear-gradient(135deg, #082f61 0%, #125696 100%)',
-              padding: '20px 24px', color: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
+              padding: '20px 24px',
+              color: '#ffffff',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
             }}>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#c9921a' }}>
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: '#fde68a' }}>
                   Official Digital Receipt
                 </div>
-                <h3 style={{ fontSize: 18, fontWeight: 800, margin: '2px 0 0', color: '#ffffff' }}>
+                <h3 style={{ fontSize: 18, fontWeight: 700, margin: '3px 0 0', color: '#ffffff' }}>
                   One Point Digital Services
                 </h3>
               </div>
-              <button className="icon-btn" style={{ color: '#ffffff' }} onClick={() => setSelectedReceiptOrder(null)}>
+              <button type="button" className="icon-btn" style={{ color: '#ffffff' }} onClick={() => setSelectedReceiptOrder(null)}>
                 <Icon name="x" size={18} />
               </button>
             </div>
 
-            {/* Receipt Content */}
-            <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, borderBottom: '1px solid var(--border-1)' }}>
+            <div style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, borderBottom: '1px solid var(--border-subtle)' }}>
                 <div>
-                  <div style={{ fontSize: 11, color: 'var(--text-4)', textTransform: 'uppercase', fontWeight: 600 }}>Receipt #</div>
-                  <div style={{ fontSize: 14, fontWeight: 700, fontFamily: 'monospace', color: 'var(--blue)' }}>{selectedReceiptOrder.id}</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Receipt #</div>
+                  <div className="mono" style={{ fontSize: 14, fontWeight: 700, color: 'var(--accent-primary)' }}>{selectedReceiptOrder.id}</div>
                 </div>
-                <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: 11, color: 'var(--text-4)', textTransform: 'uppercase', fontWeight: 600 }}>Payment Status</div>
-                  <span style={{
-                    fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
-                    color: selectedReceiptOrder.payStatus === 'Paid' ? '#16a34a' : '#c9921a',
-                    background: selectedReceiptOrder.payStatus === 'Paid' ? 'rgba(22, 163, 74, 0.1)' : 'rgba(201, 146, 26, 0.12)',
-                    padding: '2px 8px', borderRadius: 6
-                  }}>
-                    {selectedReceiptOrder.payStatus || 'Pending'}
-                  </span>
+                <StatusBadge status={selectedReceiptOrder.payStatus || 'Pending'} />
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: 'var(--surface-subtle)', padding: 12, borderRadius: 10 }}>
+                <div>
+                  <div style={{ fontSize: 10.5, color: 'var(--text-muted)', fontWeight: 600 }}>CITIZEN / PAYER</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{selectedReceiptOrder.customer?.name || currentCustomer?.name || 'Customer'}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{selectedReceiptOrder.customer?.phone || '—'}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 10.5, color: 'var(--text-muted)', fontWeight: 600 }}>SERVICE</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>{selectedReceiptOrder.service || 'Service Order'}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>Channel: {selectedReceiptOrder.gateway || 'UPI / QR'}</div>
                 </div>
               </div>
 
-              {/* Citizen Details */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: 'var(--bg-2)', padding: 12, borderRadius: 10 }}>
-                <div>
-                  <div style={{ fontSize: 10.5, color: 'var(--text-4)', fontWeight: 600 }}>CITIZEN / PAYER</div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-1)' }}>
-                    {selectedReceiptOrder.customer?.name || currentCustomer?.name || 'Customer'}
-                  </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-3)' }}>{selectedReceiptOrder.customer?.phone || '—'}</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 10.5, color: 'var(--text-4)', fontWeight: 600 }}>SERVICE</div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-1)' }}>
-                    {selectedReceiptOrder.service || 'Service Order'}
-                  </div>
-                  <div style={{ fontSize: 11, color: 'var(--text-3)' }}>Channel: {selectedReceiptOrder.gateway || 'UPI / QR'}</div>
-                </div>
-              </div>
-
-              {/* Amount Breakdown */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-2)' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: 'var(--text-secondary)' }}>
                   <span>Government Application Fee</span>
                   <span>₹{Math.round((selectedReceiptOrder.amount || 0) * 0.7)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-2)' }}>
-                  <span>CSC Digital Processing & Facilitation Charge</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: 'var(--text-secondary)' }}>
+                  <span>CSC Digital Facilitation Charge</span>
                   <span>₹{Math.round((selectedReceiptOrder.amount || 0) * 0.3)}</span>
                 </div>
-                <div style={{
-                  display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 800,
-                  color: 'var(--emerald)', paddingTop: 8, borderTop: '2px dashed var(--border-1)'
-                }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 16, fontWeight: 700, color: 'var(--status-success)', paddingTop: 10, marginTop: 4, borderTop: '1px dashed var(--border-default)' }}>
                   <span>Total Paid</span>
                   <span>₹{Number(selectedReceiptOrder.amount || 0).toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
-              {/* Modal Actions */}
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', paddingTop: 12, borderTop: '1px solid var(--border-1)' }}>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => window.print()}
-                >
+              <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
+                <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
                   <Icon name="printer" size={14} /> Print Receipt
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setSelectedReceiptOrder(null)}
-                >
+                <button type="button" className="btn btn-primary" onClick={() => setSelectedReceiptOrder(null)}>
                   Done
                 </button>
               </div>
             </div>
-
           </div>
         </div>
       )}
-
     </div>
   );
 };

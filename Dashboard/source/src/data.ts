@@ -18,10 +18,7 @@ export const FRANCHISES: any[] = [];
 export const SERVICES = [
   { icon: '🏛', name: 'Govt / E-Services', count: 12, color: '#125696', status: true },
   { icon: '🎓', name: 'EduPoint', count: 10, color: '#C9921A', status: true },
-  { icon: '💼', name: 'Business', count: 8, color: '#f59e0b', status: true },
-  { icon: '🎁', name: 'OneMart Store', count: 14, color: '#16a34a', status: true },
-  { icon: '✈', name: 'Travel Booking', count: 4, color: '#0284c7', status: false },
-  { icon: '💳', name: 'Bill & Recharge', count: 6, color: '#dc2626', status: true }
+  { icon: '💼', name: 'Business', count: 8, color: '#f59e0b', status: true }
 ];
 
 export const WORKFLOW_RULES = [

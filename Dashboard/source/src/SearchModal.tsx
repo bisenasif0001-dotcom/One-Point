@@ -103,7 +103,7 @@ export const SearchModal: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           group: 'Customers',
           color: customer.color,
           action: () => {
-            setActivePanel('crm');
+            setActivePanel('customer-db');
             onClose();
           },
         });

@@ -185,6 +185,13 @@ function ensureRuntimeMigrations(db) {
   if (!hasServiceColumn("featured")) db.exec("ALTER TABLE services ADD COLUMN featured INTEGER NOT NULL DEFAULT 0;");
   if (!hasServiceColumn("homepage_visibility")) db.exec("ALTER TABLE services ADD COLUMN homepage_visibility INTEGER NOT NULL DEFAULT 0;");
   if (!hasServiceColumn("last_updated")) db.exec("ALTER TABLE services ADD COLUMN last_updated TEXT;");
+  if (!hasServiceColumn("image_url")) db.exec("ALTER TABLE services ADD COLUMN image_url TEXT;");
+  if (!hasServiceColumn("description")) db.exec("ALTER TABLE services ADD COLUMN description TEXT;");
+  if (!hasServiceColumn("benefits_json")) db.exec("ALTER TABLE services ADD COLUMN benefits_json TEXT NOT NULL DEFAULT '[]';");
+  if (!hasServiceColumn("eligibility_json")) db.exec("ALTER TABLE services ADD COLUMN eligibility_json TEXT NOT NULL DEFAULT '[]';");
+  if (!hasServiceColumn("process_steps_json")) db.exec("ALTER TABLE services ADD COLUMN process_steps_json TEXT NOT NULL DEFAULT '[]';");
+  if (!hasServiceColumn("instructions_json")) db.exec("ALTER TABLE services ADD COLUMN instructions_json TEXT NOT NULL DEFAULT '[]';");
+  if (!hasServiceColumn("faqs_json")) db.exec("ALTER TABLE services ADD COLUMN faqs_json TEXT NOT NULL DEFAULT '[]';");
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS service_pricing_variants (
@@ -406,7 +413,334 @@ function ensureRuntimeMigrations(db) {
   loadSettingsIntoConfig(db);
 }
 
+const REMOVED_SERVICE_CATEGORIES = [
+  "Bill & Recharge",
+  "Design Services",
+  "Documentation",
+  "Travel Services"
+];
+
+function sqliteTableExists(db, tableName) {
+  return Boolean(
+    db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(tableName)
+  );
+}
+
+function syncStaleDnaCategories(db) {
+  if (!sqliteTableExists(db, "services")) return;
+  if (sqliteTableExists(db, "service_dna_profiles")) {
+    db.prepare(`
+      UPDATE service_dna_profiles
+      SET category = (SELECT s.category FROM services s WHERE s.id = service_dna_profiles.service_id),
+          sub_category = COALESCE((SELECT s.sub_category FROM services s WHERE s.id = service_dna_profiles.service_id), sub_category)
+      WHERE EXISTS (
+        SELECT 1 FROM services s
+        WHERE s.id = service_dna_profiles.service_id
+          AND (s.category != service_dna_profiles.category OR COALESCE(s.sub_category, '') != COALESCE(service_dna_profiles.sub_category, ''))
+      )
+    `).run();
+  }
+  if (sqliteTableExists(db, "service_pricing_variants")) {
+    db.prepare(`
+      UPDATE service_pricing_variants
+      SET category = COALESCE(
+            (SELECT s.category FROM services s WHERE s.slug = service_pricing_variants.variant_slug LIMIT 1),
+            (SELECT s.category FROM services s WHERE s.slug = service_pricing_variants.parent_slug LIMIT 1),
+            category
+          ),
+          sub_category = COALESCE(
+            (SELECT s.sub_category FROM services s WHERE s.slug = service_pricing_variants.variant_slug LIMIT 1),
+            (SELECT s.sub_category FROM services s WHERE s.slug = service_pricing_variants.parent_slug LIMIT 1),
+            sub_category
+          )
+      WHERE EXISTS (
+        SELECT 1 FROM services s
+        WHERE s.slug = service_pricing_variants.variant_slug OR s.slug = service_pricing_variants.parent_slug
+      )
+    `).run();
+  }
+}
+
+function purgeRemovedServiceCategories(db = ensureDatabase()) {
+  if (!sqliteTableExists(db, "services")) return;
+
+  const catPh = REMOVED_SERVICE_CATEGORIES.map(() => "?").join(",");
+  const svcRows = db.prepare(
+    `SELECT id, slug FROM services WHERE category IN (${catPh})`
+  ).all(...REMOVED_SERVICE_CATEGORIES);
+  const svcIds = svcRows.map((row) => row.id);
+  const svcSlugs = svcRows.map((row) => row.slug);
+
+  let varIds = [];
+  if (sqliteTableExists(db, "service_pricing_variants")) {
+    const varQuery = svcSlugs.length
+      ? `SELECT id FROM service_pricing_variants WHERE category IN (${catPh}) OR parent_slug IN (${svcSlugs.map(() => "?").join(",")})`
+      : `SELECT id FROM service_pricing_variants WHERE category IN (${catPh})`;
+    const varParams = svcSlugs.length
+      ? [...REMOVED_SERVICE_CATEGORIES, ...svcSlugs]
+      : [...REMOVED_SERVICE_CATEGORIES];
+    varIds = db.prepare(varQuery).all(...varParams).map((row) => row.id);
+  }
+
+  if (svcIds.length === 0 && varIds.length === 0) {
+    syncStaleDnaCategories(db);
+    return;
+  }
+
+  let dnaIds = [];
+  if (sqliteTableExists(db, "service_dna_profiles") && (svcIds.length > 0 || svcSlugs.length > 0)) {
+    const parts = [];
+    const params = [];
+    if (svcIds.length > 0) {
+      parts.push(`service_id IN (${svcIds.map(() => "?").join(",")})`);
+      params.push(...svcIds);
+    }
+    if (svcSlugs.length > 0) {
+      parts.push(`service_slug IN (${svcSlugs.map(() => "?").join(",")})`);
+      params.push(...svcSlugs);
+    }
+    dnaIds = db.prepare(`SELECT id FROM service_dna_profiles WHERE ${parts.join(" OR ")}`).all(...params).map((row) => row.id);
+  }
+
+  if (dnaIds.length > 0 && sqliteTableExists(db, "workflow_definitions")) {
+    const wfRef = db.prepare(
+      `SELECT COUNT(*) AS count FROM workflow_definitions WHERE service_dna_profile_id IN (${dnaIds.map(() => "?").join(",")})`
+    ).get(...dnaIds);
+    if (wfRef && wfRef.count > 0) {
+      throw new Error(`Cannot purge removed service categories: ${wfRef.count} workflow_definitions reference target DNA profiles.`);
+    }
+  }
+
+  let objectUuids = [];
+  if (sqliteTableExists(db, "universal_objects")) {
+    const parts = [];
+    const params = [];
+    if (svcIds.length > 0) {
+      parts.push(`(source_table = 'services' AND CAST(source_pk AS INTEGER) IN (${svcIds.map(() => "?").join(",")}))`);
+      params.push(...svcIds);
+    }
+    if (varIds.length > 0) {
+      parts.push(`(source_table = 'service_pricing_variants' AND CAST(source_pk AS INTEGER) IN (${varIds.map(() => "?").join(",")}))`);
+      params.push(...varIds);
+    }
+    if (parts.length > 0) {
+      objectUuids = db.prepare(
+        `SELECT universal_uuid FROM universal_objects WHERE ${parts.join(" OR ")}`
+      ).all(...params).map((row) => row.universal_uuid);
+    }
+  }
+
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    if (sqliteTableExists(db, "service_dna_audit_events") && (dnaIds.length > 0 || objectUuids.length > 0)) {
+      const parts = [];
+      const params = [];
+      if (dnaIds.length > 0) {
+        parts.push(`profile_id IN (${dnaIds.map(() => "?").join(",")})`);
+        params.push(...dnaIds);
+      }
+      if (objectUuids.length > 0) {
+        parts.push(`service_object_uuid IN (${objectUuids.map(() => "?").join(",")})`);
+        params.push(...objectUuids);
+      }
+      db.prepare(`DELETE FROM service_dna_audit_events WHERE ${parts.join(" OR ")}`).run(...params);
+    }
+
+    if (dnaIds.length > 0 && sqliteTableExists(db, "workflow_definitions")) {
+      const dph = dnaIds.map(() => "?").join(",");
+      db.prepare(
+        `UPDATE workflow_definitions SET service_dna_profile_id = NULL, service_dna_workflow_layer_id = NULL WHERE service_dna_profile_id IN (${dph})`
+      ).run(...dnaIds);
+    }
+
+    if (dnaIds.length > 0 && sqliteTableExists(db, "service_dna_layers")) {
+      db.prepare(`DELETE FROM service_dna_layers WHERE profile_id IN (${dnaIds.map(() => "?").join(",")})`).run(...dnaIds);
+    }
+
+    if (dnaIds.length > 0 && sqliteTableExists(db, "service_dna_profiles")) {
+      db.prepare(`DELETE FROM service_dna_profiles WHERE id IN (${dnaIds.map(() => "?").join(",")})`).run(...dnaIds);
+    }
+
+    if (objectUuids.length > 0 && sqliteTableExists(db, "universal_object_relationships")) {
+      const uph = objectUuids.map(() => "?").join(",");
+      db.prepare(
+        `DELETE FROM universal_object_relationships WHERE from_object_uuid IN (${uph}) OR to_object_uuid IN (${uph})`
+      ).run(...objectUuids, ...objectUuids);
+    }
+
+    if (objectUuids.length > 0 && sqliteTableExists(db, "universal_object_timeline")) {
+      const uph = objectUuids.map(() => "?").join(",");
+      db.prepare(`DELETE FROM universal_object_timeline WHERE object_uuid IN (${uph})`).run(...objectUuids);
+    }
+
+    if (objectUuids.length > 0 && sqliteTableExists(db, "universal_objects")) {
+      const uph = objectUuids.map(() => "?").join(",");
+      db.prepare(`DELETE FROM universal_objects WHERE universal_uuid IN (${uph})`).run(...objectUuids);
+    }
+
+    if (varIds.length > 0 && sqliteTableExists(db, "service_pricing_variants")) {
+      const vph = varIds.map(() => "?").join(",");
+      db.prepare(`DELETE FROM service_pricing_variants WHERE id IN (${vph})`).run(...varIds);
+    }
+
+    if (svcIds.length > 0) {
+      const iph = svcIds.map(() => "?").join(",");
+      db.prepare(`DELETE FROM services WHERE id IN (${iph})`).run(...svcIds);
+    }
+
+    syncStaleDnaCategories(db);
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
+}
+
+function purgeLegacyCategoryServices(db, categoryName, { clearEmptyProducts = false } = {}) {
+  if (!sqliteTableExists(db, "services")) return;
+
+  const validSlugs = new Set(
+    services.filter((s) => s && s.category === categoryName).map((s) => s.slug)
+  );
+  const oldRows = db.prepare(
+    "SELECT id, slug FROM services WHERE category = ?"
+  ).all(categoryName).filter((row) => !validSlugs.has(row.slug));
+
+  const svcIds = oldRows.map((r) => r.id);
+  const svcSlugs = oldRows.map((r) => r.slug);
+
+  let varIds = [];
+  if (sqliteTableExists(db, "service_pricing_variants")) {
+    const varRows = db.prepare(
+      "SELECT id, parent_slug, variant_slug, category FROM service_pricing_variants"
+    ).all();
+    varIds = varRows
+      .filter((row) =>
+        row.category === categoryName
+        || svcSlugs.includes(row.parent_slug)
+        || svcSlugs.includes(row.variant_slug)
+      )
+      .map((row) => row.id);
+  }
+
+  let legacyProdIds = [];
+  if (clearEmptyProducts && sqliteTableExists(db, "products") && products.length === 0) {
+    legacyProdIds = db.prepare("SELECT id FROM products").all().map((r) => r.id);
+  }
+
+  if (svcIds.length === 0 && varIds.length === 0 && legacyProdIds.length === 0) return;
+
+  let dnaIds = [];
+  if (sqliteTableExists(db, "service_dna_profiles") && (svcIds.length > 0 || svcSlugs.length > 0)) {
+    const parts = [];
+    const params = [];
+    if (svcIds.length > 0) {
+      parts.push(`service_id IN (${svcIds.map(() => "?").join(",")})`);
+      params.push(...svcIds);
+    }
+    if (svcSlugs.length > 0) {
+      parts.push(`service_slug IN (${svcSlugs.map(() => "?").join(",")})`);
+      params.push(...svcSlugs);
+    }
+    dnaIds = db.prepare(`SELECT id FROM service_dna_profiles WHERE ${parts.join(" OR ")}`).all(...params).map((r) => r.id);
+  }
+
+  let objectUuids = [];
+  if (sqliteTableExists(db, "universal_objects")) {
+    const parts = [];
+    const params = [];
+    if (svcIds.length > 0) {
+      parts.push(`(source_table = 'services' AND CAST(source_pk AS INTEGER) IN (${svcIds.map(() => "?").join(",")}))`);
+      params.push(...svcIds);
+    }
+    if (varIds.length > 0) {
+      parts.push(`(source_table = 'service_pricing_variants' AND CAST(source_pk AS INTEGER) IN (${varIds.map(() => "?").join(",")}))`);
+      params.push(...varIds);
+    }
+    if (legacyProdIds.length > 0) {
+      parts.push(`(source_table = 'products' AND CAST(source_pk AS INTEGER) IN (${legacyProdIds.map(() => "?").join(",")}))`);
+      params.push(...legacyProdIds);
+    }
+    if (parts.length > 0) {
+      objectUuids = db.prepare(
+        `SELECT universal_uuid FROM universal_objects WHERE ${parts.join(" OR ")}`
+      ).all(...params).map((r) => r.universal_uuid);
+    }
+  }
+
+  db.exec("BEGIN IMMEDIATE;");
+  try {
+    if (sqliteTableExists(db, "service_dna_audit_events") && (dnaIds.length > 0 || objectUuids.length > 0)) {
+      const parts = [];
+      const params = [];
+      if (dnaIds.length > 0) {
+        parts.push(`profile_id IN (${dnaIds.map(() => "?").join(",")})`);
+        params.push(...dnaIds);
+      }
+      if (objectUuids.length > 0) {
+        parts.push(`service_object_uuid IN (${objectUuids.map(() => "?").join(",")})`);
+        params.push(...objectUuids);
+      }
+      db.prepare(`DELETE FROM service_dna_audit_events WHERE ${parts.join(" OR ")}`).run(...params);
+    }
+
+    if (dnaIds.length > 0 && sqliteTableExists(db, "workflow_definitions")) {
+      const dph = dnaIds.map(() => "?").join(",");
+      db.prepare(
+        `UPDATE workflow_definitions SET service_dna_profile_id = NULL, service_dna_workflow_layer_id = NULL WHERE service_dna_profile_id IN (${dph})`
+      ).run(...dnaIds);
+    }
+
+    if (dnaIds.length > 0 && sqliteTableExists(db, "service_dna_layers")) {
+      db.prepare(`DELETE FROM service_dna_layers WHERE profile_id IN (${dnaIds.map(() => "?").join(",")})`).run(...dnaIds);
+    }
+
+    if (dnaIds.length > 0 && sqliteTableExists(db, "service_dna_profiles")) {
+      db.prepare(`DELETE FROM service_dna_profiles WHERE id IN (${dnaIds.map(() => "?").join(",")})`).run(...dnaIds);
+    }
+
+    if (objectUuids.length > 0 && sqliteTableExists(db, "universal_object_relationships")) {
+      const uph = objectUuids.map(() => "?").join(",");
+      db.prepare(
+        `DELETE FROM universal_object_relationships WHERE from_object_uuid IN (${uph}) OR to_object_uuid IN (${uph})`
+      ).run(...objectUuids, ...objectUuids);
+    }
+
+    if (objectUuids.length > 0 && sqliteTableExists(db, "universal_object_timeline")) {
+      const uph = objectUuids.map(() => "?").join(",");
+      db.prepare(`DELETE FROM universal_object_timeline WHERE object_uuid IN (${uph})`).run(...objectUuids);
+    }
+
+    if (objectUuids.length > 0 && sqliteTableExists(db, "universal_objects")) {
+      const uph = objectUuids.map(() => "?").join(",");
+      db.prepare(`DELETE FROM universal_objects WHERE universal_uuid IN (${uph})`).run(...objectUuids);
+    }
+
+    if (varIds.length > 0 && sqliteTableExists(db, "service_pricing_variants")) {
+      const vph = varIds.map(() => "?").join(",");
+      db.prepare(`DELETE FROM service_pricing_variants WHERE id IN (${vph})`).run(...varIds);
+    }
+
+    if (svcIds.length > 0) {
+      const iph = svcIds.map(() => "?").join(",");
+      db.prepare(`DELETE FROM services WHERE id IN (${iph})`).run(...svcIds);
+    }
+
+    if (legacyProdIds.length > 0) {
+      db.prepare("DELETE FROM products").run();
+    }
+
+    db.exec("COMMIT;");
+  } catch (err) {
+    db.exec("ROLLBACK;");
+    throw err;
+  }
+}
+
 function seedCatalog(db = ensureDatabase()) {
+  purgeRemovedServiceCategories(db);
+  purgeLegacyCategoryServices(db, "Print & Custom Studio", { clearEmptyProducts: true });
+  purgeLegacyCategoryServices(db, "Education & Career");
   const productStmt = db.prepare(`
     INSERT INTO products (slug, name, category, image_url, price_paise, tax_rate, active, duration, icon, sla, required_docs_json, automation_count)
     VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
@@ -443,14 +777,15 @@ function seedCatalog(db = ensureDatabase()) {
       slug, name, category, price_paise, tax_rate, active, duration, icon, sla, required_docs_json, automation_count,
       sub_category, variant, pricing_model, government_fee_paise, operator_fee_paise, convenience_fee_paise,
       gst_rate, offer_price_paise, display_price, customer_price_note, internal_notes, popular, featured,
-      homepage_visibility, last_updated
+      homepage_visibility, last_updated, description
     )
-    VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(slug) DO UPDATE SET
       name = excluded.name,
       category = excluded.category,
       price_paise = excluded.price_paise,
       tax_rate = excluded.tax_rate,
+      active = excluded.active,
       duration = excluded.duration,
       icon = excluded.icon,
       sla = excluded.sla,
@@ -470,7 +805,8 @@ function seedCatalog(db = ensureDatabase()) {
       popular = excluded.popular,
       featured = excluded.featured,
       homepage_visibility = excluded.homepage_visibility,
-      last_updated = excluded.last_updated
+      last_updated = excluded.last_updated,
+      description = CASE WHEN COALESCE(services.description, '') = '' THEN excluded.description ELSE services.description END
   `);
   for (const service of services) {
     const pricing = pricingEngine.normalizeServicePricing(service);
@@ -480,6 +816,7 @@ function seedCatalog(db = ensureDatabase()) {
       service.category,
       pricing.pricePaise,
       0,
+      service.active === false ? 0 : 1,
       service.duration || pricing.timeline || "1-3 Days",
       service.icon || "layers",
       service.sla || "95%",
@@ -499,7 +836,8 @@ function seedCatalog(db = ensureDatabase()) {
       pricing.popular ? 1 : 0,
       pricing.featured ? 1 : 0,
       pricing.homepageVisibility ? 1 : 0,
-      pricing.lastUpdated
+      pricing.lastUpdated,
+      service.description || ""
     );
   }
 
@@ -539,7 +877,8 @@ function seedCatalog(db = ensureDatabase()) {
   `);
   const serviceBySlug = new Map(services.map((service) => [service.slug, service]));
   for (const variant of pricingEngine.getServiceVariantSeeds()) {
-    const parent = serviceBySlug.get(variant.parentSlug) || {};
+    if (!serviceBySlug.has(variant.parentSlug)) continue;
+    const parent = serviceBySlug.get(variant.parentSlug);
     variantStmt.run(
       variant.parentSlug,
       variant.variantSlug,
@@ -567,6 +906,7 @@ function seedCatalog(db = ensureDatabase()) {
       variant.lastUpdated
     );
   }
+  syncStaleDnaCategories(db);
 }
 
 function applyUniversalBusinessObjectFoundation(dbConn) {
