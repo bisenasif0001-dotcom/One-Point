@@ -9221,7 +9221,7 @@ mark.cx-hl {
   background-color: #0A1730;
   background-image:
     linear-gradient(120deg, rgba(8, 19, 42, 0.91) 0%, rgba(11, 25, 54, 0.85) 56%, rgba(17, 36, 74, 0.77) 100%),
-    url('/assets/site/student-corner-bg.jpg');
+    url('student-corner-bg.jpg');
   background-size: cover;
   background-position: center;
 }

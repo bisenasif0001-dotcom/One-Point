@@ -138,7 +138,7 @@ function syncUrl() {
   if (state.query.trim()) next.set('q', state.query.trim());
 
   const qs = next.toString();
-  const basePath = window.location.pathname || '/student-corner';
+  const basePath = window.location.pathname || 'student-corner.html';
   window.history.replaceState(null, '', qs ? `${basePath}?${qs}` : basePath);
 
   document.title = state.sub === 'All'

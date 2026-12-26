@@ -471,43 +471,43 @@ const PREVIEW_BUILDERS = {
 
 const PREVIEW_IMAGES = {
   'passport-photo': {
-    src: '/assets/print-studio/prod-passport-photo.jpg',
+    src: 'assets/print-studio/prod-passport-photo.jpg',
     alt: 'Passport size 35x45mm photo sheets, cutter, DSLR camera, and 8-copy pack at One Point Print Studio',
   },
   'mini-photo-print': {
-    src: '/assets/print-studio/prod-mini-photo-print.jpg',
+    src: 'assets/print-studio/prod-mini-photo-print.jpg',
     alt: 'Mini photo prints in 2x2 and 3x4 inch wallet and journal formats on lab-grade photo paper',
   },
   'postcard-photo-print': {
-    src: '/assets/print-studio/prod-postcard-photo-print.jpg',
+    src: 'assets/print-studio/prod-postcard-photo-print.jpg',
     alt: 'Classic 4x6 inch postcard photo prints and photo album on a wooden desk at One Point Print Studio',
   },
   'medium-photo-print': {
-    src: '/assets/print-studio/prod-medium-photo-print.jpg',
+    src: 'assets/print-studio/prod-medium-photo-print.jpg',
     alt: 'Medium 5x7 and 6x8 inch portrait and family event photo prints handled with studio gloves',
   },
   'premium-photo-print': {
-    src: '/assets/print-studio/prod-premium-photo-print.jpg',
+    src: 'assets/print-studio/prod-premium-photo-print.jpg',
     alt: 'Premium 8x10 inch color-calibrated studio wedding and portrait photo print presentation box',
   },
   'a5-photo-print': {
-    src: '/assets/print-studio/prod-a5-photo-print.jpg',
+    src: 'assets/print-studio/prod-a5-photo-print.jpg',
     alt: 'A5 148x210mm borderless and bordered photo prints on a wooden studio desk',
   },
   'a4-photo-print': {
-    src: '/assets/print-studio/prod-a4-photo-print.jpg',
+    src: 'assets/print-studio/prod-a4-photo-print.jpg',
     alt: 'Full-page A4 210x297mm high-DPI studio photo print held in front of large-format printer',
   },
   'a3-photo-print': {
-    src: '/assets/print-studio/prod-a3-photo-print.jpg',
+    src: 'assets/print-studio/prod-a3-photo-print.jpg',
     alt: 'Wide-format A3 297x420mm studio family portrait photo print inspected with loupe',
   },
   'large-photo-print': {
-    src: '/assets/print-studio/prod-large-photo-print.jpg',
+    src: 'assets/print-studio/prod-large-photo-print.jpg',
     alt: 'Large 10x12 and 12x18 inch gallery-style wall photo prints on heavyweight studio paper',
   },
   'extra-large-photo-print': {
-    src: '/assets/print-studio/prod-extra-large-photo-print.jpg',
+    src: 'assets/print-studio/prod-extra-large-photo-print.jpg',
     alt: 'Extra large 13x19 inch Super-A3+ family portrait photo print held in studio',
   },
 };

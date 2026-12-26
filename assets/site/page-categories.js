@@ -48,7 +48,7 @@ const META = {
                 <p style="font-size:13.5px;color:var(--ink-muted);">${escapeHtml(info.desc)}</p>
               </div>
             </div>
-            <a href="/services.html?category=${encodeURIComponent(cat)}" class="btn btn-primary btn-sm">
+            <a href="services.html?category=${encodeURIComponent(cat)}" class="btn btn-primary btn-sm">
               Browse ${list.length} Services ${iconSvg('arrowRight', 13)}
             </a>
           </div>
@@ -73,7 +73,7 @@ const META = {
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px;font-size:12px;">
                     <span class="mono" style="color:var(--ink-muted);">From ${escapeHtml(lowest)}</span>
-                    <a href="/services.html?category=${encodeURIComponent(cat)}&sub=${encodeURIComponent(sub === 'General Services' ? 'All' : sub)}" style="font-weight:600;color:var(--accent);">View all &rarr;</a>
+                    <a href="services.html?category=${encodeURIComponent(cat)}&sub=${encodeURIComponent(sub === 'General Services' ? 'All' : sub)}" style="font-weight:600;color:var(--accent);">View all &rarr;</a>
                   </div>
                 </div>
               `;

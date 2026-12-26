@@ -109,15 +109,17 @@ export function getDisplayPrice(item) {
   return formatMoney(item.price ?? item.pricing?.payableAmount ?? 0);
 }
 
+export const IS_STATIC_HOST = typeof window !== 'undefined' && /\.github\.io$/i.test(window.location.hostname || '');
+
 export function serviceDetailUrl(slug) {
-  return `/services/${encodeURIComponent(slug || '')}`;
+  return `service-detail.html?slug=${encodeURIComponent(slug || '')}`;
 }
 
 export function applyUrl(slug, variant = '') {
   const params = new URLSearchParams();
   if (slug) params.set('slug', slug);
   if (variant) params.set('variant', variant);
-  return `/apply.html?${params.toString()}`;
+  return `apply.html?${params.toString()}`;
 }
 
 export function whatsappLink(text) {
@@ -183,19 +185,33 @@ export async function apiFetch(url, options = {}) {
 // ─── Live Catalog & Service Detail Helpers ──────────────────────────────────
 let catalogPromise = null;
 
+async function loadStaticCatalogList() {
+  const res = await fetch('assets/site/static-catalog.json');
+  if (!res.ok) throw new Error('Static catalog unavailable');
+  const data = await res.json();
+  const list = Array.isArray(data?.services) ? data.services : [];
+  return list.filter(
+    (item) => item && item.active !== false && OPDS_SITE.activeCategories.includes(item.category)
+  );
+}
+
 export async function fetchLiveServices() {
   if (!catalogPromise) {
-    catalogPromise = apiFetch('/api/products')
-      .then((data) => {
-        const list = Array.isArray(data?.services) ? data.services : [];
-        return list.filter(
-          (item) => item && item.active !== false && OPDS_SITE.activeCategories.includes(item.category)
-        );
-      })
-      .catch((err) => {
-        catalogPromise = null;
-        throw err;
-      });
+    const loader = IS_STATIC_HOST
+      ? loadStaticCatalogList()
+      : apiFetch('/api/products')
+          .then((data) => {
+            const list = Array.isArray(data?.services) ? data.services : [];
+            return list.filter(
+              (item) => item && item.active !== false && OPDS_SITE.activeCategories.includes(item.category)
+            );
+          })
+          .catch(() => loadStaticCatalogList());
+
+    catalogPromise = loader.catch((err) => {
+      catalogPromise = null;
+      throw err;
+    });
   }
   return catalogPromise;
 }
@@ -205,10 +221,22 @@ export async function fetchServiceDetail(slug) {
   if (typeof window !== 'undefined' && window.__OPDS_INITIAL_SERVICE__?.service?.slug === slug) {
     return window.__OPDS_INITIAL_SERVICE__;
   }
-  return apiFetch(`/api/services/${encodeURIComponent(slug)}`);
+  if (!IS_STATIC_HOST) {
+    try {
+      return await apiFetch(`/api/services/${encodeURIComponent(slug)}`);
+    } catch {
+      // Fall back to static catalog
+    }
+  }
+  const all = await fetchLiveServices();
+  const svc = all.find((s) => s.slug === slug);
+  if (!svc) throw new Error('Service not found');
+  const related = all.filter((s) => s.category === svc.category && s.slug !== svc.slug).slice(0, 6);
+  return { service: svc, related };
 }
 
 export async function fetchCurrentUser() {
+  if (IS_STATIC_HOST) return null;
   try {
     const data = await apiFetch('/api/auth/me');
     return data?.user || null;
@@ -279,15 +307,15 @@ export function getServiceRichContent(service) {
 
 // ─── Category Metadata for Mega Menu ────────────────────────────────────────
 const PILLAR_META = {
-  'Identity Cards': { icon: 'idCard', sub: 'PAN, Aadhaar, Voter ID & UDID', image: '/assets/site/categories/identity-cards.jpg' },
-  'Govt Certificates': { icon: 'fileText', sub: 'Income, Caste, Domicile, Birth & Death', image: '/assets/site/categories/govt-certificates.jpg' },
-  'Passport & PCC': { icon: 'globe', sub: 'Fresh, Tatkaal, Renewal & PCC', image: '/assets/site/categories/passport-pcc.jpg' },
-  'Driving & RTO': { icon: 'car', sub: 'DL, Learner, RC Transfer & HSRP', image: '/assets/site/categories/driving-rto.jpg' },
-  'Ration & Welfare': { icon: 'heart', sub: 'Ration Card, Ayushman, Pension & CSC', image: '/assets/site/categories/ration-welfare.jpg' },
-  'Police & Legal': { icon: 'shield', sub: 'Verification, FIR, Cyber & Drafting', image: '/assets/site/categories/police-legal.jpg' },
-  'Business, Tax & GST': { icon: 'briefcase', sub: 'GST, ITR, MSME, FSSAI & Company', image: '/assets/site/categories/business-tax-gst.jpg' },
-  'Education & Career': { icon: 'graduationCap', sub: 'Exam Forms, Admissions, Scholarships & Certificates', image: '/assets/site/categories/education-career.jpg' },
-  'Print & Custom Studio': { icon: 'printer', sub: 'Photo Prints, Frames & PVC Cards', image: '/assets/print-studio/cat-photo-printing.jpg' },
+  'Identity Cards': { icon: 'idCard', sub: 'PAN, Aadhaar, Voter ID & UDID', image: 'assets/site/categories/identity-cards.jpg' },
+  'Govt Certificates': { icon: 'fileText', sub: 'Income, Caste, Domicile, Birth & Death', image: 'assets/site/categories/govt-certificates.jpg' },
+  'Passport & PCC': { icon: 'globe', sub: 'Fresh, Tatkaal, Renewal & PCC', image: 'assets/site/categories/passport-pcc.jpg' },
+  'Driving & RTO': { icon: 'car', sub: 'DL, Learner, RC Transfer & HSRP', image: 'assets/site/categories/driving-rto.jpg' },
+  'Ration & Welfare': { icon: 'heart', sub: 'Ration Card, Ayushman, Pension & CSC', image: 'assets/site/categories/ration-welfare.jpg' },
+  'Police & Legal': { icon: 'shield', sub: 'Verification, FIR, Cyber & Drafting', image: 'assets/site/categories/police-legal.jpg' },
+  'Business, Tax & GST': { icon: 'briefcase', sub: 'GST, ITR, MSME, FSSAI & Company', image: 'assets/site/categories/business-tax-gst.jpg' },
+  'Education & Career': { icon: 'graduationCap', sub: 'Exam Forms, Admissions, Scholarships & Certificates', image: 'assets/site/categories/education-career.jpg' },
+  'Print & Custom Studio': { icon: 'printer', sub: 'Photo Prints, Frames & PVC Cards', image: 'assets/print-studio/cat-photo-printing.jpg' },
 };
 
 function formatMegaPricePill(s) {
@@ -425,8 +453,8 @@ function renderMegaMenuPanel(services, activeCategory = MEGA_MENU_CATEGORIES[0])
   const featured = sortedCatServices.slice(0, 8);
   const citizenPool = services.filter(s => MEGA_MENU_CATEGORIES.includes(s.category));
   const citizenTotal = citizenPool.length;
-  const activeMeta = PILLAR_META[selectedCategory] || { icon: 'fileText', sub: '', image: '/assets/site/categories/identity-cards.jpg' };
-  const categoryBrowseUrl = `/services.html?category=${encodeURIComponent(selectedCategory)}`;
+  const activeMeta = PILLAR_META[selectedCategory] || { icon: 'fileText', sub: '', image: 'assets/site/categories/identity-cards.jpg' };
+  const categoryBrowseUrl = `services.html?category=${encodeURIComponent(selectedCategory)}`;
   const defaultCardsHtml = renderMegaServiceCards(featured, '1–3 days', false);
 
   megaEl.dataset.activeCategory = selectedCategory;
@@ -437,7 +465,7 @@ function renderMegaMenuPanel(services, activeCategory = MEGA_MENU_CATEGORIES[0])
         ${MEGA_MENU_CATEGORIES.map(cat => {
           const count = services.filter(s => s.category === cat).length;
           const m = PILLAR_META[cat] || { icon: 'fileText', sub: '' };
-          const catHref = `/services.html?category=${encodeURIComponent(cat)}`;
+          const catHref = `services.html?category=${encodeURIComponent(cat)}`;
           return `
             <a href="${catHref}" class="mega-cat-btn ${cat === selectedCategory ? 'active' : ''}" data-mega-cat="${escapeHtml(cat)}">
               <span class="mega-cat-btn-main">
@@ -450,11 +478,11 @@ function renderMegaMenuPanel(services, activeCategory = MEGA_MENU_CATEGORIES[0])
         }).join('')}
       </div>
       <div class="mega-left-footer">
-        <a href="/services" class="mega-cat-btn">
+        <a href="services.html" class="mega-cat-btn">
           <span>Browse All ${citizenTotal} Services</span>
           ${iconSvg('arrowRight', 13)}
         </a>
-        <a href="/categories" class="mega-cat-btn">
+        <a href="categories.html" class="mega-cat-btn">
           <span>Explore Categories</span>
           ${iconSvg('arrowRight', 13)}
         </a>
@@ -480,14 +508,14 @@ function renderMegaMenuPanel(services, activeCategory = MEGA_MENU_CATEGORIES[0])
       <div class="mega-svc-grid">${defaultCardsHtml}</div>
       <div class="mega-mid-note">
         ${iconSvg('shield', 13)}
-        <span>Independent citizen filing &amp; document assistance — visit <a href="/pricing" style="color:var(--accent);font-weight:600;">Fee Matrix</a> for itemized govt &amp; desk fees.</span>
+        <span>Independent citizen filing &amp; document assistance — visit <a href="pricing.html" style="color:var(--accent);font-weight:600;">Fee Matrix</a> for itemized govt &amp; desk fees.</span>
       </div>
     </div>
 
     <div class="mega-desk-card">
       <div>
         <div class="mega-desk-banner">
-          <img src="${escapeHtml(activeMeta.image || '/assets/site/categories/identity-cards.jpg')}" alt="${escapeHtml(selectedCategory)}" loading="lazy">
+          <img src="${escapeHtml(activeMeta.image || 'assets/site/categories/identity-cards.jpg')}" alt="${escapeHtml(selectedCategory)}" loading="lazy">
           <div class="mega-desk-pill">
             <span class="mega-desk-dot"></span>
             <span>Live Desk · Lucknow</span>
@@ -510,7 +538,7 @@ function renderMegaMenuPanel(services, activeCategory = MEGA_MENU_CATEGORIES[0])
       </div>
 
       <div class="mega-desk-actions">
-        <a href="/pricing" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18);color:#fff;">
+        <a href="pricing.html" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18);color:#fff;">
           Fee Breakdown Matrix ${iconSvg('arrowRight', 13)}
         </a>
         <a href="${whatsappLink(`Hello One Point Desk, I need help with ${selectedCategory} services.`)}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm mega-btn-wa" style="justify-content:center;">
@@ -634,8 +662,8 @@ function renderStudentMegaMenuPanel(services, activeTrack = STUDENT_MEGA_TRACKS[
 
   const featured = trackServices.slice(0, 8);
   const trackUrl = trackMeta.isPortals
-    ? '/student-corner#important-student-links'
-    : `/student-corner?sub=${encodeURIComponent(selectedTrack)}`;
+    ? 'student-corner.html#important-student-links'
+    : `student-corner.html?sub=${encodeURIComponent(selectedTrack)}`;
 
   const defaultStudentCardsHtml = trackMeta.isPortals
     ? STUDENT_MEGA_PORTALS.map(p => `
@@ -662,8 +690,8 @@ function renderStudentMegaMenuPanel(services, activeTrack = STUDENT_MEGA_TRACKS[
             ? STUDENT_MEGA_PORTALS.length
             : studentServices.filter(s => (s.subCategory || '') === track.name).length;
           const tHref = track.isPortals
-            ? '/student-corner#important-student-links'
-            : `/student-corner?sub=${encodeURIComponent(track.name)}`;
+            ? 'student-corner.html#important-student-links'
+            : `student-corner.html?sub=${encodeURIComponent(track.name)}`;
           return `
             <a href="${tHref}" class="mega-cat-btn ${track.name === selectedTrack ? 'active' : ''}" data-student-track="${escapeHtml(track.name)}">
               <span class="mega-cat-btn-main">
@@ -676,11 +704,11 @@ function renderStudentMegaMenuPanel(services, activeTrack = STUDENT_MEGA_TRACKS[
         }).join('')}
       </div>
       <div class="mega-left-footer">
-        <a href="/student-corner" class="mega-cat-btn">
+        <a href="student-corner.html" class="mega-cat-btn">
           <span>All Student Corner (${studentServices.length || 21})</span>
           ${iconSvg('arrowRight', 13)}
         </a>
-        <a href="/student-corner#important-student-links" class="mega-cat-btn">
+        <a href="student-corner.html#important-student-links" class="mega-cat-btn">
           <span>Official Student Portals</span>
           ${iconSvg('arrowRight', 13)}
         </a>
@@ -724,7 +752,7 @@ function renderStudentMegaMenuPanel(services, activeTrack = STUDENT_MEGA_TRACKS[
     <div class="mega-desk-card">
       <div>
         <div class="mega-desk-banner">
-          <img src="/assets/site/categories/education-career.jpg" alt="Student Corner &amp; Education Desk" loading="lazy">
+          <img src="assets/site/categories/education-career.jpg" alt="Student Corner &amp; Education Desk" loading="lazy">
           <div class="mega-desk-pill">
             <span class="mega-desk-dot"></span>
             <span>Student Desk · Lucknow</span>
@@ -747,7 +775,7 @@ function renderStudentMegaMenuPanel(services, activeTrack = STUDENT_MEGA_TRACKS[
       </div>
 
       <div class="mega-desk-actions">
-        <a href="/student-corner" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18);color:#fff;">
+        <a href="student-corner.html" class="btn btn-secondary btn-sm" style="background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18);color:#fff;">
           Open Student Corner ${iconSvg('arrowRight', 13)}
         </a>
         <a href="${whatsappLink('Hello One Point Student Desk, I need help with an exam form, admission, or scholarship.')}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm mega-btn-wa" style="justify-content:center;">
@@ -775,8 +803,8 @@ const PRINT_MEGA_LINES = [
   {
     name: 'Photo Printing Services',
     icon: 'sparkles',
-    route: '/photo-printing',
-    image: '/assets/print-studio/cat-photo-printing.jpg',
+    route: 'photo-printing.html',
+    image: 'assets/print-studio/cat-photo-printing.jpg',
     spotlightTitle: 'Same-Day Photo Lab',
     spotlightCta: 'Open Photo Prints',
     sub: 'Passport to 13×19", A5, A4 & A3',
@@ -790,8 +818,8 @@ const PRINT_MEGA_LINES = [
   {
     name: 'Photo Printing with Frames',
     icon: 'layers',
-    route: '/photo-framing',
-    image: '/assets/print-studio/cat-photo-framing.jpg',
+    route: 'photo-framing.html',
+    image: 'assets/print-studio/cat-photo-framing.jpg',
     spotlightTitle: '7-Frame Atelier (A5–A1)',
     spotlightCta: 'Open Live Frame Studio',
     sub: '7 Luxury Mouldings · A5 to A1 Sizes',
@@ -806,8 +834,8 @@ const PRINT_MEGA_LINES = [
   {
     name: 'PVC Cards Printing',
     icon: 'idCard',
-    route: '/pvc-cards',
-    image: '/assets/print-studio/cat-pvc-cards.jpg',
+    route: 'pvc-cards.html',
+    image: 'assets/print-studio/cat-pvc-cards.jpg',
     spotlightTitle: 'Waterproof CR80 PVC Lab',
     spotlightCta: 'Explore PVC Cards',
     sub: 'ID, Student, Aadhaar, PAN, Voter, DL & Business',
@@ -840,7 +868,7 @@ function renderPrintMegaMenuPanel(services, activeLine = PRINT_MEGA_LINES[0].nam
   const featured = lineServices.slice(0, 8);
   const customFrameCard = selectedLine === 'Photo Printing with Frames'
     ? `
-      <a href="/photo-framing#pf-live-studio" class="mega-svc-link mega-svc-link-spotlight">
+      <a href="photo-framing.html#pf-live-studio" class="mega-svc-link mega-svc-link-spotlight">
         <div class="mega-svc-body">
           <div class="mega-svc-name">Live Frame Try-On Studio</div>
           <div class="mega-svc-meta">
@@ -881,7 +909,7 @@ function renderPrintMegaMenuPanel(services, activeLine = PRINT_MEGA_LINES[0].nam
       </div>
 
       <div class="mega-left-footer">
-        <a href="/print-studio" class="mega-cat-btn">
+        <a href="print-studio.html" class="mega-cat-btn">
           <span>All Print Studio (${printServices.length || 22})</span>
           ${iconSvg('arrowRight', 13)}
         </a>
@@ -929,7 +957,7 @@ function renderPrintMegaMenuPanel(services, activeLine = PRINT_MEGA_LINES[0].nam
     <div class="mega-desk-card">
       <div>
         <div class="mega-desk-banner">
-          <img src="${escapeHtml(lineMeta.image || '/assets/print-studio/cat-photo-printing.jpg')}" alt="${escapeHtml(selectedLine)}" loading="lazy">
+          <img src="${escapeHtml(lineMeta.image || 'assets/print-studio/cat-photo-printing.jpg')}" alt="${escapeHtml(selectedLine)}" loading="lazy">
           <div class="mega-desk-pill">
             <span class="mega-desk-dot"></span>
             <span>Print Lab · Lucknow</span>
@@ -1010,12 +1038,12 @@ export async function mountSiteShell(activeKey = 'home') {
 
       <header class="site-nav" id="site-nav">
         <div class="container site-nav-inner">
-          <a href="/" class="site-brand" aria-label="${OPDS_SITE.brandName} Home">
-            <img src="/assets/logo-bisen-one-point.svg" alt="${OPDS_SITE.brandName}" class="site-brand-logo">
+          <a href="index.html" class="site-brand" aria-label="${OPDS_SITE.brandName} Home">
+            <img src="assets/logo-bisen-one-point.svg" alt="${OPDS_SITE.brandName}" class="site-brand-logo">
           </a>
 
           <nav class="site-nav-links" aria-label="Primary Navigation">
-            <a href="/" class="site-nav-link ${activeKey === 'home' ? 'active' : ''}" data-i18n="nav.home">${t('nav.home')}</a>
+            <a href="index.html" class="site-nav-link ${activeKey === 'home' ? 'active' : ''}" data-i18n="nav.home">${t('nav.home')}</a>
 
             <div class="site-nav-item">
               <button type="button" id="opds-mega-trigger" class="site-nav-link ${isServicesActive ? 'active' : ''}" aria-expanded="false" aria-controls="opds-mega-menu">
@@ -1035,7 +1063,7 @@ export async function mountSiteShell(activeKey = 'home') {
               </button>
             </div>
 
-            <a href="/track-application" class="site-nav-link ${activeKey === 'track' ? 'active' : ''}" data-i18n="nav.track">${t('nav.track')}</a>
+            <a href="track-application.html" class="site-nav-link ${activeKey === 'track' ? 'active' : ''}" data-i18n="nav.track">${t('nav.track')}</a>
           </nav>
 
           <div class="mega-menu" id="opds-mega-menu" role="region" aria-label="Services Mega Menu"></div>
@@ -1048,10 +1076,10 @@ export async function mountSiteShell(activeKey = 'home') {
               ${iconSvg(isDark ? 'sun' : 'moon', 16)}
             </button>
             <span class="site-nav-divider site-nav-desktop-only" aria-hidden="true"></span>
-            <a href="/login.html" id="site-portal-cta" class="btn btn-secondary btn-sm site-nav-desktop-only">
+            <a href="login.html" id="site-portal-cta" class="btn btn-secondary btn-sm site-nav-desktop-only">
               ${iconSvg('user', 14)} <span data-i18n="nav.login">${t('nav.login')}</span>
             </a>
-            <a href="/services" class="btn btn-primary btn-sm site-nav-desktop-only site-nav-cta" data-i18n="nav.getStarted">
+            <a href="services.html" class="btn btn-primary btn-sm site-nav-desktop-only site-nav-cta" data-i18n="nav.getStarted">
               <span>${t('nav.getStarted')}</span> ${iconSvg('arrowRight', 13)}
             </a>
             <button type="button" class="icon-btn site-mobile-toggle" id="site-mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="site-mobile-drawer">
@@ -1062,11 +1090,11 @@ export async function mountSiteShell(activeKey = 'home') {
 
         <div class="site-mobile-drawer" id="site-mobile-drawer" aria-label="Mobile Navigation">
           <div class="site-mobile-nav-list">
-            <a href="/" class="site-mobile-link ${activeKey === 'home' ? 'active' : ''}">
+            <a href="index.html" class="site-mobile-link ${activeKey === 'home' ? 'active' : ''}">
               <span>Home</span>
               ${iconSvg('arrowRight', 14)}
             </a>
-            <a href="/services" class="site-mobile-link ${isServicesActive ? 'active' : ''}">
+            <a href="services.html" class="site-mobile-link ${isServicesActive ? 'active' : ''}">
               <span>All Services</span>
               ${iconSvg('arrowRight', 14)}
             </a>
@@ -1077,14 +1105,14 @@ export async function mountSiteShell(activeKey = 'home') {
                 ${iconSvg('chevronDown', 15)}
               </summary>
               <div class="site-mobile-sublist">
-                <a href="/student-corner" class="site-mobile-sublink site-mobile-sublink-all">View All Student Services →</a>
-                <a href="/student-corner?sub=Online%20Exam%20Forms" class="site-mobile-sublink">01 · Online Exam Forms</a>
-                <a href="/student-corner?sub=Admission%20Forms" class="site-mobile-sublink">02 · Admission Forms</a>
-                <a href="/student-corner?sub=Scholarship%20Forms" class="site-mobile-sublink">03 · Scholarship Forms</a>
-                <a href="/student-corner?sub=Admit%20Card%20%26%20Results" class="site-mobile-sublink">04 · Admit Card &amp; Results</a>
-                <a href="/student-corner?sub=Student%20Certificates" class="site-mobile-sublink">05 · Student Certificates</a>
-                <a href="/student-corner?sub=Photo%20%26%20Signature%20Resize" class="site-mobile-sublink">06 · Photo &amp; Signature Resize</a>
-                <a href="/student-corner#important-student-links" class="site-mobile-sublink">07 · Important Student Links</a>
+                <a href="student-corner.html" class="site-mobile-sublink site-mobile-sublink-all">View All Student Services →</a>
+                <a href="student-corner.html?sub=Online%20Exam%20Forms" class="site-mobile-sublink">01 · Online Exam Forms</a>
+                <a href="student-corner.html?sub=Admission%20Forms" class="site-mobile-sublink">02 · Admission Forms</a>
+                <a href="student-corner.html?sub=Scholarship%20Forms" class="site-mobile-sublink">03 · Scholarship Forms</a>
+                <a href="student-corner.html?sub=Admit%20Card%20%26%20Results" class="site-mobile-sublink">04 · Admit Card &amp; Results</a>
+                <a href="student-corner.html?sub=Student%20Certificates" class="site-mobile-sublink">05 · Student Certificates</a>
+                <a href="student-corner.html?sub=Photo%20%26%20Signature%20Resize" class="site-mobile-sublink">06 · Photo &amp; Signature Resize</a>
+                <a href="student-corner.html#important-student-links" class="site-mobile-sublink">07 · Important Student Links</a>
               </div>
             </details>
 
@@ -1094,28 +1122,28 @@ export async function mountSiteShell(activeKey = 'home') {
                 ${iconSvg('chevronDown', 15)}
               </summary>
               <div class="site-mobile-sublist">
-                <a href="/print-studio" class="site-mobile-sublink site-mobile-sublink-all">View All Print Studio →</a>
-                <a href="/photo-printing" class="site-mobile-sublink ${activeKey === 'photo-printing' ? 'active' : ''}">Photo Printing Services</a>
-                <a href="/photo-framing" class="site-mobile-sublink ${activeKey === 'photo-framing' ? 'active' : ''}">Photo Printing with Frames</a>
-                <a href="/pvc-cards" class="site-mobile-sublink ${activeKey === 'pvc-cards' ? 'active' : ''}">PVC Cards Printing</a>
+                <a href="print-studio.html" class="site-mobile-sublink site-mobile-sublink-all">View All Print Studio →</a>
+                <a href="photo-printing.html" class="site-mobile-sublink ${activeKey === 'photo-printing' ? 'active' : ''}">Photo Printing Services</a>
+                <a href="photo-framing.html" class="site-mobile-sublink ${activeKey === 'photo-framing' ? 'active' : ''}">Photo Printing with Frames</a>
+                <a href="pvc-cards.html" class="site-mobile-sublink ${activeKey === 'pvc-cards' ? 'active' : ''}">PVC Cards Printing</a>
               </div>
             </details>
 
-            <a href="/categories" class="site-mobile-link ${activeKey === 'categories' ? 'active' : ''}">
+            <a href="categories.html" class="site-mobile-link ${activeKey === 'categories' ? 'active' : ''}">
               <span>Service Categories</span>
               ${iconSvg('arrowRight', 14)}
             </a>
-            <a href="/track-application" class="site-mobile-link ${activeKey === 'track' ? 'active' : ''}">
+            <a href="track-application.html" class="site-mobile-link ${activeKey === 'track' ? 'active' : ''}">
               <span>Track Application</span>
               ${iconSvg('arrowRight', 14)}
             </a>
           </div>
 
           <div class="site-mobile-cta-row">
-            <a href="/login.html" id="site-portal-cta-mobile" class="btn btn-secondary">
+            <a href="login.html" id="site-portal-cta-mobile" class="btn btn-secondary">
               ${iconSvg('user', 15)} <span>Login / Account</span>
             </a>
-            <a href="/services" class="btn btn-primary">
+            <a href="services.html" class="btn btn-primary">
               <span>Get Started</span> ${iconSvg('arrowRight', 15)}
             </a>
           </div>
@@ -1286,7 +1314,7 @@ export async function mountSiteShell(activeKey = 'home') {
 
           <div class="footer-grid">
             <div class="footer-brand">
-              <span class="footer-logo-plate"><img src="/assets/logo-bisen-one-point.svg" alt="${OPDS_SITE.brandName}"></span>
+              <span class="footer-logo-plate"><img src="assets/logo-bisen-one-point.svg" alt="${OPDS_SITE.brandName}"></span>
               <p class="footer-brand-desc">
                 Independent citizen &amp; business digital facilitation center operated at ${OPDS_SITE.address}. Transparent pricing, documented checklists, and unified order tracking.
               </p>
@@ -1300,10 +1328,10 @@ export async function mountSiteShell(activeKey = 'home') {
             <div>
               <div class="footer-heading">Service Categories</div>
               <div class="footer-links">
-                <a href="/services">All Verified Services</a>
-                <a href="/categories">Category Directory</a>
+                <a href="services.html">All Verified Services</a>
+                <a href="categories.html">Category Directory</a>
                 ${OPDS_SITE.activeCategories.map((c) => `
-                  <a href="${c === 'Print & Custom Studio' ? '/print-studio' : c === 'Education & Career' ? '/student-corner' : `/services.html?category=${encodeURIComponent(c)}`}">${escapeHtml(c)}</a>
+                  <a href="${c === 'Print & Custom Studio' ? 'print-studio.html' : c === 'Education & Career' ? 'student-corner.html' : `services.html?category=${encodeURIComponent(c)}`}">${escapeHtml(c)}</a>
                 `).join('')}
               </div>
             </div>
@@ -1311,25 +1339,25 @@ export async function mountSiteShell(activeKey = 'home') {
             <div>
               <div class="footer-heading">Platform &amp; Portal</div>
               <div class="footer-links">
-                <a href="/how-it-works">How It Works</a>
-                <a href="/pricing">Pricing &amp; Packages</a>
-                <a href="/track-application">Track Application</a>
-                <a href="/customer-account-overview.html">Customer Portal</a>
-                <a href="/signup.html">Create Account</a>
-                <a href="/login.html?portal=admin">Admin Console</a>
+                <a href="how-it-works.html">How It Works</a>
+                <a href="pricing.html">Pricing &amp; Packages</a>
+                <a href="track-application.html">Track Application</a>
+                <a href="customer-account-overview.html">Customer Portal</a>
+                <a href="signup.html">Create Account</a>
+                <a href="login.html?portal=admin">Admin Console</a>
               </div>
             </div>
 
             <div>
               <div class="footer-heading">Help &amp; Policies</div>
               <div class="footer-links">
-                <a href="/help-center">Help Center</a>
-                <a href="/faqs">FAQs</a>
-                <a href="/contact">Contact Us</a>
-                <a href="/about">About Us</a>
-                <a href="/privacy-policy">Privacy Policy</a>
-                <a href="/terms">Terms &amp; Conditions</a>
-                <a href="/refund-policy">Refund &amp; Cancellation</a>
+                <a href="help-center.html">Help Center</a>
+                <a href="faqs.html">FAQs</a>
+                <a href="contact.html">Contact Us</a>
+                <a href="about.html">About Us</a>
+                <a href="privacy-policy.html">Privacy Policy</a>
+                <a href="terms.html">Terms &amp; Conditions</a>
+                <a href="refund-policy.html">Refund &amp; Cancellation</a>
               </div>
             </div>
 
@@ -1388,11 +1416,11 @@ export async function mountSiteShell(activeKey = 'home') {
     if (user) {
       const firstName = escapeHtml(String(user.name || t('nav.myAccount')).split(' ')[0]);
       if (desktopCta) {
-        desktopCta.href = '/customer-account-overview.html';
+        desktopCta.href = 'customer-account-overview.html';
         desktopCta.innerHTML = `${iconSvg('user', 14)} <span>${firstName} · Portal</span>`;
       }
       if (mobileCta) {
-        mobileCta.href = '/customer-account-overview.html';
+        mobileCta.href = 'customer-account-overview.html';
         mobileCta.innerHTML = `${iconSvg('user', 15)} <span>${firstName} · My Account</span>`;
       }
     }

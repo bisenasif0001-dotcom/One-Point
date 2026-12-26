@@ -75,13 +75,13 @@ function renderAuthPrompt() {
         View all submitted applications, track pipeline milestones, upload KYC documents, download GST invoices, and view live WhatsApp/SMS notifications.
       </p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a href="/login.html?returnUrl=${nextUrl}" class="btn btn-primary btn-lg">
+        <a href="login.html?returnUrl=${nextUrl}" class="btn btn-primary btn-lg">
           ${iconSvg('lock', 15)} Sign In with OTP / Password
         </a>
-        <a href="/signup.html?returnUrl=${nextUrl}" class="btn btn-secondary btn-lg">Create Free Account</a>
+        <a href="signup.html?returnUrl=${nextUrl}" class="btn btn-secondary btn-lg">Create Free Account</a>
       </div>
       <div style="margin-top:16px;font-size:13px;">
-        <a href="/track-application" style="color:var(--accent);font-weight:600;">Or track an application directly by Order ID &rarr;</a>
+        <a href="track-application.html" style="color:var(--accent);font-weight:600;">Or track an application directly by Order ID &rarr;</a>
       </div>
     </div>
   `;
@@ -234,7 +234,7 @@ function renderPortal() {
   document.getElementById('portal-logout-btn')?.addEventListener('click', async () => {
     try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
     localStorage.removeItem('opds_customer_session');
-    window.location.href = '/login.html';
+    window.location.href = 'login.html';
   });
 
   bindTabHandlers();
@@ -496,7 +496,7 @@ function renderTabBody() {
                 }).join('')}
               </div>
             ` : ''}
-            <div style="margin-top:12px;"><a href="/track-application.html?id=${encodeURIComponent(tr.order?.orderId)}" class="btn btn-secondary btn-sm">Open Full Public Tracker &rarr;</a></div>
+            <div style="margin-top:12px;"><a href="track-application.html?id=${encodeURIComponent(tr.order?.orderId)}" class="btn btn-secondary btn-sm">Open Full Public Tracker &rarr;</a></div>
           </div>
         ` : `<div style="font-size:13.5px;color:var(--ink-muted);">Select an order above to inspect its full processing pipeline.</div>`}
       </div>
@@ -637,7 +637,7 @@ function renderTabBody() {
                   <div style="display:flex;gap:7px;align-items:center;margin-bottom:5px;flex-wrap:wrap;">
                     <span class="badge badge-brand">${escapeHtml(String(n.channel || 'system').toUpperCase())}</span>
                     <span class="badge badge-neutral mono">${escapeHtml(n.event)}</span>
-                    ${n.orderId ? `<a href="/track-application.html?id=${encodeURIComponent(n.orderId)}" class="mono" style="font-size:12px;color:var(--accent);font-weight:700;">#${escapeHtml(n.orderId)}</a>` : ''}
+                    ${n.orderId ? `<a href="track-application.html?id=${encodeURIComponent(n.orderId)}" class="mono" style="font-size:12px;color:var(--accent);font-weight:700;">#${escapeHtml(n.orderId)}</a>` : ''}
                   </div>
                   <div style="font-size:13.5px;color:var(--ink);">${escapeHtml(n.message)}</div>
                 </div>

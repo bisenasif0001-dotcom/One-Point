@@ -1,11 +1,11 @@
 import { escapeHtml, mountSiteShell, whatsappLink } from './website-core.js';
 
 const TOPICS = [
-  { title: 'Applying & Choosing Services', desc: 'Compare 195+ services, inspect required documents before checkout, and choose variants.', href: '/services', cta: 'Browse Catalog' },
-  { title: 'Tracking Your Order Status', desc: 'Check live stage transitions (Verification -> Processing -> Completed) with your OPDS ID.', href: '/track-application', cta: 'Open Tracker' },
-  { title: 'Uploading & Downloading KYC Docs', desc: 'Upload PDF/JPG/PNG files securely and access 15-minute HMAC signed document links.', href: '/customer-account-vault.html', cta: 'Document Locker' },
-  { title: 'Payments, Failures & GST Receipts', desc: 'Retry incomplete Razorpay/PhonePe checkouts and download itemized GST PDF invoices.', href: '/customer-account-invoices.html', cta: 'Receipts & Invoices' },
-  { title: 'Refunds & Cancellations', desc: 'Understand pre-submission vs post-submission rules and 5–7 day bank refund timelines.', href: '/refund-policy', cta: 'Refund Policy' },
+  { title: 'Applying & Choosing Services', desc: 'Compare 195+ services, inspect required documents before checkout, and choose variants.', href: 'services.html', cta: 'Browse Catalog' },
+  { title: 'Tracking Your Order Status', desc: 'Check live stage transitions (Verification -> Processing -> Completed) with your OPDS ID.', href: 'track-application.html', cta: 'Open Tracker' },
+  { title: 'Uploading & Downloading KYC Docs', desc: 'Upload PDF/JPG/PNG files securely and access 15-minute HMAC signed document links.', href: 'customer-account-vault.html', cta: 'Document Locker' },
+  { title: 'Payments, Failures & GST Receipts', desc: 'Retry incomplete Razorpay/PhonePe checkouts and download itemized GST PDF invoices.', href: 'customer-account-invoices.html', cta: 'Receipts & Invoices' },
+  { title: 'Refunds & Cancellations', desc: 'Understand pre-submission vs post-submission rules and 5–7 day bank refund timelines.', href: 'refund-policy.html', cta: 'Refund Policy' },
   { title: 'Lucknow Desk & WhatsApp Support', desc: 'Reach our team at Milan Tower, Kursi Road, Lucknow or WhatsApp +91 9473946181.', href: whatsappLink('Hello One Point Helpdesk, I need assistance.'), cta: 'Message WhatsApp' },
 ];
 

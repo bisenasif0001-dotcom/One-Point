@@ -16,7 +16,7 @@ const PILLAR_INFO = {
     num: '01',
     icon: 'idCard',
     accent: '#125696',
-    image: '/assets/site/categories/identity-cards.jpg',
+    image: 'assets/site/categories/identity-cards.jpg',
     scope: 'PAN · Aadhaar · Voter ID · UDID',
     preferredSlugs: ['new-pan', 'aadhaar-appointment-assistance', 'voter-id', 'aadhaar-pvc-card'],
   },
@@ -24,7 +24,7 @@ const PILLAR_INFO = {
     num: '02',
     icon: 'fileText',
     accent: '#125696',
-    image: '/assets/site/categories/govt-certificates.jpg',
+    image: 'assets/site/categories/govt-certificates.jpg',
     scope: 'Income · Caste · Domicile · Birth',
     preferredSlugs: ['income-certificate', 'caste-certificate', 'birth-certificate', 'domicile-certificate'],
   },
@@ -32,7 +32,7 @@ const PILLAR_INFO = {
     num: '03',
     icon: 'globe',
     accent: '#125696',
-    image: '/assets/site/categories/passport-pcc.jpg',
+    image: 'assets/site/categories/passport-pcc.jpg',
     scope: 'Fresh · Tatkaal · Renewal · PCC',
     preferredSlugs: ['passport-assistance', 'tatkal-passport', 'pcc-guidance', 'passport-renewal'],
   },
@@ -40,7 +40,7 @@ const PILLAR_INFO = {
     num: '04',
     icon: 'car',
     accent: '#D2A12A',
-    image: '/assets/site/categories/driving-rto.jpg',
+    image: 'assets/site/categories/driving-rto.jpg',
     scope: 'DL · Learner · RC · HSRP · Challan',
     preferredSlugs: ['driving-license', 'learners-licence-online-application-support', 'rc-transfer-assistance', 'hsrp-number-plate-booking-assistance'],
   },
@@ -48,7 +48,7 @@ const PILLAR_INFO = {
     num: '05',
     icon: 'heart',
     accent: '#125696',
-    image: '/assets/site/categories/ration-welfare.jpg',
+    image: 'assets/site/categories/ration-welfare.jpg',
     scope: 'Ration · Ayushman · Pension · PM Kisan',
     preferredSlugs: ['ration-card', 'ayushman-card', 'old-age-pension-application-assistance', 'pm-kisan'],
   },
@@ -56,7 +56,7 @@ const PILLAR_INFO = {
     num: '06',
     icon: 'shield',
     accent: '#125696',
-    image: '/assets/site/categories/police-legal.jpg',
+    image: 'assets/site/categories/police-legal.jpg',
     scope: 'Verification · FIR · Cyber · Drafting',
     preferredSlugs: ['police-verification', 'online-fir-police-complaint', 'cyber-fraud-complaint-filing', 'legal-drafting'],
   },
@@ -64,7 +64,7 @@ const PILLAR_INFO = {
     num: '07',
     icon: 'briefcase',
     accent: '#125696',
-    image: '/assets/site/categories/business-tax-gst.jpg',
+    image: 'assets/site/categories/business-tax-gst.jpg',
     scope: 'GST · ITR · MSME · FSSAI · Company',
     preferredSlugs: ['gst-registration', 'msme-registration', 'itr-filing-consultancy', 'fssai'],
   },
@@ -72,7 +72,7 @@ const PILLAR_INFO = {
     num: '08',
     icon: 'graduationCap',
     accent: '#125696',
-    image: '/assets/site/categories/education-career.jpg',
+    image: 'assets/site/categories/education-career.jpg',
     scope: 'Exam Forms · Admissions · Scholarships',
     preferredSlugs: ['online-exam-forms', 'school-college-admission', 'scholarship-services', 'admit-card-result'],
   },
@@ -80,7 +80,7 @@ const PILLAR_INFO = {
     num: '09',
     icon: 'printer',
     accent: '#D2A12A',
-    image: '/assets/site/categories/print-custom-studio.jpg',
+    image: 'assets/site/categories/print-custom-studio.jpg',
     scope: 'Photo Prints (Passport–13×19"), Photo Frames & PVC Cards',
     preferredSlugs: ['passport-photo', 'print-frame-combo', 'pvc-aadhaar-card', 'pvc-id-card'],
   },
@@ -117,9 +117,9 @@ function pickFeaturedForCategory(items, preferredSlugs = [], limit = 3) {
 const CX_STUDIO = 'Print & Custom Studio';
 
 function cxCategoryHref(cat) {
-  if (cat === 'Education & Career') return '/student-corner';
-  if (cat === CX_STUDIO) return '/print-studio';
-  return `/services.html?category=${encodeURIComponent(cat)}`;
+  if (cat === 'Education & Career') return 'student-corner.html';
+  if (cat === CX_STUDIO) return 'print-studio.html';
+  return `services.html?category=${encodeURIComponent(cat)}`;
 }
 
 function cxHighlight(text, q) {
@@ -202,8 +202,8 @@ function renderHomePrintStudio(services) {
     {
       subCategory: 'Photo Printing Services',
       title: 'Photo Printing Services',
-      href: '/photo-printing',
-      image: '/assets/print-studio/cat-photo-printing.jpg',
+      href: 'photo-printing.html',
+      image: 'assets/print-studio/cat-photo-printing.jpg',
       alt: 'Photo printing studio desk with Epson photo printer, passport photo sheets, albums, and glossy prints',
       spec: 'GLOSSY & MATTE · PASSPORT TO 13×19"',
       desc: 'Passport & visa photo sheets, 4×6 postcard prints, portrait A4/A3 sheets, and oversized 13×19" gallery enlargements.',
@@ -213,8 +213,8 @@ function renderHomePrintStudio(services) {
     {
       subCategory: 'Photo Printing with Frames',
       title: 'Photo Printing with Frames',
-      href: '/photo-framing',
-      image: '/assets/print-studio/cat-photo-framing.jpg',
+      href: 'photo-framing.html',
+      image: 'assets/print-studio/cat-photo-framing.jpg',
       alt: 'Custom photo framing workshop with wooden and matte frames, frame mouldings, and Epson SureColor printer',
       spec: 'WOOD & MATTE FRAMES · READY TO HANG',
       desc: 'Custom walnut & matte-black wall frames, print-and-frame gifting combos, and archival degree & certificate framing.',
@@ -224,8 +224,8 @@ function renderHomePrintStudio(services) {
     {
       subCategory: 'PVC Cards Printing',
       title: 'PVC Cards Printing',
-      href: '/pvc-cards',
-      image: '/assets/print-studio/cat-pvc-cards.jpg',
+      href: 'pvc-cards.html',
+      image: 'assets/print-studio/cat-pvc-cards.jpg',
       alt: 'Epson EcoTank PVC ID card printer printing waterproof CR80 student, corporate, and document cards on a studio desk',
       spec: 'WATERPROOF CR80 · 800μm SMART PVC',
       desc: 'Durable ATM-thickness waterproof PVC printing for student IDs, employee badges, QR business cards, and document reprints.',
@@ -695,7 +695,7 @@ function wireWorkbench(services) {
               <span class="wb-track-badge">${escapeHtml(app.statusLabel || app.status || 'Active')}</span>
             </div>
             <div class="wb-track-service">${escapeHtml(app.serviceName || 'Citizen Service')}</div>
-            <a href="/track-application.html?id=${encodeURIComponent(app.orderId || id)}" class="btn wb-btn-primary" style="width:100%;">Open Full Tracker Timeline &rarr;</a>
+            <a href="track-application.html?id=${encodeURIComponent(app.orderId || id)}" class="btn wb-btn-primary" style="width:100%;">Open Full Tracker Timeline &rarr;</a>
           </div>
         `;
       } catch (err) {
@@ -731,7 +731,7 @@ function wireCommandSearch(services) {
             <span class="mono search-result-price">${escapeHtml(getDisplayPrice(s))}</span>
           </a>
         `).join('')
-      : `<div class="search-empty">No matching service for &ldquo;${escapeHtml(query)}&rdquo; — <a href="/services.html?q=${encodeURIComponent(query)}">Browse full catalog &rarr;</a></div>`;
+      : `<div class="search-empty">No matching service for &ldquo;${escapeHtml(query)}&rdquo; — <a href="services.html?q=${encodeURIComponent(query)}">Browse full catalog &rarr;</a></div>`;
     drop.hidden = false;
   };
 
@@ -748,7 +748,7 @@ function wireCommandSearch(services) {
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      window.location.href = `/services.html?q=${encodeURIComponent(input.value.trim())}`;
+      window.location.href = `services.html?q=${encodeURIComponent(input.value.trim())}`;
     });
   }
 }
@@ -828,7 +828,7 @@ async function hydrateSystemTelemetry(services) {
               <span style="color:#D2A12A;margin-left:6px;font-weight:700;">${escapeHtml(app.displayStatus || app.statusLabel || app.status || 'Active')}</span>
               <div style="font-size:11.5px;color:rgba(226,232,240,0.75);">${escapeHtml(serviceName)}</div>
             </div>
-            <a href="/track-application.html?id=${encodeURIComponent(app.orderId || id)}" style="color:#DFB853;font-weight:700;font-size:12px;">Timeline &rarr;</a>
+            <a href="track-application.html?id=${encodeURIComponent(app.orderId || id)}" style="color:#DFB853;font-weight:700;font-size:12px;">Timeline &rarr;</a>
           </div>
         `;
       } catch (err) {
@@ -867,7 +867,7 @@ function wireInteractiveJourney() {
       telVal: '155+ Verified Services · 9 Desks',
       telSub: 'Synced live with One Point Service OS catalog',
       ctaText: 'Browse All Services',
-      ctaHref: '/services',
+      ctaHref: 'services.html',
     },
     {
       pill: 'STAGE 02 OF 06 · SMART INTAKE',
@@ -878,7 +878,7 @@ function wireInteractiveJourney() {
       telVal: '~2 Min Smart Intake · OTP Ready',
       telSub: 'Auto-creates your private customer tracking account',
       ctaText: 'Sign In via Mobile OTP',
-      ctaHref: '/login.html',
+      ctaHref: 'login.html',
     },
     {
       pill: 'STAGE 03 OF 06 · SIGNED VAULT',
@@ -889,7 +889,7 @@ function wireInteractiveJourney() {
       telVal: 'TLS-Encrypted Customer Vault',
       telSub: 'Accessible only to you & your assigned desk operator',
       ctaText: 'Open Customer Vault',
-      ctaHref: '/customer-account-vault.html',
+      ctaHref: 'customer-account-vault.html',
     },
     {
       pill: 'STAGE 04 OF 06 · VERIFIED CHECKOUT',
@@ -900,7 +900,7 @@ function wireInteractiveJourney() {
       telVal: 'Zero Card Storage · Instant Invoice',
       telSub: 'Every transaction reconciled with official order ID',
       ctaText: 'Inspect Fee Matrix',
-      ctaHref: '/pricing',
+      ctaHref: 'pricing.html',
     },
     {
       pill: 'STAGE 05 OF 06 · LIVE SLA PIPELINE',
@@ -911,7 +911,7 @@ function wireInteractiveJourney() {
       telVal: 'OPDS-2026-XXXX · Live Timeline',
       telSub: 'Real-time status visible 24/7 on web & portal',
       ctaText: 'Track an Application',
-      ctaHref: '/track-application',
+      ctaHref: 'track-application.html',
     },
     {
       pill: 'STAGE 06 OF 06 · DIGITAL + DESK DELIVERY',
@@ -922,7 +922,7 @@ function wireInteractiveJourney() {
       telVal: 'Digital Vault + In-Store Pickup',
       telSub: 'Complete archive saved in your Order History',
       ctaText: 'Explore Print Studio',
-      ctaHref: '/print-studio',
+      ctaHref: 'print-studio.html',
     },
   ];
 

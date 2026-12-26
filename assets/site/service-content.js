@@ -4,9 +4,9 @@
 // Print Studio, Student Corner, and all 7 Citizen & Business Desks.
 
 const PRINT_SUB_ROUTES = {
-  'Photo Printing Services': { route: '/photo-printing', navKey: 'photo-printing' },
-  'Photo Printing with Frames': { route: '/photo-framing', navKey: 'photo-framing' },
-  'PVC Cards Printing': { route: '/pvc-cards', navKey: 'pvc-cards' },
+  'Photo Printing Services': { route: 'photo-printing.html', navKey: 'photo-printing' },
+  'Photo Printing with Frames': { route: 'photo-framing.html', navKey: 'photo-framing' },
+  'PVC Cards Printing': { route: 'pvc-cards.html', navKey: 'pvc-cards' },
 };
 
 const PHOTO_USE_CASES = {
@@ -76,7 +76,7 @@ function buildPrintStudioContent(svc) {
   const sub = svc.subCategory || 'Photo Printing Services';
   const spec = svc.variant || sub;
   const timeline = svc.duration || 'Same day';
-  const subInfo = PRINT_SUB_ROUTES[sub] || { route: '/print-studio', navKey: 'print-studio' };
+  const subInfo = PRINT_SUB_ROUTES[sub] || { route: 'print-studio.html', navKey: 'print-studio' };
   const docs = Array.isArray(svc.requiredDocs) && svc.requiredDocs.length
     ? svc.requiredDocs
     : ['High-Resolution Photo / Print File', 'Mobile Number for Proof Confirmation'];
@@ -104,7 +104,7 @@ function buildPrintStudioContent(svc) {
 
   const breadcrumbs = [
     { label: 'Home', href: '/' },
-    { label: 'Print Studio', href: '/print-studio' },
+    { label: 'Print Studio', href: 'print-studio.html' },
     { label: sub, href: subInfo.route },
     { label: name, href: '' },
   ];
@@ -341,8 +341,8 @@ function buildStudentCornerContent(svc) {
 
   const breadcrumbs = [
     { label: 'Home', href: '/' },
-    { label: 'Student Corner', href: '/student-corner' },
-    { label: sub, href: `/student-corner?sub=${encodeURIComponent(sub)}` },
+    { label: 'Student Corner', href: 'student-corner.html' },
+    { label: sub, href: `student-corner.html?sub=${encodeURIComponent(sub)}` },
     { label: name, href: '' },
   ];
 
@@ -440,7 +440,7 @@ function buildStudentCornerContent(svc) {
         noticeTitle: 'One Point Student Desk Assurance',
         noticeBody: 'Spec-checked formatting, clean printouts, and fast turnaround at One Point Student Desk, Milan Tower, Kursi Road, Lucknow.',
         browseRelatedLabel: `More in ${sub}`,
-        browseRelatedHref: `/student-corner?sub=${encodeURIComponent(sub)}`,
+        browseRelatedHref: `student-corner.html?sub=${encodeURIComponent(sub)}`,
         relatedCtaLabel: 'Open',
       },
       breadcrumbs,
@@ -685,7 +685,7 @@ function buildStudentCornerContent(svc) {
       noticeTitle: 'Student Facilitation Notice',
       noticeBody: 'One Point Student Desk is an independent assistance center in Lucknow. Official board, university, or exam portal fees are separated from our desk fee, and final approval/results rest with respective institutions.',
       browseRelatedLabel: `More in ${sub}`,
-      browseRelatedHref: `/student-corner?sub=${encodeURIComponent(sub)}`,
+      browseRelatedHref: `student-corner.html?sub=${encodeURIComponent(sub)}`,
       relatedCtaLabel: 'Apply',
     },
     breadcrumbs,
@@ -712,8 +712,8 @@ function buildCitizenDeskContent(svc) {
 
   const breadcrumbs = [
     { label: 'Home', href: '/' },
-    { label: 'Citizen Services', href: '/services' },
-    { label: cat, href: `/services.html?category=${encodeURIComponent(cat)}` },
+    { label: 'Citizen Services', href: 'services.html' },
+    { label: cat, href: `services.html?category=${encodeURIComponent(cat)}` },
     { label: name, href: '' },
   ];
 
@@ -1286,7 +1286,7 @@ function buildCitizenDeskContent(svc) {
       noticeTitle: 'Transparency Notice',
       noticeBody: 'Official government/portal fees are separated from One Point facilitation charges. One Point Digital Services is an independent assisted-service center in Lucknow and final approval depends solely on respective official authorities.',
       browseRelatedLabel: `All ${cat}`,
-      browseRelatedHref: `/services.html?category=${encodeURIComponent(cat)}`,
+      browseRelatedHref: `services.html?category=${encodeURIComponent(cat)}`,
       relatedCtaLabel: 'Apply',
     },
     breadcrumbs,

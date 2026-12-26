@@ -150,7 +150,7 @@ if (resolvedInitialCat === 'Print & Custom Studio' || resolvedInitialCat === 'Ed
   if (params.get('sub')) forward.set('sub', params.get('sub'));
   if (params.get('q')) forward.set('q', params.get('q'));
   const qs = forward.toString();
-  const dest = resolvedInitialCat === 'Print & Custom Studio' ? '/print-studio' : '/student-corner';
+  const dest = resolvedInitialCat === 'Print & Custom Studio' ? 'print-studio.html' : 'student-corner.html';
   window.location.replace(qs ? `${dest}?${qs}` : dest);
 }
 
@@ -231,7 +231,7 @@ function syncUrl() {
   if (state.view === 'list') next.set('view', 'list');
 
   const qs = next.toString();
-  const basePath = window.location.pathname || '/services.html';
+  const basePath = window.location.pathname || 'services.html';
   const targetUrl = qs ? `${basePath}?${qs}` : basePath;
   window.history.replaceState(null, '', targetUrl);
 
@@ -248,8 +248,8 @@ function renderHero() {
   const breadcrumbEl = document.getElementById('svc-breadcrumb');
   if (breadcrumbEl) {
     breadcrumbEl.innerHTML = state.category === 'All'
-      ? '<a href="/">Home</a><span>/</span><span>Citizen Services</span>'
-      : `<a href="/">Home</a><span>/</span><a href="/services.html" id="svc-bc-all">Citizen Services</a><span>/</span><span>${escapeHtml(state.category)}</span>`;
+      ? '<a href="index.html">Home</a><span>/</span><span>Citizen Services</span>'
+      : `<a href="index.html">Home</a><span>/</span><a href="services.html" id="svc-bc-all">Citizen Services</a><span>/</span><span>${escapeHtml(state.category)}</span>`;
     const bcAll = document.getElementById('svc-bc-all');
     if (bcAll) {
       bcAll.addEventListener('click', (e) => {
@@ -309,11 +309,11 @@ function renderHero() {
 
 function selectCategory(cat, shouldScroll = false) {
   if (cat === 'Print & Custom Studio') {
-    window.location.href = '/print-studio';
+    window.location.href = 'print-studio.html';
     return;
   }
   if (cat === 'Education & Career') {
-    window.location.href = '/student-corner';
+    window.location.href = 'student-corner.html';
     return;
   }
   state.category = CITIZEN_DESKS.includes(cat) ? cat : 'All';

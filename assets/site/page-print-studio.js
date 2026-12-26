@@ -13,10 +13,10 @@ import { renderPrintProductPreview } from './print-previews.js';
 const PRINT_CATEGORY = 'Print & Custom Studio';
 
 const PRINT_PAGE_ROUTES = {
-  All: '/print-studio',
-  'Photo Printing Services': '/photo-printing',
-  'Photo Printing with Frames': '/photo-framing',
-  'PVC Cards Printing': '/pvc-cards',
+  All: 'print-studio.html',
+  'Photo Printing Services': 'photo-printing.html',
+  'Photo Printing with Frames': 'photo-framing.html',
+  'PVC Cards Printing': 'pvc-cards.html',
 };
 
 const PRINT_SECTION_ORDER = [
@@ -30,7 +30,7 @@ const SECTION_META = {
     num: '01',
     key: 'photo',
     icon: 'sparkles',
-    image: '/assets/print-studio/cat-photo-printing.jpg',
+    image: 'assets/print-studio/cat-photo-printing.jpg',
     imageAlt: 'Photo printing studio desk with Epson photo printer, passport photo sheets, albums, and glossy prints',
     cardDesc: 'Passport photographs, mini prints, postcard prints and standard to oversized photo printing.',
     sectionDesc: 'Lab-grade glossy and matte photo printing in standard and oversized studio formats.',
@@ -43,7 +43,7 @@ const SECTION_META = {
     num: '02',
     key: 'frame',
     icon: 'layers',
-    image: '/assets/print-studio/cat-photo-framing.jpg',
+    image: 'assets/print-studio/cat-photo-framing.jpg',
     imageAlt: 'Custom photo framing workshop with wooden and matte frames, frame mouldings, and Epson SureColor printer',
     cardDesc: 'Custom photo frames, print-and-frame combos and certificate framing.',
     sectionDesc: 'Ready-to-hang photo frames, print and frame combos, and certificate printing and framing.',
@@ -56,7 +56,7 @@ const SECTION_META = {
     num: '03',
     key: 'pvc',
     icon: 'idCard',
-    image: '/assets/print-studio/cat-pvc-cards.jpg',
+    image: 'assets/print-studio/cat-pvc-cards.jpg',
     imageAlt: 'Epson EcoTank PVC ID card printer printing waterproof CR80 student, corporate, and document cards on a studio desk',
     cardDesc: 'Waterproof CR80 PVC cards for personal, student, employee and business use.',
     sectionDesc: 'Waterproof CR80 smart-card-thickness PVC printing for personal, student and utility cards.',
@@ -155,7 +155,7 @@ function syncUrl() {
   if (state.query.trim()) next.set('q', state.query.trim());
 
   const qs = next.toString();
-  const basePath = window.location.pathname || PRINT_PAGE_ROUTES[isDedicatedPage ? lockedCategory : 'All'] || '/print-studio';
+  const basePath = window.location.pathname || PRINT_PAGE_ROUTES[isDedicatedPage ? lockedCategory : 'All'] || 'print-studio.html';
   window.history.replaceState(null, '', qs ? `${basePath}?${qs}` : basePath);
 
   if (isDedicatedPage) {
@@ -272,7 +272,7 @@ function renderCategoryCards() {
       num: '00',
       key: 'photo',
       icon: 'printer',
-      image: '/assets/print-studio/cat-photo-printing.jpg',
+      image: 'assets/print-studio/cat-photo-printing.jpg',
       imageAlt: sub,
       cardDesc: sub,
     };
@@ -336,7 +336,7 @@ function renderDedicatedTabs() {
       ? printServices.length
       : printServices.filter((s) => s.subCategory === tab).length;
     const isActive = tab === lockedCategory;
-    const href = PRINT_PAGE_ROUTES[tab] || '/print-studio';
+    const href = PRINT_PAGE_ROUTES[tab] || 'print-studio.html';
     return `
       <a
         href="${href}"
@@ -595,7 +595,7 @@ function renderSections() {
     const items = filtered.filter((s) => s.subCategory === group);
     if (!items.length) return '';
     const meta = SECTION_META[group] || { num: '00', key: 'photo', icon: 'printer', sectionDesc: group };
-    const pageHref = PRINT_PAGE_ROUTES[group] || '/print-studio';
+    const pageHref = PRINT_PAGE_ROUTES[group] || 'print-studio.html';
 
     return `
       <section class="psc-group psc-group-${meta.key}" aria-label="${escapeHtml(group)}">

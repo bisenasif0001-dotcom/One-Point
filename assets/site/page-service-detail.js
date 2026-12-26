@@ -31,8 +31,8 @@ function renderServiceDetail(detail) {
     ? rich.breadcrumbs
     : [
         { label: 'Home', href: '/' },
-        { label: 'Services', href: '/services' },
-        { label: svc.category, href: `/services.html?category=${encodeURIComponent(svc.category)}` },
+        { label: 'Services', href: 'services.html' },
+        { label: svc.category, href: `services.html?category=${encodeURIComponent(svc.category)}` },
         { label: svc.name, href: '' },
       ];
   const variants = Array.isArray(svc.variants) ? svc.variants : [];
@@ -240,7 +240,7 @@ function renderServiceDetail(detail) {
                 <div class="section-eyebrow">More In ${escapeHtml(svc.subCategory || svc.category)}</div>
                 <h2 class="section-title">Related Services</h2>
               </div>
-              <a href="${escapeHtml(labels.browseRelatedHref || `/services.html?category=${encodeURIComponent(svc.category)}`)}" class="btn btn-secondary btn-sm">${escapeHtml(labels.browseRelatedLabel || 'Browse Category')}</a>
+              <a href="${escapeHtml(labels.browseRelatedHref || `services.html?category=${encodeURIComponent(svc.category)}`)}" class="btn btn-secondary btn-sm">${escapeHtml(labels.browseRelatedLabel || 'Browse Category')}</a>
             </div>
             <div class="grid-3">
               ${related.map((r) => `
@@ -283,7 +283,7 @@ function renderServiceDetail(detail) {
   const slug = resolveSlug();
   const root = document.getElementById('service-detail-root');
   if (!slug) {
-    window.location.replace('/services');
+    window.location.replace('services.html');
     return;
   }
   try {
@@ -300,7 +300,7 @@ function renderServiceDetail(detail) {
             <div class="card" style="padding:34px;text-align:center;">
               <h1 style="font-size:24px;font-weight:800;margin-bottom:8px;">Service Not Found</h1>
               <p style="color:var(--ink-muted);margin-bottom:18px;">${escapeHtml(err.message || 'This service may have been updated or deactivated.')}</p>
-              <a href="/services" class="btn btn-primary">Explore All Active Services</a>
+              <a href="services.html" class="btn btn-primary">Explore All Active Services</a>
             </div>
           </div>
         </section>

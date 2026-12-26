@@ -83,7 +83,7 @@ function renderMissingService(services) {
           </a>
         `).join('')}
       </div>
-      <a href="/services" class="btn btn-primary">Explore Full Service Catalog ${iconSvg('arrowRight', 15)}</a>
+      <a href="services.html" class="btn btn-primary">Explore Full Service Catalog ${iconSvg('arrowRight', 15)}</a>
     </div>
   `;
 }
@@ -116,8 +116,8 @@ function renderCheckoutForm() {
               <strong>Have a One Point account?</strong> Sign in to auto-fill profile details and sync directly to your Customer Portal.
             </div>
             <div style="display:flex;gap:8px;">
-              <a href="/login.html?returnUrl=${returnHere}" class="btn btn-secondary btn-sm">Sign In</a>
-              <a href="/signup.html?returnUrl=${returnHere}" class="btn btn-primary btn-sm">Create Account</a>
+              <a href="login.html?returnUrl=${returnHere}" class="btn btn-secondary btn-sm">Sign In</a>
+              <a href="signup.html?returnUrl=${returnHere}" class="btn btn-primary btn-sm">Create Account</a>
             </div>
           </div>
         ` : `
@@ -225,7 +225,7 @@ function renderCheckoutForm() {
             </div>
             <label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:12.5px;color:var(--ink-2);cursor:pointer;">
               <input type="checkbox" id="bk-consent" required style="margin-top:3px;">
-              <span>I confirm submitted information is true and accept the <a href="/terms" style="color:var(--accent);font-weight:600;">Terms</a> &amp; <a href="/refund-policy" style="color:var(--accent);font-weight:600;">Refund Policy</a>.</span>
+              <span>I confirm submitted information is true and accept the <a href="terms.html" style="color:var(--accent);font-weight:600;">Terms</a> &amp; <a href="refund-policy.html" style="color:var(--accent);font-weight:600;">Refund Policy</a>.</span>
             </label>
           </div>
 
@@ -370,7 +370,7 @@ async function handleBookingSubmit(e) {
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <a href="${whatsappLink(waText)}" target="_blank" rel="noopener" class="btn btn-whatsapp">${iconSvg('whatsapp', 15)} Send Details on WhatsApp</a>
             <a href="${serviceDetailUrl(activeService.slug)}" class="btn btn-secondary">Back to Service Details</a>
-            <a href="/services" class="btn btn-ghost">Browse All Services</a>
+            <a href="services.html" class="btn btn-ghost">Browse All Services</a>
           </div>
         </div>
       `;
@@ -471,10 +471,10 @@ function renderConfirmationView() {
             ` : (!isPaid ? `
               <button type="button" id="retry-pay-btn" class="btn btn-secondary">${iconSvg('creditCard', 15)} Retry Payment Gateway</button>
             ` : '')}
-            <a href="/track-application.html?id=${encodeURIComponent(order.orderId || '')}" class="btn btn-secondary">
+            <a href="track-application.html?id=${encodeURIComponent(order.orderId || '')}" class="btn btn-secondary">
               Track Live Status ${iconSvg('arrowRight', 14)}
             </a>
-            <a href="/customer-account-overview.html" class="btn btn-ghost">Open Customer Portal</a>
+            <a href="customer-account-overview.html" class="btn btn-ghost">Open Customer Portal</a>
           </div>
         </div>
 

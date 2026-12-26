@@ -78,8 +78,8 @@ function buildCertificateSvg(landscape = false) {
 
 const SAMPLE_PHOTOS = {
   none: null,
-  wedding: '/assets/print-studio/frames/samples/sample-wedding.webp',
-  family: '/assets/print-studio/frames/samples/sample-family.webp',
+  wedding: 'assets/print-studio/frames/samples/sample-wedding.webp',
+  family: 'assets/print-studio/frames/samples/sample-family.webp',
   botanical: BOTANICAL_SVG_DATA,
   certificate: 'DYNAMIC_CERT',
 };
@@ -109,11 +109,11 @@ const FRAMES = [
     windowPortrait: { left: 17.46, top: 14.19, width: 64.96, height: 71.52 },
     windowLandscape: { left: 14.19, top: 17.58, width: 71.52, height: 64.96 },
     views: {
-      front: '/assets/print-studio/frames/regal-heritage/front.webp',
-      frontLandscape: '/assets/print-studio/frames/regal-heritage/front-landscape.webp',
-      corner: '/assets/print-studio/frames/regal-heritage/corner.webp',
-      layered: '/assets/print-studio/frames/regal-heritage/layered.webp',
-      side: '/assets/print-studio/frames/regal-heritage/side.webp',
+      front: 'assets/print-studio/frames/regal-heritage/front.webp',
+      frontLandscape: 'assets/print-studio/frames/regal-heritage/front-landscape.webp',
+      corner: 'assets/print-studio/frames/regal-heritage/corner.webp',
+      layered: 'assets/print-studio/frames/regal-heritage/layered.webp',
+      side: 'assets/print-studio/frames/regal-heritage/side.webp',
     },
   },
   {
@@ -133,11 +133,11 @@ const FRAMES = [
     windowPortrait: { left: 11.60, top: 9.71, width: 77.18, height: 81.81 },
     windowLandscape: { left: 9.71, top: 11.22, width: 81.81, height: 77.18 },
     views: {
-      front: '/assets/print-studio/frames/emberstone/front.webp',
-      frontLandscape: '/assets/print-studio/frames/emberstone/front-landscape.webp',
-      corner: '/assets/print-studio/frames/emberstone/corner.webp',
-      layered: '/assets/print-studio/frames/emberstone/layered.webp',
-      side: '/assets/print-studio/frames/emberstone/side.webp',
+      front: 'assets/print-studio/frames/emberstone/front.webp',
+      frontLandscape: 'assets/print-studio/frames/emberstone/front-landscape.webp',
+      corner: 'assets/print-studio/frames/emberstone/corner.webp',
+      layered: 'assets/print-studio/frames/emberstone/layered.webp',
+      side: 'assets/print-studio/frames/emberstone/side.webp',
     },
   },
   {
@@ -157,11 +157,11 @@ const FRAMES = [
     windowPortrait: { left: 19.67, top: 15.33, width: 60.42, height: 68.80 },
     windowLandscape: { left: 15.33, top: 19.91, width: 68.80, height: 60.42 },
     views: {
-      front: '/assets/print-studio/frames/regal-aurelia/front.webp',
-      frontLandscape: '/assets/print-studio/frames/regal-aurelia/front-landscape.webp',
-      corner: '/assets/print-studio/frames/regal-aurelia/corner.webp',
-      layered: '/assets/print-studio/frames/regal-aurelia/layered.webp',
-      side: '/assets/print-studio/frames/regal-aurelia/side.webp',
+      front: 'assets/print-studio/frames/regal-aurelia/front.webp',
+      frontLandscape: 'assets/print-studio/frames/regal-aurelia/front-landscape.webp',
+      corner: 'assets/print-studio/frames/regal-aurelia/corner.webp',
+      layered: 'assets/print-studio/frames/regal-aurelia/layered.webp',
+      side: 'assets/print-studio/frames/regal-aurelia/side.webp',
     },
   },
   {
@@ -181,11 +181,11 @@ const FRAMES = [
     windowPortrait: { left: 20.17, top: 16.19, width: 59.54, height: 68.10 },
     windowLandscape: { left: 16.19, top: 20.29, width: 68.10, height: 59.54 },
     views: {
-      front: '/assets/print-studio/frames/regal-windsor/front.webp',
-      frontLandscape: '/assets/print-studio/frames/regal-windsor/front-landscape.webp',
-      corner: '/assets/print-studio/frames/regal-windsor/corner.webp',
-      layered: '/assets/print-studio/frames/regal-windsor/layered.webp',
-      side: '/assets/print-studio/frames/regal-windsor/side.webp',
+      front: 'assets/print-studio/frames/regal-windsor/front.webp',
+      frontLandscape: 'assets/print-studio/frames/regal-windsor/front-landscape.webp',
+      corner: 'assets/print-studio/frames/regal-windsor/corner.webp',
+      layered: 'assets/print-studio/frames/regal-windsor/layered.webp',
+      side: 'assets/print-studio/frames/regal-windsor/side.webp',
     },
   },
   {
@@ -205,11 +205,11 @@ const FRAMES = [
     windowPortrait: { left: 19.76, top: 15.81, width: 60.24, height: 68.57 },
     windowLandscape: { left: 15.81, top: 20.00, width: 68.57, height: 60.24 },
     views: {
-      front: '/assets/print-studio/frames/regal-noir/front.webp',
-      frontLandscape: '/assets/print-studio/frames/regal-noir/front-landscape.webp',
-      corner: '/assets/print-studio/frames/regal-noir/corner.webp',
-      layered: '/assets/print-studio/frames/regal-noir/layered.webp',
-      side: '/assets/print-studio/frames/regal-noir/side.webp',
+      front: 'assets/print-studio/frames/regal-noir/front.webp',
+      frontLandscape: 'assets/print-studio/frames/regal-noir/front-landscape.webp',
+      corner: 'assets/print-studio/frames/regal-noir/corner.webp',
+      layered: 'assets/print-studio/frames/regal-noir/layered.webp',
+      side: 'assets/print-studio/frames/regal-noir/side.webp',
     },
   },
   {
@@ -229,11 +229,11 @@ const FRAMES = [
     windowPortrait: { left: 13.19, top: 10.10, width: 73.37, height: 80.29 },
     windowLandscape: { left: 10.10, top: 13.44, width: 80.29, height: 73.37 },
     views: {
-      front: '/assets/print-studio/frames/regal-onyx/front.webp',
-      frontLandscape: '/assets/print-studio/frames/regal-onyx/front-landscape.webp',
-      corner: '/assets/print-studio/frames/regal-onyx/corner.webp',
-      layered: '/assets/print-studio/frames/regal-onyx/layered.webp',
-      side: '/assets/print-studio/frames/regal-onyx/side.webp',
+      front: 'assets/print-studio/frames/regal-onyx/front.webp',
+      frontLandscape: 'assets/print-studio/frames/regal-onyx/front-landscape.webp',
+      corner: 'assets/print-studio/frames/regal-onyx/corner.webp',
+      layered: 'assets/print-studio/frames/regal-onyx/layered.webp',
+      side: 'assets/print-studio/frames/regal-onyx/side.webp',
     },
   },
   {
@@ -253,11 +253,11 @@ const FRAMES = [
     windowPortrait: { left: 21.71, top: 17.30, width: 56.54, height: 65.52 },
     windowLandscape: { left: 17.30, top: 21.75, width: 65.52, height: 56.54 },
     views: {
-      front: '/assets/print-studio/frames/regal-blue/front.webp',
-      frontLandscape: '/assets/print-studio/frames/regal-blue/front-landscape.webp',
-      corner: '/assets/print-studio/frames/regal-blue/corner.webp',
-      layered: '/assets/print-studio/frames/regal-blue/layered.webp',
-      side: '/assets/print-studio/frames/regal-blue/side.webp',
+      front: 'assets/print-studio/frames/regal-blue/front.webp',
+      frontLandscape: 'assets/print-studio/frames/regal-blue/front-landscape.webp',
+      corner: 'assets/print-studio/frames/regal-blue/corner.webp',
+      layered: 'assets/print-studio/frames/regal-blue/layered.webp',
+      side: 'assets/print-studio/frames/regal-blue/side.webp',
     },
   },
 ];
@@ -1094,16 +1094,16 @@ function renderGallery() {
         </div>
         <div class="pf-bespoke-wall-preview" aria-hidden="true">
           <div class="pf-bespoke-mini-frame">
-            <img src="/assets/print-studio/frames/regal-windsor/front.webp" alt="" loading="lazy">
+            <img src="assets/print-studio/frames/regal-windsor/front.webp" alt="" loading="lazy">
           </div>
           <div class="pf-bespoke-mini-frame">
-            <img src="/assets/print-studio/frames/emberstone/front.webp" alt="" loading="lazy">
+            <img src="assets/print-studio/frames/emberstone/front.webp" alt="" loading="lazy">
           </div>
           <div class="pf-bespoke-mini-frame">
-            <img src="/assets/print-studio/frames/regal-aurelia/front.webp" alt="" loading="lazy">
+            <img src="assets/print-studio/frames/regal-aurelia/front.webp" alt="" loading="lazy">
           </div>
           <div class="pf-bespoke-mini-frame">
-            <img src="/assets/print-studio/frames/regal-blue/front.webp" alt="" loading="lazy">
+            <img src="assets/print-studio/frames/regal-blue/front.webp" alt="" loading="lazy">
           </div>
         </div>
       </article>

@@ -21,7 +21,7 @@ function renderTrackingError(message, trackingId) {
         ${escapeHtml(message || `We could not find an application matching "${trackingId}". Please verify the Order ID from your receipt or WhatsApp confirmation.`)}
       </p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <a href="/customer-account-overview.html" class="btn btn-secondary btn-sm">Sign In to Citizen Portal</a>
+        <a href="customer-account-overview.html" class="btn btn-secondary btn-sm">Sign In to Citizen Portal</a>
         <a href="${whatsappLink(`Hello One Point Digital Services, I need help checking application ID: ${trackingId}`)}" target="_blank" rel="noopener" class="btn btn-success btn-sm">Ask Desk on WhatsApp</a>
       </div>
     </div>
@@ -129,7 +129,7 @@ function renderTrackingResult(data) {
             </div>
           ` : `<p style="font-size:13px;color:var(--site-muted);margin-bottom:16px;">Documents uploaded: ${Number(docs.uploadedCount || 0)}</p>`}
 
-          <a href="/customer-account-overview.html" class="btn btn-primary btn-sm">
+          <a href="customer-account-overview.html" class="btn btn-primary btn-sm">
             ${iconSvg('upload', 14)} Upload Missing Documents in Portal
           </a>
         </div>
@@ -218,7 +218,7 @@ async function initTrackPage() {
       e.preventDefault();
       const nextId = input.value.trim();
       if (!nextId) return;
-      const nextUrl = `/track-application.html?id=${encodeURIComponent(nextId)}`;
+      const nextUrl = `track-application.html?id=${encodeURIComponent(nextId)}`;
       window.history.replaceState({}, '', nextUrl);
       lookupTracking(nextId);
     });

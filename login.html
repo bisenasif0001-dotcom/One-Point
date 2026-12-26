@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Sign in to One Point Digital Services Customer Portal or Service OS Admin Console — Mobile OTP, Password, Google &amp; Microsoft access.">
   <title>Sign In — Customer Portal &amp; Service OS | One Point Digital Services</title>
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -19,18 +19,18 @@
       } catch (_) {}
     })();
   </script>
-  <link rel="stylesheet" href="/assets/site/login-portal.css">
+  <link rel="stylesheet" href="assets/site/login-portal.css">
 </head>
 <body class="lp-body">
   <!-- 1. TOP UTILITY HEADER -->
   <header class="lp-topbar">
-    <a href="/" class="lp-back-link" aria-label="Back to One Point Home">
+    <a href="index.html" class="lp-back-link" aria-label="Back to One Point Home">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
       <span>Back to Website</span>
     </a>
 
     <div class="lp-topbar-right">
-      <a href="/track-application" class="lp-top-pill">
+      <a href="track-application.html" class="lp-top-pill">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <span class="lp-top-hide-sm">Track Application</span>
       </a>
@@ -51,8 +51,8 @@
       <!-- LEFT ARCHITECTURAL BRAND SHOWCASE -->
       <aside class="lp-brand-pane" id="lp-brand-pane" data-portal-theme="customer">
         <div class="lp-brand-top">
-          <a href="/" class="lp-logo-pill" aria-label="One Point Digital Services Home">
-            <img src="/assets/logo-bisen-one-point.svg" alt="Bisen One Point Suvidha Kendra">
+          <a href="index.html" class="lp-logo-pill" aria-label="One Point Digital Services Home">
+            <img src="assets/logo-bisen-one-point.svg" alt="Bisen One Point Suvidha Kendra">
           </a>
           <span class="lp-status-chip">
             <span class="lp-pulse-dot" aria-hidden="true"></span>
@@ -469,7 +469,7 @@
             <div class="lp-field">
               <div class="lp-label-row">
                 <label class="lp-label" for="admin-pass">Admin Password <span class="lp-label-req" aria-hidden="true">*</span></label>
-                <a class="lp-inline-link" href="/admin-change-password.html">Change Credentials</a>
+                <a class="lp-inline-link" href="admin-change-password.html">Change Credentials</a>
               </div>
               <div class="lp-input-box">
                 <span class="lp-input-icon" aria-hidden="true">
@@ -553,29 +553,29 @@
 
           <!-- Customer Secondary Actions (Create Account + Track Application) -->
           <div class="lp-secondary-grid" id="lp-customer-actions">
-            <a href="/signup.html" class="lp-sec-btn" id="lp-create-account-link">
+            <a href="signup.html" class="lp-sec-btn" id="lp-create-account-link">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
               <span>Create Account</span>
             </a>
-            <a href="/track-application" class="lp-sec-btn">
+            <a href="track-application.html" class="lp-sec-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
               <span>Track Order</span>
             </a>
           </div>
 
           <div class="lp-form-foot">
-            <a class="lp-foot-link" href="/contact">
+            <a class="lp-foot-link" href="contact.html">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
               <span>Help &amp; Desk Support</span>
             </a>
-            <a class="lp-foot-link" href="/privacy-policy">Privacy &amp; Security</a>
+            <a class="lp-foot-link" href="privacy-policy.html">Privacy &amp; Security</a>
           </div>
         </div>
       </section>
     </div>
   </main>
 
-  <script src="/assets/auth.js?v=auth_v6" defer></script>
+  <script src="assets/auth.js?v=auth_v6" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // ── 1. Theme Switcher (Synced with global opds-theme) ─────────────────
@@ -594,7 +594,7 @@
       const returnUrlParam = urlParams.get('returnUrl') || urlParams.get('return_url') || '';
       const createAccLink = document.getElementById('lp-create-account-link');
       if (createAccLink && returnUrlParam && returnUrlParam.startsWith('/')) {
-        createAccLink.href = '/signup.html?returnUrl=' + encodeURIComponent(returnUrlParam);
+        createAccLink.href = 'signup.html?returnUrl=' + encodeURIComponent(returnUrlParam);
       }
 
       // ── 3. Auto-clean 10-digit Indian mobile inputs ───────────────────────

@@ -38,7 +38,7 @@ function getSafeReturnUrl() {
       if (data.user) {
         localStorage.setItem('opds_customer_user', JSON.stringify(data.user));
       }
-      const next = getSafeReturnUrl() || '/customer-account-overview.html?welcome=1';
+      const next = getSafeReturnUrl() || 'customer-account-overview.html?welcome=1';
       window.location.href = next;
     } catch (err) {
       if (statusEl) {
