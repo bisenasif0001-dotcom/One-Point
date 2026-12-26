@@ -171,7 +171,9 @@ export async function apiFetch(url, options = {}) {
     }
   }
 
-  const res = await fetch(url, { credentials: 'include', ...options, method, headers });
+  const fetchOpts = { credentials: 'include', ...options, method, headers };
+  if (method === 'GET' || method === 'HEAD') fetchOpts.cache = 'no-store';
+  const res = await fetch(url, fetchOpts);
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.message || data.error || `Request failed (${res.status})`);
@@ -186,7 +188,7 @@ export async function apiFetch(url, options = {}) {
 let catalogPromise = null;
 
 async function loadStaticCatalogList() {
-  const res = await fetch('assets/site/static-catalog.json');
+  const res = await fetch('assets/site/static-catalog.json', { cache: 'no-store' });
   if (!res.ok) throw new Error('Static catalog unavailable');
   const data = await res.json();
   const list = Array.isArray(data?.services) ? data.services : [];
@@ -950,7 +952,7 @@ function renderPrintMegaMenuPanel(services, activeLine = PRINT_MEGA_LINES[0].nam
 
       <div class="mega-mid-note">
         ${iconSvg('printer', 13)}
-        <span>In-house lab printing, framing &amp; waterproof CR80 PVC cards at Milan Tower — proof verified before print.</span>
+        <span>In-house lab printing, framing &amp; waterproof CR80 PVC cards at Milan Tower — counter pickup free; home/courier delivery charges extra.</span>
       </div>
     </div>
 

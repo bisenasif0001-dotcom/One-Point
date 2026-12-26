@@ -1,5 +1,7 @@
 "use strict";
 
+const fs = require("fs");
+const path = require("path");
 const db = require("./db");
 const { safeString, toPaise, fromPaise } = require("./utils");
 const pricingEngine = require("./pricing-engine");
@@ -7,6 +9,29 @@ const serviceEngine = require("./service-engine");
 const servicePolicy = require("../assets/service-policy");
 
 const VALID_TYPES = new Set(["service", "product"]);
+const WEBSITE_CATEGORIES = [
+  "Identity Cards",
+  "Govt Certificates",
+  "Passport & PCC",
+  "Driving & RTO",
+  "Ration & Welfare",
+  "Police & Legal",
+  "Business, Tax & GST",
+  "Education & Career",
+  "Print & Custom Studio"
+];
+const STATIC_CATALOG_PATH = path.join(__dirname, "..", "assets", "site", "static-catalog.json");
+
+function syncStaticCatalogFile() {
+  try {
+    const live = listCatalog({ includeInactive: false, includeInternal: false });
+    const services = (live.services || []).filter((s) => s && s.active !== false && WEBSITE_CATEGORIES.includes(s.category));
+    const payload = { services, products: live.products || [] };
+    fs.writeFileSync(STATIC_CATALOG_PATH, JSON.stringify(payload, null, 2), "utf8");
+  } catch {
+    // Keep catalog mutations resilient on read-only environments
+  }
+}
 
 function slugify(value) {
   return String(value || "")
@@ -390,6 +415,7 @@ function upsertCatalogItem(input = {}) {
     } catch {
       // keep catalog save resilient
     }
+    syncStaticCatalogFile();
     return publicService(saved, { includeInternal: true });
   }
 
@@ -424,6 +450,7 @@ function deleteCatalogItem(input = {}) {
   const table = type === "service" ? "services" : "products";
   const result = db.run(`UPDATE ${table} SET active = 0 WHERE slug = ?`, [slug]);
   if (!result.changes) throw new Error("Catalog item not found.");
+  syncStaticCatalogFile();
   return { ok: true, type, slug, active: false };
 }
 
