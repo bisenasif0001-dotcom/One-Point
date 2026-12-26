@@ -9,16 +9,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site/website.css">
+  <link rel="stylesheet" href="assets/site/website.css?v=20261226">
   <script src="https://checkout.razorpay.com/v1/checkout.js" async></script>
 </head>
 <body>
   <div id="site-header"></div>
   <main class="site-main">
-    <section class="page-hero">
+    <section class="page-hero" id="apply-hero">
       <div class="container">
-        <div class="breadcrumb"><a href="index.html">Home</a><span>/</span><a href="services.html">Services</a><span>/</span><span>Apply Online</span></div>
-        <h1 style="font-size:clamp(24px,3vw,32px);font-weight:800;">Guided Service Application &amp; Checkout</h1>
+        <div class="breadcrumb" id="apply-breadcrumb"><a href="index.html">Home</a><span>/</span><a href="services.html">Services</a><span>/</span><span>Apply Online</span></div>
+        <div id="apply-hero-eyebrow" class="ap-hero-eyebrow" hidden></div>
+        <h1 id="apply-hero-title" style="font-size:clamp(24px,3vw,32px);font-weight:800;">Guided Service Application &amp; Checkout</h1>
+        <p id="apply-hero-sub" class="ap-hero-sub" hidden></p>
       </div>
     </section>
 
@@ -31,6 +33,6 @@
     </section>
   </main>
   <div id="site-footer"></div>
-  <script type="module" src="assets/site/page-apply.js"></script>
+  <script type="module" src="assets/site/page-apply.js?v=20261226"></script>
 </body>
 </html>

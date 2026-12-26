@@ -1,4 +1,5 @@
 import {
+  IS_STATIC_HOST,
   OPDS_SITE,
   apiFetch,
   applyUrl,
@@ -14,8 +15,11 @@ import {
   showToast,
   whatsappLink,
 } from './website-core.js';
+import { resolveServiceBlueprint } from './service-intake-blueprints.js';
 
 let activeService = null;
+let activeBlueprint = null;
+let blueprintState = {};
 let selectedVariant = null;
 let liveQuote = null;
 let paymentMethods = [
@@ -24,10 +28,559 @@ let paymentMethods = [
   { id: 'netbanking', label: 'NetBanking' },
 ];
 let currentUser = null;
-let stagedFiles = new Map(); // docName -> { file, fileName, base64 }
+let stagedFiles = new Map(); // docName -> { fileName, base64, previewUrl, isImage, sizeText }
 let createdBooking = null;
 let uploadedDocs = [];
 const checkoutIdempotencyKey = `web-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
+function formatFileSize(bytes) {
+  const n = Number(bytes || 0);
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function buildBlueprintWhatsAppMessage(calc, customer = {}) {
+  const lines = [
+    `Hello One Point Studio, I would like to place an order for *${activeService.name}*.`,
+    '',
+    '*Order Specifications:*',
+    ...(calc.specPairs || []).map(([k, v]) => `• ${k}: ${v}`),
+    '',
+    `*Estimated Total:* ${formatMoney(calc.total)}`,
+  ];
+  if (customer.name) lines.push(`*Name:* ${customer.name}`);
+  if (customer.phone) lines.push(`*Mobile:* ${customer.phone}`);
+  if (customer.email) lines.push(`*Email:* ${customer.email}`);
+  if (customer.address) lines.push(`*Delivery Address:* ${customer.address}`);
+  if (customer.notes) lines.push(`*Notes:* ${customer.notes}`);
+  if (stagedFiles.size) {
+    lines.push(`*Files Selected (will share here):* ${Array.from(stagedFiles.values()).map((f) => f.fileName).join(', ')}`);
+  }
+  lines.push('', 'Please confirm final timing & payment link.');
+  return lines.join('\n');
+}
+
+function buildBlueprintStructuredNotes(calc, userNotes = '') {
+  const specBlock = (calc.specPairs || []).map(([k, v]) => `${k}: ${v}`).join(' | ');
+  const estLine = `Studio Estimate: ${formatMoney(calc.total)}`;
+  const parts = [`[Studio Order] ${specBlock}`, estLine];
+  if (userNotes) parts.push(`Customer Notes: ${userNotes}`);
+  return parts.join('\n');
+}
+
+function applyHeroForBlueprint() {
+  if (!activeBlueprint || !activeService) return;
+  const crumb = document.getElementById('apply-breadcrumb');
+  const eyebrow = document.getElementById('apply-hero-eyebrow');
+  const title = document.getElementById('apply-hero-title');
+  const sub = document.getElementById('apply-hero-sub');
+
+  if (crumb) {
+    const parent = activeBlueprint.breadcrumbParent || { label: 'Services', href: 'services.html' };
+    crumb.innerHTML = `<a href="index.html">Home</a><span>/</span><a href="${escapeHtml(parent.href)}">${escapeHtml(parent.label)}</a><span>/</span><span>${escapeHtml(activeService.name)}</span>`;
+  }
+  if (eyebrow) {
+    eyebrow.textContent = activeBlueprint.heroEyebrow || activeService.category;
+    eyebrow.hidden = false;
+  }
+  if (title) {
+    title.textContent = activeBlueprint.heroTitle || activeService.name;
+  }
+  if (sub) {
+    sub.textContent = activeBlueprint.heroSub || '';
+    sub.hidden = !activeBlueprint.heroSub;
+  }
+  document.title = `${activeBlueprint.heroTitle || activeService.name} | One Point Print Studio`;
+}
+
+function renderBlueprintField(field) {
+  const current = blueprintState[field.key];
+  if (field.type === 'pills') {
+    return `
+      <div class="ap-field" data-ap-field="${escapeHtml(field.key)}">
+        <span class="ap-field-label">${escapeHtml(field.label)}</span>
+        <div class="ap-pills" role="group" aria-label="${escapeHtml(field.label)}">
+          ${field.options.map((opt) => {
+            const active = String(current) === String(opt.value);
+            return `
+              <button type="button" class="ap-pill ${active ? 'active' : ''}" data-bp-key="${escapeHtml(field.key)}" data-bp-val="${escapeHtml(String(opt.value))}" aria-pressed="${active}">
+                <strong>${escapeHtml(opt.label)}</strong>
+                ${opt.sub ? `<span>${escapeHtml(opt.sub)}</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  if (field.type === 'swatches') {
+    return `
+      <div class="ap-field" data-ap-field="${escapeHtml(field.key)}">
+        <span class="ap-field-label">${escapeHtml(field.label)}</span>
+        <div class="ap-swatches" role="group" aria-label="${escapeHtml(field.label)}">
+          ${field.options.map((opt) => {
+            const active = String(current) === String(opt.value);
+            return `
+              <button type="button" class="ap-swatch-btn ${active ? 'active' : ''}" data-bp-key="${escapeHtml(field.key)}" data-bp-val="${escapeHtml(String(opt.value))}" aria-pressed="${active}">
+                <span class="ap-swatch-chip" style="background:${escapeHtml(opt.swatch)};" aria-hidden="true"></span>
+                <span class="ap-swatch-copy">
+                  <strong>${escapeHtml(opt.label)}</strong>
+                  ${opt.sub ? `<small>${escapeHtml(opt.sub)}</small>` : ''}
+                </span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  if (field.type === 'text') {
+    return `
+      <div class="ap-field" data-ap-field="${escapeHtml(field.key)}">
+        <label class="ap-field-label" for="bp-txt-${escapeHtml(field.key)}">${escapeHtml(field.label)}</label>
+        <input id="bp-txt-${escapeHtml(field.key)}" type="text" class="form-input" data-bp-text="${escapeHtml(field.key)}" placeholder="${escapeHtml(field.placeholder || '')}" value="${escapeHtml(String(current || ''))}">
+      </div>
+    `;
+  }
+  if (field.type === 'select') {
+    return `
+      <div class="ap-field" data-ap-field="${escapeHtml(field.key)}">
+        <label class="ap-field-label" for="bp-sel-${escapeHtml(field.key)}">${escapeHtml(field.label)}</label>
+        <select id="bp-sel-${escapeHtml(field.key)}" class="form-select" data-bp-select="${escapeHtml(field.key)}">
+          ${field.options.map((opt) => {
+            const val = typeof opt === 'object' ? opt.value : opt;
+            const label = typeof opt === 'object' ? opt.label : opt;
+            return `<option value="${escapeHtml(String(val))}" ${String(current) === String(val) ? 'selected' : ''}>${escapeHtml(String(label))}</option>`;
+          }).join('')}
+        </select>
+      </div>
+    `;
+  }
+  if (field.type === 'checkbox') {
+    const checked = Boolean(current);
+    return `
+      <div class="ap-field" data-ap-field="${escapeHtml(field.key)}">
+        <label class="ap-check-card ${checked ? 'active' : ''}" data-bp-check-label="${escapeHtml(field.key)}">
+          <input type="checkbox" data-bp-check="${escapeHtml(field.key)}" ${checked ? 'checked' : ''}>
+          <span>${escapeHtml(field.label)}</span>
+        </label>
+      </div>
+    `;
+  }
+  if (field.type === 'qty') {
+    const val = Math.max(field.min || 1, Number(current) || 1);
+    const showBulk = field.bulkHint && ((field.key === 'qty' && activeBlueprint.id.startsWith('print-framing') && val >= 3) || val >= 10);
+    return `
+      <div class="ap-field" data-ap-field="${escapeHtml(field.key)}">
+        <span class="ap-field-label">${escapeHtml(field.label)}</span>
+        <div class="ap-qty-row">
+          <button type="button" class="ap-qty-btn" data-bp-qty-delta="-1" data-bp-key="${escapeHtml(field.key)}" data-bp-min="${field.min || 1}" data-bp-max="${field.max || 100}" aria-label="Decrease quantity">−</button>
+          <span class="ap-qty-val mono" data-bp-qty-val="${escapeHtml(field.key)}">${val}</span>
+          <button type="button" class="ap-qty-btn" data-bp-qty-delta="1" data-bp-key="${escapeHtml(field.key)}" data-bp-min="${field.min || 1}" data-bp-max="${field.max || 100}" aria-label="Increase quantity">+</button>
+        </div>
+        ${field.bulkHint ? `<div class="ap-bulk-note" data-bp-bulk="${escapeHtml(field.key)}" ${showBulk ? '' : 'hidden'}>${escapeHtml(field.bulkHint)}</div>` : ''}
+      </div>
+    `;
+  }
+  return '';
+}
+
+function renderBlueprintUploadSlots() {
+  const slots = activeBlueprint.uploadSlots || [];
+  const accept = activeBlueprint.uploadAccept || 'image/*,.pdf';
+  return slots.map((slot, idx) => {
+    const staged = stagedFiles.get(slot.label);
+    return `
+      <div class="ap-upload-card ${staged ? 'has-file' : ''}" data-slot-card="${idx}">
+        <div class="ap-upload-main">
+          <div class="ap-upload-thumb">
+            ${staged?.isImage && staged.previewUrl
+              ? `<img src="${escapeHtml(staged.previewUrl)}" alt="${escapeHtml(staged.fileName)}">`
+              : iconSvg(staged ? 'fileText' : 'upload', 22)}
+          </div>
+          <div class="ap-upload-meta">
+            <strong>${escapeHtml(slot.label)}</strong>
+            <span>${staged ? `${escapeHtml(staged.fileName)} · ${escapeHtml(staged.sizeText)}` : escapeHtml(slot.hint || 'JPG, PNG or PDF up to 5 MB')}</span>
+          </div>
+        </div>
+        <div class="ap-upload-actions">
+          <label class="ap-upload-pick" for="bp-file-${idx}">
+            ${iconSvg('upload', 13)}
+            <span>${staged ? 'Change' : 'Choose File'}</span>
+            <input type="file" id="bp-file-${idx}" data-bp-upload="${escapeHtml(slot.label)}" data-slot-idx="${idx}" accept="${escapeHtml(accept)}" hidden>
+          </label>
+          ${staged ? `<button type="button" class="ap-upload-remove" data-bp-remove-upload="${escapeHtml(slot.label)}" title="Remove file" aria-label="Remove file">×</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateBlueprintSummaryDom() {
+  if (!activeBlueprint || !activeService) return;
+  const calc = activeBlueprint.calculate(blueprintState);
+  const linesEl = document.getElementById('ap-summary-lines');
+  const specsEl = document.getElementById('ap-summary-specs');
+  const totalEl = document.getElementById('ap-summary-total');
+  const waQuickBtn = document.getElementById('ap-summary-wa-btn');
+  const submitBtn = document.getElementById('booking-submit-btn');
+  const addrWrap = document.getElementById('bk-address-wrap');
+  const addrInput = document.getElementById('bk-address');
+
+  if (linesEl) {
+    linesEl.innerHTML = calc.lines.map((l) => `
+      <div class="fee-row">
+        <span style="color:var(--ink-muted);">${escapeHtml(l.label)}</span>
+        <span class="mono" style="font-weight:600;white-space:nowrap;">${formatMoney(l.value)}</span>
+      </div>
+    `).join('');
+  }
+  if (specsEl) {
+    specsEl.innerHTML = calc.specPairs.map(([k, v]) => `
+      <span class="ap-spec-chip"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</span>
+    `).join('');
+  }
+  if (totalEl) totalEl.textContent = formatMoney(calc.total);
+  if (waQuickBtn) {
+    const cust = {
+      name: document.getElementById('bk-name')?.value?.trim() || '',
+      phone: document.getElementById('bk-phone')?.value?.trim() || '',
+      email: document.getElementById('bk-email')?.value?.trim() || '',
+      address: document.getElementById('bk-address')?.value?.trim() || '',
+      notes: document.getElementById('bk-notes')?.value?.trim() || '',
+    };
+    waQuickBtn.href = whatsappLink(buildBlueprintWhatsAppMessage(calc, cust));
+  }
+  if (submitBtn && !submitBtn.disabled) {
+    submitBtn.innerHTML = IS_STATIC_HOST
+      ? `${iconSvg('whatsapp', 16)} Confirm Order &amp; Send on WhatsApp (${formatMoney(calc.total)})`
+      : `Confirm Studio Order — ${formatMoney(calc.total)} ${iconSvg('arrowRight', 16)}`;
+  }
+
+  const needsDelivery = blueprintState.delivery === 'delivery';
+  if (addrWrap) addrWrap.hidden = !needsDelivery;
+  if (addrInput) addrInput.required = needsDelivery;
+}
+
+function renderBlueprintCheckoutForm() {
+  const root = document.getElementById('apply-root');
+  if (!root || !activeService || !activeBlueprint) return;
+
+  const calc = activeBlueprint.calculate(blueprintState);
+  const detailsHref = activeBlueprint.detailsLinkHref || serviceDetailUrl(activeService.slug);
+  const detailsLabel = activeBlueprint.detailsLinkLabel || 'View service details';
+  const returnHere = encodeURIComponent(window.location.pathname + window.location.search);
+  const needsDelivery = blueprintState.delivery === 'delivery';
+
+  root.innerHTML = `
+    <div class="apply-layout">
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        ${!currentUser && !IS_STATIC_HOST ? `
+          <div class="card" style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface-subtle);">
+            <div style="font-size:13px;color:var(--ink-2);">
+              <strong>Have a One Point account?</strong> Sign in to auto-fill contact info &amp; track in your Portal.
+            </div>
+            <div style="display:flex;gap:8px;">
+              <a href="login.html?returnUrl=${returnHere}" class="btn btn-secondary btn-sm">Sign In</a>
+              <a href="signup.html?returnUrl=${returnHere}" class="btn btn-primary btn-sm">Create Account</a>
+            </div>
+          </div>
+        ` : currentUser ? `
+          <div class="card" style="padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--emerald-soft);border-color:var(--emerald-border);">
+            <div style="font-size:13px;font-weight:600;color:var(--emerald);">
+              Signed in as ${escapeHtml(currentUser.name || currentUser.phone)} — order links automatically to your Portal.
+            </div>
+            <a href="${escapeHtml(detailsHref)}" class="btn btn-ghost btn-xs">Details</a>
+          </div>
+        ` : ''}
+
+        <form id="booking-form" class="card" style="padding:26px;display:flex;flex-direction:column;gap:20px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span class="badge badge-brand">${escapeHtml(activeService.subCategory || activeService.category)}</span>
+              <a href="${escapeHtml(detailsHref)}" style="font-size:12.5px;font-weight:600;color:var(--accent);">${escapeHtml(detailsLabel)} &rarr;</a>
+            </div>
+            <h2 style="font-size:23px;font-weight:800;">${escapeHtml(activeService.name)}</h2>
+          </div>
+
+          <div class="ap-steps" aria-label="Order steps">
+            ${(activeBlueprint.steps || ['1. Options', '2. Upload', '3. Confirm']).map((step, i) => `
+              <div class="ap-step ${i === 0 ? 'is-active' : ''}">
+                <span class="ap-step-dot">${i + 1}</span>
+                <span>${escapeHtml(step.replace(/^\d+\.\s*/, ''))}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="ap-section-block">
+            <div class="ap-section-head">
+              <h3>${escapeHtml(activeBlueprint.steps?.[0] || '1. Customize Order')}</h3>
+              <span class="ap-section-sub">Est. ${escapeHtml(activeService.duration || 'Same day')}</span>
+            </div>
+            ${activeBlueprint.fields.map(renderBlueprintField).join('')}
+          </div>
+
+          <div class="ap-section-block">
+            <div class="ap-section-head">
+              <h3>${escapeHtml(activeBlueprint.uploadHeading || '2. Upload Photo / File')}</h3>
+              <span class="ap-section-sub">Optional now · Max 5 MB</span>
+            </div>
+            ${activeBlueprint.uploadSub ? `<p style="margin:0;font-size:12.5px;color:var(--ink-muted);">${escapeHtml(activeBlueprint.uploadSub)}</p>` : ''}
+            <div class="ap-upload-grid" id="ap-upload-grid">
+              ${renderBlueprintUploadSlots()}
+            </div>
+          </div>
+
+          <div class="ap-section-block">
+            <div class="ap-section-head">
+              <h3>${escapeHtml(activeBlueprint.contactHeading || '3. Your Contact & Delivery')}</h3>
+            </div>
+            <div class="grid-2" style="gap:14px;">
+              <div class="form-group">
+                <label class="form-label" for="bk-name">${escapeHtml(activeBlueprint.nameLabel || 'Your Full Name *')}</label>
+                <input id="bk-name" name="name" class="form-input" placeholder="e.g. Rajesh Verma" value="${escapeHtml(currentUser?.name || '')}" required minlength="2">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bk-phone">Mobile / WhatsApp Number *</label>
+                <input id="bk-phone" name="phone" class="form-input mono" type="tel" placeholder="9876543210" value="${escapeHtml(currentUser?.phone || '')}" required pattern="[0-9]{10,13}">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bk-email">Email Address (Optional)</label>
+                <input id="bk-email" name="email" class="form-input" type="email" placeholder="name@example.com" value="${escapeHtml(currentUser?.email && !String(currentUser.email).includes('not-provided') ? currentUser.email : '')}">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bk-gateway">Preferred Payment Mode</label>
+                <select id="bk-gateway" name="gateway" class="form-select">
+                  <option value="razorpay">UPI / Card / NetBanking (Razorpay)</option>
+                  <option value="phonepe">PhonePe Payment Gateway</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" id="bk-address-wrap" ${needsDelivery ? '' : 'hidden'}>
+              <label class="form-label" for="bk-address">Lucknow Delivery Address *</label>
+              <input id="bk-address" name="address" class="form-input" placeholder="House no, landmark, area, PIN code" value="${escapeHtml(currentUser?.address || '')}" ${needsDelivery ? 'required' : ''}>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="bk-notes">Special Instructions (Optional)</label>
+              <textarea id="bk-notes" name="notes" class="form-textarea" rows="2" placeholder="e.g. Brighten slightly, gift wrapping, preferred pickup time..."></textarea>
+            </div>
+            <label style="display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--ink-2);cursor:pointer;">
+              <input type="checkbox" id="bk-consent" required style="margin-top:3px;">
+              <span>I confirm the order options above and accept the <a href="terms.html" style="color:var(--accent);font-weight:600;">Terms</a> &amp; <a href="refund-policy.html" style="color:var(--accent);font-weight:600;">Refund Policy</a>.</span>
+            </label>
+          </div>
+
+          <div id="booking-error-box" style="display:none;padding:11px 14px;border-radius:9px;background:var(--danger-soft);border:1px solid var(--danger-border);color:var(--danger);font-size:13px;font-weight:600;"></div>
+
+          ${IS_STATIC_HOST ? `
+            <div class="ap-static-note">
+              <strong>Fast Direct Ordering:</strong> Your selected options and live estimate are ready! Click below to generate your order summary and send it directly to our Milan Tower desk on WhatsApp.
+            </div>
+          ` : ''}
+
+          <button type="submit" id="booking-submit-btn" class="btn btn-primary btn-lg" style="width:100%;">
+            ${IS_STATIC_HOST
+              ? `${iconSvg('whatsapp', 16)} Confirm Order &amp; Send on WhatsApp (${formatMoney(calc.total)})`
+              : `Confirm Studio Order — ${formatMoney(calc.total)} ${iconSvg('arrowRight', 16)}`}
+          </button>
+        </form>
+      </div>
+
+      <!-- Sticky Studio Order Summary -->
+      <aside class="card sticky-card" style="padding:24px;display:flex;flex-direction:column;gap:14px;">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);">${escapeHtml(activeBlueprint.summaryEyebrow || 'Studio Order Summary')}</div>
+        <div>
+          <div style="font-size:18px;font-weight:800;">${escapeHtml(activeService.name)}</div>
+          <div style="font-size:12.5px;color:var(--ink-muted);">Est. Turnaround: ${escapeHtml(activeService.duration || 'Same day')}</div>
+        </div>
+
+        <div class="ap-spec-list" id="ap-summary-specs">
+          ${calc.specPairs.map(([k, v]) => `<span class="ap-spec-chip"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</span>`).join('')}
+        </div>
+
+        <div style="border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:8px 0;">
+          <div id="ap-summary-lines">
+            ${calc.lines.map((l) => `
+              <div class="fee-row">
+                <span style="color:var(--ink-muted);">${escapeHtml(l.label)}</span>
+                <span class="mono" style="font-weight:600;white-space:nowrap;">${formatMoney(l.value)}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="fee-row" style="font-weight:800;font-size:15px;padding-top:10px;margin-top:4px;border-top:1px dashed var(--border-strong);">
+            <span>Estimated Total</span>
+            <span class="mono ap-summary-total" id="ap-summary-total">${formatMoney(calc.total)}</span>
+          </div>
+        </div>
+
+        <a id="ap-summary-wa-btn" href="${whatsappLink(buildBlueprintWhatsAppMessage(calc, currentUser || {}))}" target="_blank" rel="noopener" class="btn btn-whatsapp" style="width:100%;">
+          ${iconSvg('whatsapp', 15)} Order Directly on WhatsApp
+        </a>
+
+        <div class="compliance-note">
+          Final print crop &amp; color check is done at <strong>Milan Tower, Kursi Road, Lucknow</strong> before printing. You pay only after confirmation.
+        </div>
+      </aside>
+    </div>
+  `;
+
+  bindBlueprintHandlers(root);
+}
+
+function bindBlueprintUploadHandlers(container) {
+  container.querySelectorAll('[data-bp-upload]').forEach((input) => {
+    input.addEventListener('change', async () => {
+      const slotLabel = input.getAttribute('data-bp-upload');
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast(`${file.name} exceeds 5 MB limit.`, 'danger');
+        input.value = '';
+        return;
+      }
+      try {
+        const prev = stagedFiles.get(slotLabel);
+        if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+        const isImage = file.type.startsWith('image/');
+        const previewUrl = isImage ? URL.createObjectURL(file) : '';
+        const base64 = await fileToBase64(file);
+        stagedFiles.set(slotLabel, {
+          fileName: file.name,
+          base64,
+          previewUrl,
+          isImage,
+          sizeText: formatFileSize(file.size),
+        });
+        const grid = document.getElementById('ap-upload-grid');
+        if (grid) {
+          grid.innerHTML = renderBlueprintUploadSlots();
+          bindBlueprintUploadHandlers(grid);
+        }
+        updateBlueprintSummaryDom();
+        showToast(`${slotLabel} added.`, 'success');
+      } catch {
+        showToast('Could not read selected file.', 'danger');
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-bp-remove-upload]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const slotLabel = btn.getAttribute('data-bp-remove-upload');
+      const prev = stagedFiles.get(slotLabel);
+      if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+      stagedFiles.delete(slotLabel);
+      const grid = document.getElementById('ap-upload-grid');
+      if (grid) {
+        grid.innerHTML = renderBlueprintUploadSlots();
+        bindBlueprintUploadHandlers(grid);
+      }
+      updateBlueprintSummaryDom();
+    });
+  });
+}
+
+function bindBlueprintHandlers(root) {
+  root.querySelectorAll('[data-bp-key][data-bp-val]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-bp-key');
+      const val = btn.getAttribute('data-bp-val');
+      blueprintState[key] = val;
+      root.querySelectorAll(`[data-bp-key="${key}"][data-bp-val]`).forEach((b) => {
+        const isActive = b.getAttribute('data-bp-val') === val;
+        b.classList.toggle('active', isActive);
+        b.setAttribute('aria-pressed', String(isActive));
+      });
+      updateBlueprintSummaryDom();
+    });
+  });
+
+  root.querySelectorAll('[data-bp-text]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const key = input.getAttribute('data-bp-text');
+      blueprintState[key] = input.value;
+      updateBlueprintSummaryDom();
+    });
+  });
+
+  root.querySelectorAll('[data-bp-select]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const key = sel.getAttribute('data-bp-select');
+      blueprintState[key] = sel.value;
+      updateBlueprintSummaryDom();
+    });
+  });
+
+  root.querySelectorAll('[data-bp-check]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const key = chk.getAttribute('data-bp-check');
+      blueprintState[key] = chk.checked;
+      const lbl = root.querySelector(`[data-bp-check-label="${key}"]`);
+      if (lbl) lbl.classList.toggle('active', chk.checked);
+      updateBlueprintSummaryDom();
+    });
+  });
+
+  root.querySelectorAll('[data-bp-qty-delta]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-bp-key');
+      const delta = Number(btn.getAttribute('data-bp-qty-delta') || 0);
+      const min = Number(btn.getAttribute('data-bp-min') || 1);
+      const max = Number(btn.getAttribute('data-bp-max') || 100);
+      const next = Math.max(min, Math.min(max, (Number(blueprintState[key]) || min) + delta));
+      blueprintState[key] = next;
+      const valEl = root.querySelector(`[data-bp-qty-val="${key}"]`);
+      if (valEl) valEl.textContent = String(next);
+      const bulkEl = root.querySelector(`[data-bp-bulk="${key}"]`);
+      if (bulkEl) {
+        const showBulk = (activeBlueprint.id.startsWith('print-framing') && next >= 3) || next >= 10;
+        bulkEl.hidden = !showBulk;
+      }
+      updateBlueprintSummaryDom();
+    });
+  });
+
+  ['bk-name', 'bk-phone', 'bk-email', 'bk-address', 'bk-notes'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', () => updateBlueprintSummaryDom());
+  });
+
+  bindBlueprintUploadHandlers(root);
+  document.getElementById('booking-form')?.addEventListener('submit', handleBookingSubmit);
+}
+
+function renderBlueprintStaticConfirmation(calc, customer) {
+  const root = document.getElementById('apply-root');
+  if (!root) return;
+  const waHref = whatsappLink(buildBlueprintWhatsAppMessage(calc, customer));
+  root.innerHTML = `
+    <div class="card" style="padding:32px;max-width:700px;margin:0 auto;border-left:4px solid var(--emerald);display:flex;flex-direction:column;gap:16px;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span class="badge badge-success">Studio Order Ready</span>
+        <span class="badge badge-brand">${escapeHtml(activeService.name)}</span>
+      </div>
+      <div>
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:6px;">Thank you, ${escapeHtml(customer.name || 'Guest')}!</h2>
+        <p style="font-size:14px;color:var(--ink-muted);line-height:1.6;margin:0;">
+          Your customized studio order summary is ready. Tap below to send it to our Milan Tower desk on WhatsApp along with your photo/file (if not already attached).
+        </p>
+      </div>
+      <div class="ap-spec-list">
+        ${calc.specPairs.map(([k, v]) => `<span class="ap-spec-chip"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</span>`).join('')}
+      </div>
+      <div style="padding:12px 14px;border-radius:var(--radius-sm);background:var(--surface-subtle);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <span style="font-size:13.5px;font-weight:600;color:var(--ink-2);">Estimated Studio Total</span>
+        <strong class="mono ap-summary-total">${formatMoney(calc.total)}</strong>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="${waHref}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">${iconSvg('whatsapp', 16)} Send Order on WhatsApp</a>
+        <a href="${escapeHtml(activeBlueprint.breadcrumbParent?.href || 'print-studio.html')}" class="btn btn-secondary">Back to Studio</a>
+        <a href="services.html" class="btn btn-ghost">Browse All Services</a>
+      </div>
+    </div>
+  `;
+  showToast('Studio order summary ready — send on WhatsApp!', 'success');
+}
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -332,6 +885,77 @@ async function handleBookingSubmit(e) {
   const targetItem = selectedVariant || activeService;
   const isScopeReview = (targetItem.pricingModel || targetItem.pricing?.model) === 'starting_from';
 
+  if (activeBlueprint) {
+    const fd = new FormData(form);
+    const calc = activeBlueprint.calculate(blueprintState);
+    const customer = {
+      name: String(fd.get('name') || '').trim(),
+      phone: String(fd.get('phone') || '').trim(),
+      email: String(fd.get('email') || '').trim(),
+      address: blueprintState.delivery === 'delivery' ? String(fd.get('address') || '').trim() : '',
+      notes: String(fd.get('notes') || '').trim(),
+    };
+    const structuredNotes = buildBlueprintStructuredNotes(calc, customer.notes);
+
+    if (IS_STATIC_HOST || isScopeReview) {
+      renderBlueprintStaticConfirmation(calc, customer);
+      return;
+    }
+
+    try {
+      const payload = {
+        customer: {
+          name: customer.name,
+          phone: customer.phone,
+          email: customer.email,
+          address: customer.address,
+        },
+        applicantMode: 'self',
+        paymentMethod: 'upi',
+        notes: structuredNotes,
+        gateway: String(fd.get('gateway') || 'razorpay'),
+        items: [{ slug: targetItem.slug, type: 'service', quantity: Number(blueprintState.qty || 1) }],
+        idempotencyKey: checkoutIdempotencyKey,
+      };
+
+      const result = await apiFetch('/api/service-bookings', { method: 'POST', body: payload });
+      if (result?.session?.token) {
+        localStorage.setItem('opds_customer_session', result.session.token);
+      }
+
+      createdBooking = result;
+      const orderId = result?.order?.orderId;
+
+      if (orderId && stagedFiles.size) {
+        for (const [docType, fileObj] of stagedFiles.entries()) {
+          try {
+            const up = await apiFetch('/api/orders/document-files', {
+              method: 'POST',
+              body: { orderId, docType, fileName: fileObj.fileName, fileData: fileObj.base64 },
+            });
+            if (Array.isArray(up.documents)) uploadedDocs = up.documents;
+          } catch {
+            // user can still upload on confirmation screen
+          }
+        }
+      }
+
+      showToast(`Studio order submitted! Tracking ID: ${orderId}`, 'success');
+      renderConfirmationView();
+      return;
+    } catch (err) {
+      if (errBox) {
+        errBox.innerHTML = `${escapeHtml(err.message || 'Unable to submit booking.')} — <a href="${whatsappLink(buildBlueprintWhatsAppMessage(calc, customer))}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:700;">send directly on WhatsApp instead</a>.`;
+        errBox.style.display = 'block';
+      }
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        updateBlueprintSummaryDom();
+      }
+      return;
+    }
+  }
+
   if (isScopeReview) {
     const fd = new FormData(form);
     const name = String(fd.get('name') || '').trim();
@@ -622,12 +1246,12 @@ function launchRazorpay(order, payment) {
   await mountSiteShell('services');
   currentUser = await fetchCurrentUser();
   const params = new URLSearchParams(window.location.search);
-  const slug = params.get('slug') || '';
+  const slug = params.get('slug') || params.get('service') || '';
   const varSlug = params.get('variant') || '';
 
   const [services, methodsData] = await Promise.all([
     fetchLiveServices().catch(() => []),
-    apiFetch('/api/payment-methods').catch(() => null),
+    IS_STATIC_HOST ? Promise.resolve(null) : apiFetch('/api/payment-methods').catch(() => null),
   ]);
 
   if (Array.isArray(methodsData?.methods) && methodsData.methods.length) {
@@ -657,6 +1281,14 @@ function launchRazorpay(order, payment) {
       const pRes = await apiFetch('/api/customer/profile');
       if (pRes?.customer) currentUser = { ...currentUser, ...pRes.customer };
     } catch { /* ignore */ }
+  }
+
+  activeBlueprint = resolveServiceBlueprint(activeService, params);
+  if (activeBlueprint) {
+    blueprintState = { ...activeBlueprint.defaults };
+    applyHeroForBlueprint();
+    renderBlueprintCheckoutForm();
+    return;
   }
 
   await refreshQuote();
